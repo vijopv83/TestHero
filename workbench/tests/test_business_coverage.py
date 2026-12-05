@@ -169,6 +169,49 @@ class Coverage(unittest.TestCase):
         self.assertEqual(bc.status(self.pid,"B1")["metrics"]["obligations"]["verified"]["covered"],0)
         self.assertEqual(bc.status(self.pid,"B2")["metrics"]["obligations"]["verified"]["covered"],0)
 
+    def test_one_case_maps_to_multiple_obligations_without_duplicate_counts(self):
+        second={**self.doc["obligations"][0],"id":"OB2","components":["approved"]}
+        self.doc["obligations"].append(second)
+        self.doc["mappings"].append({**self.doc["mappings"][1],"id":"MAP3","obligation_id":"OB2"})
+        self.import_doc();self.review()
+        d=bc.status(self.pid)
+        self.assertEqual(d["metrics"]["obligations"]["design"]["covered"],2)
+        self.assertEqual(d["metrics"]["scenarios"]["design"]["covered"],1)
+        self.assertEqual(d["metrics"]["use_cases"]["design"]["covered"],1)
+        self.assertEqual(d["orphan_cases"],[])
+
+    def test_reviewed_exclusion_is_not_coverage(self):
+        self.doc["requirement_exclusions"]={self.req:{"revision":1,"reason":"Synthetic excluded scope"}}
+        self.import_doc()
+        with self.assertRaises(core.CoreError):
+            self.review(exclusions={self.req:self.decision("accepted")})
+        self.review(scenarios={"SC":self.decision("excluded")},
+                    mappings={"MAP1":self.decision("rejected"),"MAP2":self.decision("rejected")},
+                    exclusions={self.req:self.decision("accepted")})
+        d=bc.status(self.pid)
+        self.assertEqual(d["excluded_scenarios"],1)
+        self.assertIsNone(d["metrics"]["obligations"]["design"]["percent"])
+        self.assertEqual(d["unrepresented_requirements"],[])
+        self.assertFalse(d["scope_complete_within_inventory"])
+
+    def test_new_map_source_revision_needs_new_review(self):
+        self.import_doc();self.review()
+        self.doc["sources"][0].update(revision=2,version="2")
+        self.import_doc()
+        self.assertEqual(self.design()["covered"],0)
+        self.assertIsNone(bc.status(self.pid)["review_id"])
+        self.assertIsNotNone(bc.show(self.pid,1)["review"])
+
+    def test_requirement_revision_drift(self):
+        self.import_doc();self.review()
+        s=core.get(self.pid);p=copy.deepcopy(s["project"])
+        next(x for x in p["requirements"] if x["id"]==self.req)["revision"]+=1
+        core.config(self.pid,{"version":s["version"],"project":p})
+        d=bc.status(self.pid)
+        self.assertEqual(d["obligations"][0]["status"],"STALE")
+        self.assertIn(self.req,d["unrepresented_requirements"])
+        self.assertEqual(d["metrics"]["obligations"]["design"]["covered"],0)
+
     def test_privacy_and_isolation(self):
         self.import_doc();self.review()
         d=bc.status(self.pid)

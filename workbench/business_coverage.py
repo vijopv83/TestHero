@@ -218,6 +218,15 @@ def proposal(c, pid, doc):
     s = core.load(c, pid)
     old = current(c, pid)
     pins = validate_doc(doc, s, old)
+    if old:
+        # A removed mapping ID cannot later identify a different semantic link.
+        identities={x["id"]:(x["obligation_id"],x["component"],x["case_id"]) for x in doc["mappings"]}
+        for row in c.execute("SELECT data FROM bc_maps WHERE project=?",(pid,)):
+            prior=json.loads(row["data"])["document"]["mappings"]
+            for mapping in prior:
+                key=mapping["id"]
+                if key in identities:
+                    require(identities[key]==(mapping["obligation_id"],mapping["component"],mapping["case_id"]), "Historical mapping identity cannot be reassigned: "+key)
     return {"project": pid, "revision": (old["revision"] if old else 0)+1, "project_version": s["version"],
             "document": doc, "case_digests": pins, "project_digest": hash_obj(s["project"]),
             "requirements": requirements_of(s)}
@@ -316,20 +325,25 @@ def _latest(c,pid,s,build,wanted):
         return {}
     out={}
     profile=(s.get("managed_environment") or {}).get("profile")
+    current_digests=case_digests(s)
+    wanted_by_case=defaultdict(list)
+    for case_id,ds in wanted: wanted_by_case[case_id].append(ds)
     for row in c.execute("SELECT id,time,status,data FROM runs WHERE project=? ORDER BY time,rowid",(pid,)):
         d=json.loads(row["data"])
         if d.get("build") != build or d.get("environment") != s["project"]["environment"] or d.get("environment_profile") != profile:
             continue
         snap=d.get("snapshot",{})
         snap_cases={x["id"]:x for x in snap.get("catalog",{}).get("cases",[])}
-        for case_id,ds in wanted:
-            if case_id not in d.get("selected",[]): continue
+        results=defaultdict(list)
+        for result in d.get("results",[]): results[(result.get("id"),result.get("dataset"))].append(result)
+        for case_id in set(d.get("selected",[])) & set(wanted_by_case):
             x=snap_cases.get(case_id)
-            # Dataset not present in a newer revision still invalidates an old result for this mapping.
-            result=[r for r in d.get("results",[]) if r.get("id")==case_id and r.get("dataset")==ds and x and r.get("revision")==x["revision"]]
-            compatible=bool(x and snap.get("project") and core.case_digest(snap["project"],x)==core.case_digest(s["project"],cases_of(s)[case_id]))
-            out[(case_id,ds)]={"run":row["id"],"compatible":compatible,"complete":row["status"]=="completed",
-                               "result":result[0] if len(result)==1 else None}
+            compatible=bool(x and snap.get("project") and core.case_digest(snap["project"],x)==current_digests[case_id])
+            for ds in wanted_by_case[case_id]:
+                # Missing dataset in a newer attempt still invalidates an older pass.
+                result=[v for v in results[(case_id,ds)] if x and v.get("revision")==x["revision"]]
+                out[(case_id,ds)]={"run":row["id"],"compatible":compatible,"complete":row["status"]=="completed",
+                                   "result":result[0] if len(result)==1 else None}
     return out
 
 
