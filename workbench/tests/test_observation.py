@@ -127,6 +127,9 @@ class Observation(unittest.TestCase):
         self.assertTrue(all(x["status"]=="PROPOSED" for x in result["candidate_checks"]))
         self.assertRaises(core.CoreError,ob.compare,self.pid,a,b)
         self.assertEqual(len(ob.journeys(self.pid)),1)
+        self.assertEqual(ob.handoff(self.pid,[a])["reviewed_journeys"],[])
+        packet=ob.handoff(self.pid,[a,b]);self.assertEqual(packet["reviewed_journeys"][0]["id"],result["id"])
+        self.assertEqual(len({x["id"] for x in packet["reviewed_journeys"][0]["candidate_checks"]}),5)
     def test_project_isolation_and_backup_guard(self):
         import qa_backup as backup
         sid=self.begin()

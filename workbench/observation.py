@@ -285,7 +285,9 @@ def handoff(pid,session_ids):
         m=bc.current(c,pid)
         scenarios=[{"id":x["id"],"revision":x["revision"],"title":x["title"],"risk":x["risk"]} for x in m["document"]["scenarios"]] if m else []
         pending=[x for x in result["candidates"] if not x["review_current"] or x["review"]["decision"] in ("propose-new","defer")]
-        return {"learning":result,"existing_scenarios":scenarios,"candidate_gap_ids":[x["id"] for x in pending],
+        selected=set(session_ids)-{x["session"] for x in result["excluded_sessions"]}
+        linked_journeys=[j for row in c.execute("SELECT data FROM obs_journeys WHERE project=? ORDER BY rowid",(pid,)) if set((j:=json.loads(row["data"]))["session_ids"])<=selected]
+        return {"learning":result,"existing_scenarios":scenarios,"candidate_gap_ids":[x["id"] for x in pending],"reviewed_journeys":linked_journeys,
                 "instructions":["Treat observations as as-is only. Independently confirm intended behaviour and applicable source.",
                     "Review candidate gaps and map to current scenarios; derive missing obligations and negative/boundary paths independently.",
                     "Use existing coverage preview/import/review and canonical draft case workflow; never count this packet as coverage, approval or executed evidence."],
@@ -348,9 +350,10 @@ def journey(pid,body,confirm=False):
             require(a["finished"]<=b["created"] and h["from_session"]==a["id"] and h["to_session"]==b["id"],"Invalid chronological handoff")
             require(h["synthetic_correlation_confirmed"] is True and h["outcome"] in ("observed","unresolved"),"Explicit synthetic handoff correlation required")
             bc.words(h["reason"],"handoff evidence rationale",1000)
-        item={"id":core.uid(),"created":core.now(),**body,
+        journey_id=core.uid()
+        item={"id":journey_id,"created":core.now(),**body,
               "roles":[{"session":x["id"],"role":x["role"],"application":x["application"]} for x in ss],
-              "candidate_checks":[{"from_session":a["id"],"to_session":b["id"],"kind":kind,"risk":"high","status":"PROPOSED"} for a,b in zip(ss,ss[1:]) for kind in ("unauthorized_handoff","duplicate_handoff","interrupted_handoff","state_reconciliation","tenant_isolation")],
+              "candidate_checks":[{"id":"JNY-"+hash_obj([journey_id,a["id"],b["id"],kind])[:24],"from_session":a["id"],"to_session":b["id"],"kind":kind,"risk":"high","status":"PROPOSED"} for a,b in zip(ss,ss[1:]) for kind in ("unauthorized_handoff","duplicate_handoff","interrupted_handoff","state_reconciliation","tenant_isolation")],
               "note":"Human-attested synthetic correlation; not machine-verified entity identity, state equivalence, or successful end-to-end test"}
         c.execute("INSERT INTO obs_journeys VALUES(?,?,?,?)",(pid,item["id"],item["created"],core.dump(item)))
         return item

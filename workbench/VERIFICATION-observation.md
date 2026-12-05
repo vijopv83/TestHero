@@ -1,6 +1,6 @@
 # P5–P8 verification record
 
-Implemented in source: local synthetic operator-only headed observation; explicit exact plan preview and ARM, bounded alias events, blocked cross-origin requests and WebSockets, deterministic Dual prompts; selected completed-session learning, comparison, version/evidence-bound candidate review, private handoff; human-attested cross-role journey; Workbench review menu; concurrent local job/config and backup guards. Four additive observation tables. 12 observation-specific unit/API test methods, one opt-in Chromium alias capture fixture, six additional planned behavioural evaluations (48 total). Existing CI workflow extended.
+Implemented in source: local synthetic operator-only headed observation; explicit exact plan preview and ARM, bounded alias events, blocked cross-origin requests and WebSockets, deterministic Dual prompts; selected completed-session learning, comparison, version/evidence-bound candidate review, private handoff; human-attested cross-role journey and candidate handoff; Workbench review menu; concurrent local job/config and backup guards. Four additive observation tables. 12 observation-specific unit/API test methods, one opt-in Chromium alias capture fixture, six additional planned behavioural evaluations (48 total). Existing CI workflow extended.
 
 Measured:
 - GitHub readback of committed source.
