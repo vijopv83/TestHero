@@ -120,3 +120,6 @@ See [CODEX.md](CODEX.md) for terminal-only and shared workbench setup. Discovery
 
 ## Business coverage
 Select **Business coverage** for the hierarchy, traceability, gaps, review and history. Preview/import private maps and confirm explicit decisions, select an exact evidence build, save immutable snapshots and export private or aggregate reports. The local release manager requires reviewed business coverage for new mapped releases, including exact plans and attached assertion evidence. See [guide](../references/core/business-coverage-workbench.md). Actual browser and backend acceptance of this extension is pending.
+
+## Shadow & dual learning
+The new review view lists observation sessions, alias timelines, candidate checks, comparisons, reviewed cross-role journeys and private learning packets. Recording starts only via an explicitly authorized human terminal using the same private TESTHERO_DB; the Workbench has no capture-start or arbitrary event-ingestion API. See [operator guide](../references/core/observation-learning.md). The observer is bounded and synthetic-only; actual Python/browser acceptance is pending.

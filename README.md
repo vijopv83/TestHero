@@ -728,7 +728,7 @@ python evals/benchmark_lab.py generate /private/new-benchmark
 
 The lab contains 12 seeded faulty policy outputs and six clean controls. Supply only the challenge to the skill/model being evaluated in a separate isolated context; retain the reviewer key privately. Actual response and independent scoring are required. This is a synthetic output-policy benchmark, not six full browser applications or measured agent defect-detection effectiveness.
 
-**Measured local verification:** 176 backend tests, three financial tests, both release report variants at four viewport widths and four actual loopback API contract outcomes. All 100 core audit definitions are preserved. The 32 original Codex evaluations remain NOT RUN because Codex was unavailable; ten additional business-coverage evaluations are also NOT RUN. Actual authenticated browser acceptance, Firefox/WebKit, Lighthouse, axe-core, device/AT/zoom and sustained load are not established here. Runtime requirements use consistent pinned direct versions; cross-platform transitive lock and installation acceptance remain separate. The [capability registry](references/core/capability-registry.md) replaces outdated capability assumptions in historical instructions. See the [QA leadership backlog disposition and measured evidence](workbench/VERIFICATION-manager-v21.md) for explicit P0–P2 implementation and acceptance boundaries.
+**Measured local verification:** 176 backend tests, three financial tests, both release report variants at four viewport widths and four actual loopback API contract outcomes. All 100 core audit definitions are preserved. The 32 original Codex evaluations remain NOT RUN because Codex was unavailable; ten additional business-coverage and six observation-learning evaluations are also NOT RUN. Actual authenticated browser acceptance, Firefox/WebKit, Lighthouse, axe-core, device/AT/zoom and sustained load are not established here. Runtime requirements use consistent pinned direct versions; cross-platform transitive lock and installation acceptance remain separate. The [capability registry](references/core/capability-registry.md) replaces outdated capability assumptions in historical instructions. See the [QA leadership backlog disposition and measured evidence](workbench/VERIFICATION-manager-v21.md) for explicit P0–P2 implementation and acceptance boundaries.
 
 ## Try the local demo
 
@@ -832,3 +832,9 @@ Keep private databases, session files, credentials, client documents and raw evi
 ## License
 
 [Apache License 2.0](LICENSE).
+
+## Operator-led learning — Shadow, Dual, continuous and cross-role (P5–P8)
+
+Use TestHero to learn from an authorized human-operated synthetic browser session, not only from crawling and requirements. A reviewed static plan defines allowed route, control and optional endpoint aliases; the observer records only those aliases, event types, status-code buckets and bounded sequence metadata. No typed values, text, credentials or network payloads. The operator arms the fresh headed browser after sign-in; the optional Workbench only previews plans and reviews observations, never starts recording remotely.
+
+Shadow is passive. Dual prints deterministic contextual candidate checks during the human session. Learn and compare completed comparable sessions, review candidates, export a private handoff for existing LEARN/MAP/DESIGN, and explicitly link chronological synthetic cross-role sessions. No unattended AI, automatic replay, automatic coverage credit, complete discovery or production monitoring. See the [operator learning guide](references/core/observation-learning.md). P5–P8 source committed; static JS and mock-event checks passed, actual Python/Chromium/operator acceptance pending.

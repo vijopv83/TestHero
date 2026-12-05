@@ -80,3 +80,6 @@ No exhaustive discovery guarantee, automatic business confirmation, automated re
 ## Initial pilot
 
 Choose one business module with approved requirements and an existing suite; freeze source scope; compare the map with the product owner's independent use-case inventory. Review false positive mappings and missed scenarios. Do not execute as part of the mapping pilot unless separately authorized. Expand only after reviewer acceptance and runtime tests.
+
+## P5–P8 — Operator observation extension
+The [observation learning architecture](observation-learning.md) adds a separate as-is observation ledger to the same private database, deterministic contextual hypotheses, selected-session comparison and human-reviewed cross-role handoffs. Candidate links and private handoff packets feed the canonical business coverage service without mutating scope, approval or coverage evidence. Static JS checks and mock-event filter checks passed; native runtime, actual Chromium observer and independent agent acceptance remain pending.

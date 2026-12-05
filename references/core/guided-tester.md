@@ -19,3 +19,6 @@ Legacy `selectors: ["#tab"]` remains valid. An explicit framed navigation step i
 
 ## Additional policy oracles
 `fixed_monthly_installment`: nominal annual rate/12, equal monthly periods, no fees; `equalization_principal_share`: historical contribution × new commitment / post-close total commitment; `simple_residual_carry`: carry applied to explicitly established residual after priority distributions. These are illustrative policy models, not full amortization schedules, legal equalization or multi-tier waterfalls. Confirm applicability and independent inputs before approval.
+
+## Optional demonstration-first learning
+If the operator knows a workflow better than the crawler, propose a private synthetic observation plan using [operator-led learning](observation-learning.md). Do not automatically start or attach to the user's browser. A human starts and arms the controlled browser; use completed session learning/handoff as candidate evidence during business mapping. Never skip independent rule confirmation, coverage review or case approval.
