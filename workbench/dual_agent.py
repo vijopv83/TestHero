@@ -263,7 +263,7 @@ def _design_preview(c,pid,t,b):
         require(bool(items),"Explicit "+field+" required")
         for item in items:private_text(item,field,1000)
     # Manual starter draft only: no speculative selector/automated action.
-    draft={**case,"oracle_source":x["review"]["independent_source"],"automation":"manual","steps":[]}
+    draft={**case,"oracle_source":x["review"]["independent_source"],"automation":"manual","steps":[],"manual_procedure":proc}
     core.checked(core.safe_case,draft)
     result={"thread":t["id"],"version":t["version"],"state":state,"claim_id":x["id"],"claim_review_id":x["review"]["id"],
             "scenario_id":scenario,"case":draft,"procedure":proc,"status":"UNAPPROVED DRAFT","note":"No catalogue insertion or coverage credit; review using canonical draft workflow."}

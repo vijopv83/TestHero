@@ -72,6 +72,34 @@ def quality_readiness():
     from quality_readiness import inspect
     return inspect(False)
 
+@app.get('/api/projects/{pid}/dual')
+def dual_threads(pid:str):
+    from dual_agent import list_threads
+    return list_threads(pid)
+@app.get('/api/projects/{pid}/dual/{tid}')
+def dual_show(pid:str,tid:str):
+    from dual_agent import show
+    return show(pid,tid)
+@app.post('/api/projects/{pid}/dual/action')
+def dual_start(pid:str,b:dict):
+    from dual_agent import start
+    try:return start(pid,b.get('data'),b.get('confirm'))
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:raise service.CoreError(422,'Invalid conversation input: '+type(exc).__name__)
+@app.post('/api/projects/{pid}/dual/{tid}/action')
+def dual_action(pid:str,tid:str,b:dict):
+    import dual_agent as d
+    action=b.get('action');data=b.get('data')
+    if not isinstance(data,dict):raise service.CoreError(422,'Conversation action input required')
+    try:
+        if action=='message':return d.message(pid,tid,data,b.get('confirm'))
+        if action=='checkpoint':return d.checkpoint(pid,tid,data.get('version'),b.get('confirm_private'))
+        if action=='respond':return d.respond(pid,tid,data)
+        if action=='review':return d.review_claim(pid,tid,data,b.get('confirm'))
+        if action=='preview-design':return d.preview_design(pid,tid,data)
+        if action=='save-design':return d.save_design(pid,tid,data,b.get('token'),b.get('confirm'))
+        if action=='export-design':return d.export_design(pid,tid,data.get('design_id'),b.get('confirm_private'))
+        raise service.CoreError(422,'Unknown conversation action; no browser or model invocation')
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:raise service.CoreError(422,'Invalid conversation input: '+type(exc).__name__)
 @app.get('/api/projects/{pid}/observations')
 def observation_sessions(pid:str):
     from observation import sessions
