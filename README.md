@@ -1,8 +1,22 @@
 # TestHero
 
-A standalone, Codex-first QA skill for application discovery, business-domain analysis, test design, automated execution, regression and evidence-based release assessment.
+**From a website URL to a regression suite you can trust, repeat and maintain.**
 
-**One skill. Local test execution. No separate AI API keys.**
+Most testing assignments do not begin with a complete specification. They begin with a website, a new feature, a screenshot, a reported bug or a message like: "The next release is ready. Can you test it?"
+
+TestHero helps you understand the application, discover its business rules, design meaningful tests, review the expected results, execute approved cases and retain the evidence for the next release.
+
+One standalone AI skill. Designed for Codex with local execution. No external AI skills, separate AI API keys, MCP servers or hosted reporting services required.
+
+**Discover → Understand → Design → Review → Approve → Execute → Report → Regress**
+
+[Get started](#get-started) · [Follow the testing journey](#follow-one-application-from-first-test-to-release) · [Try the local demo](#try-the-local-demo) · [Choose a testing task](#choose-your-testing-task) · [Domain knowledge](#domain-knowledge) · [Technical guide](workbench/CODEX.md)
+
+## Get started
+
+### 1. Install TestHero
+
+You need Git, Python 3.11 or newer, Codex signed in with your existing account, and a machine that can access your authorized QA application. The following terminal commands are for macOS/Linux.
 
 ```bash
 git clone https://github.com/vijopv83/TestHero.git
@@ -10,27 +24,7 @@ cd TestHero
 python3 scripts/install.py
 ```
 
-TestHero supports:
-
-- Guided URL-first discovery, multi-application and role-based testing
-- Risk-based test planning, test-first engineering and test quality review
-- Persistent test cases, human approval, independent business expectations and change impact
-- Playwright browser automation, regression, visual comparison and failure investigation
-- 100-point UI/UX auditing, accessibility, responsive checks and local Lighthouse observations
-- 88 domain knowledge references, including BFSI, fund administration and business modules
-- Offline HTML execution reports, defect history and release quality gates
-
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE) [![Codex-first](https://img.shields.io/badge/Codex-first-111111.svg)](#quick-start) [![Local runner](https://img.shields.io/badge/Runner-local-green.svg)](#execution-and-reports)
-
----
-
-## Quick start
-
-### Option 1: Install for Codex
-
-Clone the repository and run the installer from its root as shown above. Use `python3 scripts/install.py --upgrade` for an existing installation; keep project databases outside the skill directory.
-
-Prepare the local Python runtime (macOS/Linux):
+The installer copies the complete skill into `~/.agents/skills/testhero`. Provision the local browser runtime separately:
 
 ```bash
 export TH="$HOME/.agents/skills/testhero"
@@ -40,105 +34,475 @@ python -m pip install -r "$TH/starter/webqa/requirements.txt"
 python -m playwright install chromium
 ```
 
-Open Codex in a private QA project directory, using your existing Codex account, and type:
+For planning or document review without execution, the browser runtime is not needed. For project-only installation, use `python3 scripts/install.py --destination /absolute/path/to/project/.agents/skills/testhero` instead and adjust `TH`.
+
+### 2. Open your first QA workspace
+
+Keep application-specific data separate from the public TestHero repository. Create a private local workspace, for example:
+
+```bash
+mkdir -p "$HOME/qa-workspaces/my-app"
+cd "$HOME/qa-workspaces/my-app"
+mkdir -p .testhero
+chmod 700 .testhero
+export TESTHERO_DB="$PWD/.testhero/workbench.sqlite3"
+```
+
+If this workspace is a Git repository, exclude `.testhero/`, credentials, session state and private test evidence before creating project data. Keep the same database path when resuming. Open this workspace in Codex; if using the CLI, start `codex` from this terminal. Ensure the execution process inherits the runtime and database settings above.
+
+### 3. Start a conversation
+
+Send the following **in the Codex conversation**, not the terminal:
 
 ```text
 $testhero
+
+I have an application to test. Start Guided Tester.
+
+Ask me for the website URLs, permitted environment, roles and
+critical workflows. Reuse any documents and decisions I already have.
+Ask one material question at a time and explain why it matters.
+
+Discover the application within my approved scope. Understand the
+business, identify risks and propose independent expected results.
+Create reusable test cases for my review. Do not approve them yourself.
+Run only the cases I have approved and authorized.
+Generate a detailed offline HTML test report and retain the test
+repository for future regression.
 ```
 
-The Guided Tester collects missing scope, URLs and authorized test-account references, discovers available screens, proposes expectations and cases, and asks for human approval before executing approved cases. Source code and requirements are optional starting inputs.
+You can start with a URL alone. Requirements, screenshots and source code are helpful but optional. The first session should establish what is known, what requires discovery and what needs your decision. It should not invent missing requirements or execute transactions simply because a website is accessible.
 
-### Option 2: Project-local installation
+Use only authorized non-production environments. Provide credential **reference names**, never actual passwords or session tokens in the conversation. Form login and operator-completed SSO/MFA have different setup requirements; see [Guided Tester](references/core/guided-tester.md).
+
+## Follow one application from first test to release
+
+### Meet the tester: a jewellery store is preparing to launch
+
+Imagine **Aurelia Studio**, the fictional jewellery retailer in [ProductHero's product journey](https://github.com/vijopv83/ProductHero#follow-one-product-from-idea-to-delivery). The product team has built a storefront and a staff order workbench. The QA team now needs to establish whether customers can buy the right products, stock stays accurate, payments reconcile and staff can fulfil orders safely.
+
+This is a worked teaching example, not an executed TestHero integration with ProductHero. All URLs, roles, prices, rules, cases and results in the story are illustrative proposals unless explicitly confirmed by the fictional owner. Substitute your own authorized test application. No live orders, real payments or production data are involved.
+
+### 01 — Onboard: "Here is the website. Can you test it?"
+
+> **Tester:** I have a customer storefront and a staff portal. There is no complete test specification yet.
+>
+> **TestHero:** Which environment may I access? Which users should be tested, and am I allowed to create synthetic orders? How can we clean them up?
+
+A URL identifies a starting point, not permission to test everything. TestHero establishes the project context before navigating.
+
+| Question | Example answer |
+|---|---|
+| Application | Aurelia Studio |
+| Environment | Isolated QA deployment |
+| URLs | Customer storefront and staff portal; provide actual QA addresses |
+| Roles | Customer, fulfilment operator, refund approver |
+| Accounts | Separate synthetic account references for each role |
+| Critical journeys | Browse, cart, checkout, order fulfilment and refund |
+| Allowed operations | Initially passive discovery; approved synthetic orders only later |
+| Data and cleanup | Disposable fixtures and an owner-approved reset procedure |
+| Prohibited | Live payments, real customer data, external messages and production access |
+
+If there are several accounts with the same role, identify whether they represent separate customers or tenants. That distinction changes the isolation tests.
+
+```text
+$testhero GUIDED
+
+Set up a persistent QA project for my storefront and staff portal.
+Confirm scope, roles, test-account references and allowed operations.
+Do not run transactional tests yet. Reuse this project next time.
+```
+
+**Deliverables:** reviewed scope, local project ID, account mappings, execution preflight and unresolved access questions.
+
+[Guided Tester](references/core/guided-tester.md) · [Project context](templates/project-context.md)
+
+### 02 — Discover: understand the application before writing tests
+
+> **Tester:** Can we generate all the tests from the URL?
+>
+> **TestHero:** I can observe the accessible screens and controls, but the interface alone cannot establish every business rule. What happens when two customers try to buy the last item?
+
+With permission, TestHero explores the actual rendered application using the configured accounts. It records observed screens, navigation, controls, states and role-specific differences. It uses local domain knowledge to propose workflows and identify material gaps.
+
+| Area | What to investigate |
+|---|---|
+| Catalogue | Search, filters, product information and availability |
+| Product detail | Variant, price and stock |
+| Cart | Quantity, totals, validation and recovery |
+| Checkout | Address, shipping, simulated payment and order confirmation |
+| Staff portal | Order queues, transitions and permissions |
+| Returns | Eligibility, refund decisions and stock reconciliation |
+
+A proposed workflow to confirm:
+
+```mermaid
+flowchart LR
+    A[Browse products] --> B[Select available variant]
+    B --> C[Cart and checkout]
+    C --> D{Payment outcome}
+    D -->|Failure or timeout| E[Recover or resolve]
+    D -->|Verified success| F[Confirmed order]
+    F --> G[Staff fulfilment]
+    G --> H[Delivered]
+    H --> I[Reviewed return or refund]
+```
+
+The diagram is a business hypothesis until the actual workflow and exception policies are confirmed. Inaccessible pages, missing selectors, unobserved states and unsupported widgets remain visible as coverage gaps. A static HTML prototype can demonstrate a workflow but cannot establish real backend authorization.
+
+```text
+$testhero DISCOVER
+
+Inspect the authorized screens for each configured role.
+Build a screen inventory, glossary, workflow and permission map.
+Use relevant commerce, payment and inventory domain references.
+Separate observed behaviour from inferred rules and unknowns.
+Do not submit orders during passive discovery.
+```
+
+**Deliverables:** discovery snapshot, native knowledge graph, screen/control inventory, proposed workflows, risks and open decisions.
+
+[URL discovery](references/core/url-discovery.md) · [Domain learning](references/core/domain-learning.md)
+
+### 03 — Understand: decide what correct behaviour means
+
+> **Tester:** The cart displays ₹2,500. Should the test assert that amount?
+>
+> **TestHero:** Not just because the screen says so. What are the approved unit price, quantity, shipping, tax, discounts and rounding rules?
+
+For an illustrative synthetic fixture, suppose the owner approves an all-inclusive unit price of ₹1,200, quantity 2, a ₹100 shipping charge and no discount or additional tax. The independent expected total is ₹2,500. If the actual application shows ₹2,400, the test can detect the missing shipping charge.
+
+| Rule candidate | Proposed expectation to confirm |
+|---|---|
+| Price and quantity | Total matches the approved independent example |
+| Inventory | The last available unit cannot be allocated twice |
+| Payment | A repeated success event cannot create duplicate orders or ledger effects |
+| Fulfilment | Only authorized staff can perform permitted state transitions |
+| Customer isolation | One customer cannot access another customer's order |
+| Refund | Only the approved role may perform eligible refunds under the confirmed policy |
+
+Unknown payment, refund and stock rules are decisions for the owner, not defaults for the AI to invent. TestHero's existing arithmetic oracles cover selected financial models; other calculations can use independently reviewed examples or the project's approved runner.
+
+```text
+$testhero DOMAIN-LEARN
+
+Identify the rules behind pricing, stock, checkout, order states and
+refunds. Ask me to confirm ambiguous policies. Record the source,
+version and independent expectation for each applicable rule.
+Do not derive expected results solely from the current application.
+```
+
+**Deliverables:** rule catalogue, independent test expectations, role/state matrix and owner decisions.
+
+[Test design](references/core/test-design.md) · [Domain catalogue](references/domains/index.md)
+
+### 04 — Design: turn risks into reusable test cases
+
+> **Tester:** Do we need a test for every button?
+>
+> **TestHero:** Start with business outcomes and risk. A checkout that looks correct but creates two orders is a more serious problem than a minor spacing issue.
+
+TestHero proposes cases at the cheapest reliable testing boundary: calculation, interface, integration or end-to-end browser flow. It covers positive, negative, boundary, role, exception and recovery paths where applicable.
+
+| Example case ID | Test | Expected outcome |
+|---|---|---|
+| TC-001 | Valid cart with two items | ₹2,500 under the approved example |
+| TC-002 | Quantity above available stock | Rejected without an invalid reservation |
+| TC-003 | Competing purchases of last unit | At most one successful allocation |
+| TC-004 | Duplicate payment event | No duplicate business effect |
+| TC-005 | Customer attempts another customer's order | Access denied under approved policy |
+| TC-006 | Staff attempts an invalid transition | No unauthorized state change |
+| TC-007 | Refund request with insufficient permission | Denied; no refund issued |
+| TC-008 | Mobile checkout and keyboard navigation | Applicable layout and focus expectations met |
+
+These IDs are illustrative, not IDs in the installed repository. The actual project assigns stable IDs linked to requirement revisions and observed controls. Concurrency, API contracts and payment fault injection need suitable authorized fixtures and runners; unsupported checks remain manual or unresolved.
+
+```text
+$testhero DESIGN
+
+Create a risk-ranked test catalogue from the confirmed rules and
+discovery evidence. Include independent expected results, test data,
+roles, preconditions, setup, steps and cleanup. Identify which tests
+are executable with the current runner and which need manual review.
+Show me coverage gaps and draft cases before execution.
+```
+
+**Deliverables:** persistent draft cases, requirements-to-test traceability, datasets, automation mapping and proposed smoke/core/extended selections.
+
+[Test design](references/core/test-design.md) · [Testing discipline](references/core/testing-discipline.md)
+
+### 05 — Review and approve: you remain in control
+
+> **Tester:** I need to add a refund boundary case and correct the shipping expectation before the run.
+>
+> **TestHero:** Review and revise the drafts first. A confirmed business rule does not automatically approve the executable test.
+
+Inspect the case intent, role, data, observed selector, expected result, side effects and cleanup. Add missing cases, edit incorrect ones and propose retirement of obsolete cases without deleting their history. Cases with changed requirements or locators need the applicable review again.
+
+```text
+$testhero REVIEW-CASES
+
+Show the draft cases and rule-to-test coverage. Check for weak or
+tautological assertions, missing negative paths, ambiguous locators
+and unsafe side effects. Incorporate my decisions and prepare the
+exact case snapshots for human approval. Do not approve or run them.
+```
+
+Use the CLI or optional local Workbench to review and approve the exact snapshot yourself. Approval is a human local attestation, not enterprise identity verification. See the [Codex review contract](workbench/CODEX.md#terminal-workflow) for the proposal preview, reviewed decisions and approval steps.
+
+**Deliverables:** reviewed case catalogue, versioned expectations, selected human-approved snapshots and remaining manual obligations.
+
+[Review-first testing](references/core/review-first-web-testing.md) · [Governance](references/core/governance.md)
+
+### 06 — Execute: verify the approved business outcomes
+
+> **Tester:** We have approved the checkout and staff scenarios. Run them against the QA build.
+>
+> **TestHero:** I will use the saved approved cases, check the environment and record actual results for each dataset. I will keep failures and cleanup outcomes visible.
+
+Execution is deterministic: the local Python/Playwright runner uses the reviewed cases, accounts and assertions. It does not ask a second AI to decide whether each step passed. Only authorize mutations on isolated test data with an approved cleanup strategy.
+
+```text
+$testhero RUN
+
+Prepare execution of the selected approved cases for build QA-001.
+Check runtime, account references, target readiness and fixture cleanup.
+Wait for my execution confirmation. Preserve first failures, dataset
+results and private evidence under the approved evidence policy.
+Generate the detailed HTML execution report.
+```
+
+For an existing approved project, the human operator can run the same cases directly from the terminal. Set `PID` to the actual project ID and `CASE_ID` to the selected approved case ID:
 
 ```bash
-python3 scripts/install.py --destination /absolute/path/to/project/.agents/skills/testhero
+python "$TH/workbench/codex_cli.py" projects
+python "$TH/workbench/codex_cli.py" run "$PID" --ids "$CASE_ID" --build QA-001 --confirm
 ```
 
-Set `TH` to that installation path and provision the same runtime. Start Codex in the project.
+Omit `--ids` only when you intend to execute all eligible approved cases. `--confirm` authorizes execution; it cannot replace missing case approval. Keep the same private database and runtime environment.
 
-### Option 3: Reasoning only
+**Deliverables:** saved run ID, build, actual test and dataset results, assertion details, failure classification, cleanup outcomes and execution report.
 
-Use [SKILL.md](SKILL.md) and selected local reference files in a compatible agent or provide them to ChatGPT with the project material. Ask for review, planning or test design without execution. Do not assume that standard ChatGPT chat can install the skill or access a local browser/database. Actual execution requires a supported environment and local runner.
+[Execution](references/core/execution.md) · [CLI guide](workbench/CODEX.md)
+
+### 07 — Read the report: turn results into decisions
+
+> **Tester:** The suite has failures. Are they all application bugs?
+>
+> **TestHero:** An assertion mismatch is a candidate defect. A missing browser, expired session or invalid fixture may be a blocked scenario. I will preserve the evidence and separate the causes.
+
+The runner generates a private standalone HTML execution report. It includes selected and executed instances, searchable case results, execution steps, expected versus actual where recorded, durations, datasets, browser/profile details, failure triage and permitted evidence.
+
+| Example result | Meaning |
+|---|---|
+| PASS | The approved scenario was exercised and met its assertions |
+| FAIL | An observed assertion mismatch; investigate before confirming a defect |
+| BLOCKED | The intended verification could not complete |
+| NOT RUN | An applicable scenario was not exercised |
+
+The following is an **illustrative** report summary, not an actual run: 12 planned instances, 8 pass, 2 fail, 1 blocked and 1 not run. The unresolved cases remain in the denominator. A required blocked case prevents a complete release recommendation even if every executed assertion passes.
+
+By default, a completed run's report is stored beside the private database:
+
+```text
+.testhero/
+  workbench.sqlite3
+  reports/
+    RUN-ID/
+      report.html
+```
+
+Use the actual `html_report` path returned by the CLI. Open the HTML locally in your browser; no Workbench server is required. For an existing completed run, set `RUN_ID` to the actual run ID and choose a new export filename:
+
+```bash
+python "$TH/workbench/codex_cli.py" runs "$PID"
+python "$TH/workbench/codex_cli.py" run-report "$PID" "$RUN_ID" --out summary.html --public
+```
+
+The `--public` option generates an aggregate-only report for sharing. A detailed private report may contain business information and permitted screenshot evidence. Heuristic masking is not a guarantee of anonymization; never share raw evidence without appropriate review.
+
+```text
+$testhero TRIAGE
+
+Review this saved run. Distinguish confirmed application defects,
+harness issues, environmental blockers and unknown causes.
+Show expected vs actual, reproduction, business impact and affected
+cases. Preserve the original failures and propose targeted retests.
+Do not change assertions to make the suite pass.
+```
+
+**Deliverables:** offline HTML report, failure investigation, confirmed defect records where justified, retest plan and unresolved coverage.
+
+[Acceptance evidence](references/core/evidence-review.md) · [Workbench](workbench/README.md)
+
+### 08 — Audit UI/UX: the application must also be usable
+
+> **Tester:** Checkout works, but can customers use it on a mobile screen? Are errors understandable? Is keyboard navigation reliable?
+>
+> **TestHero:** These are distinct quality checks. A passing functional test is not proof of usability or accessibility.
+
+TestHero's 100-point UI/UX framework spans UI, UX and QA categories. It combines reviewed manual checks with supported automated probes and approved screenshot baselines.
+
+| Audit area | Example |
+|---|---|
+| Visual and design | Consistent components, readable text and reviewed visual differences |
+| Responsive | Mobile and desktop viewport layout and overflow |
+| Accessibility | Labels, keyboard/focus, local axe-core when provisioned, manual assistive technology |
+| Workflow | Interaction efficiency, error handling and required states |
+| Performance | Local Lighthouse observations and bounded workflow endurance |
+| Release quality | Required evidence, applicability, defects and human-reviewed gates |
+
+```text
+$testhero
+
+Configure a comprehensive UI/UX audit for this existing project.
+Include required screens, roles, components, states and viewport profiles.
+Propose accessibility, visual, responsive and workflow checks.
+Use local Lighthouse and axe-core only if provisioned and authorized.
+Present the audit cases and baselines for human review.
+Generate the build-wide audit dashboard after approved execution.
+```
+
+Lighthouse and axe-core are optional local runtimes, not bundled scanners or external API calls. Real-device, screen-reader and full accessibility acceptance require separate verification. No score substitutes for mandatory evidence.
+
+**Deliverables:** reviewed audit plan, applicability matrix, audit cases, visual comparisons, separate build-wide HTML assessment and unresolved release gates.
+
+[UI/UX audit guide](references/ui-ux-audit/overview.md) · [Specialty coverage](references/core/specialty-coverage.md)
+
+### 09 — Return next week: a new build changes the rules
+
+> **Tester:** The store now offers free shipping above an approved threshold. Do I need to recreate all my tests?
+>
+> **TestHero:** No. Keep the previous cases and evidence. Review the changed pricing rule, its boundaries and dependent workflows, then update only the affected expectations.
+
+The new policy could affect cart totals, checkout, order confirmation, reports and refunds. Confirm its exact threshold, eligibility and rounding. Test immediately below, at and above the boundary. Unchanged cases remain reusable; affected cases need revised expectations and approval.
+
+```text
+$testhero CHANGE
+
+Compare the new approved requirements and application discovery with
+the previous baseline. Identify affected rules, screens and cases.
+Propose ADD, UPDATE, RETAIN, REVIEW or RETIRE-PROPOSED decisions.
+Keep case IDs and execution history. Ask for approval of changed cases
+and plan the required regression for QA-002.
+```
+
+When the approved suite is still valid and no changes require review, a human can rerun it directly:
+
+```bash
+python "$TH/workbench/codex_cli.py" run "$PID" --build QA-002 --confirm
+```
+
+No new AI inference is required for that deterministic CLI run. Codex-assisted analysis, test generation or interpretation still uses the host's AI usage allowance.
+
+**Deliverables:** impact analysis, reviewed revisions, regression results, defect retests and comparable history.
+
+[Persistent regression](references/core/persistent-regression.md)
+
+### 10 — Release: what can we actually conclude?
+
+> **Tester:** Can we release?
+>
+> **TestHero:** I can present the evidence, the applicable requirements, open defects and unresolved gates. The final decision belongs to the authorized reviewer.
+
+A release assessment considers actual coverage, expected outcomes, current approvals, build comparability, required evidence, open defects and relevant manual obligations. Missing tests and unavailable environments are not passing evidence. Where a critical requirement remains unverified, the recommendation must reflect that gap.
+
+```text
+$testhero RELEASE
+
+Assess this build using the approved requirements, execution history,
+UI/UX audit, confirmed defects and evidence. Identify every mandatory
+gate that remains unresolved. Recommend GO, CONDITIONAL GO, NO-GO or
+INSUFFICIENT EVIDENCE with reasons. Do not approve deployment.
+```
+
+**Deliverables:** release assessment, unresolved gates, reviewer decisions, follow-up work and preserved evidence for future testing.
+
+[Release governance](references/core/governance.md) · [Acceptance evidence](references/core/evidence-review.md)
 
 ---
 
-## Usage
+## Try the local demo
 
-Describe the job in natural language after `$testhero`. All routes use the same skill and local references; these are not separately installed agents or external tools.
+Want to learn the flow without using a customer application? The repository includes a disposable two-portal maker/checker fixture with a prepared test scenario. It is separate from the fictional jewellery story.
 
-| You say | TestHero workflow |
+Follow the [synthetic two-portal demo instructions](workbench/README.md#first-test-synthetic-two-portal-demo). Start the fixture and optional Workbench in your private workspace, inspect the two configured roles, approve the prepared case yourself and run it. The fixture exercises submission and approval across two local sites and supports a reset. It is not a production authentication or security example.
+
+For the terminal-only journey, see the [Codex guide](workbench/CODEX.md). Actual browser access and installed dependencies are required; a blocked demo must be reported as blocked.
+
+## Choose your testing task
+
+You do not need to repeat the whole journey every time.
+
+| If you want to... | Say to Codex |
 |---|---|
-| Discover my QA website and understand its business | Guided Tester / DISCOVER |
-| Review this PRD before development | REVIEW |
-| Build a risk-based test strategy | PLAN |
-| Generate cases for capital calls and rebalancing | DOMAIN-LEARN / DESIGN |
-| Reproduce this defect and review the failing test | TRIAGE / RETEST |
-| Implement this approved change test-first | AUTOMATE with separate implementation authorization |
-| Review my suite for weak assertions and flaky tests | REVIEW-CASES |
-| Audit accessibility and responsive layout | UI/UX audit |
-| Execute existing approved regression tests | RUN |
-| Compare this build with the previous one | CHANGE |
-| Generate a detailed HTML report from this run | Report export |
-| Assess release readiness | RELEASE |
+| Start with only a URL | `$testhero GUIDED` |
+| Review a PRD or existing specification | `$testhero REVIEW` |
+| Design a test strategy | `$testhero PLAN` |
+| Learn an unfamiliar business | `$testhero DOMAIN-LEARN` |
+| Write test cases | `$testhero DESIGN` |
+| Inspect the quality of existing tests | `$testhero REVIEW-CASES` |
+| Implement an authorized fix test-first | `$testhero AUTOMATE` — explicitly authorize implementation |
+| Explore a reported defect | `$testhero TRIAGE` |
+| Retest a correction | `$testhero RETEST` |
+| Execute approved regression | `$testhero RUN` |
+| Check UI/UX and visual regression | `$testhero` — request a UI/UX audit |
+| Review a new build or requirement | `$testhero CHANGE` |
+| Assess release readiness | `$testhero RELEASE` |
 
-## Capability catalogue
+For a test-first implementation, confirm the public behavior, run a relevant failing assertion, make only the authorized minimal change, and verify the same assertion. For QA-only work, do not modify the target. [Testing discipline](references/core/testing-discipline.md) also covers flaky tests, reviewable locator repairs, seeded-fault experiments and suite curation.
 
-| Category | Native guidance and execution |
-|---|---|
-| Foundation | [Guided Tester](references/core/guided-tester.md), [workflow](references/core/workflow.md), [project context](templates/project-context.md) |
-| Strategy and design | [Test design](references/core/test-design.md), risk-based planning, exploratory charters, [test discipline](references/core/testing-discipline.md) |
-| Domain intelligence | [Domain routing](references/domains/index.md), [extended domain catalogue](references/domains/producthero/QA-GUIDE.md), independently reviewed rules and calculation oracles |
-| Browser automation | [URL discovery](references/core/url-discovery.md), [review-first testing](references/core/review-first-web-testing.md), [execution](references/core/execution.md), [Playwright starter](starter/webqa/) |
-| Specialist testing | [API, data, mobile, security, AI, performance and CI coverage guide](references/core/specialty-coverage.md); use available approved local project runners or record manual/blocked coverage |
-| UI/UX quality | [100-point audit](references/ui-ux-audit/overview.md), visual baselines, responsive profiles, keyboard/state tests, local axe-core and Lighthouse adapters |
-| Reliability and regression | [Persistent regression](references/core/persistent-regression.md), selector repair proposals, fail-first defect reproduction, suite curation, history and [knowledge graph](references/core/url-discovery.md) |
-| Test and evidence review | [Testing discipline](references/core/testing-discipline.md), [acceptance evidence](references/core/evidence-review.md), human-controlled sign-off |
-| Reports and release | [Workbench and CLI](workbench/CODEX.md), detailed static execution report, UI/UX report, defect/retest tracking and [release governance](references/core/governance.md) |
+## Domain knowledge
 
-## Domain packs
+The 88 bundled knowledge references are available locally. Select only the applicable packs, rather than loading the entire library.
 
 | Family | Count | Examples |
 |---|---:|---|
-| Original QA packs | 12 | Banking, audit, KYC/AML, payments, vision AI, healthcare, insurance |
-| Industry references | 28 | BFSI, PE, HF, retail, logistics, education, manufacturing, cybersecurity |
-| BFSI specializations | 12 | Retail banking, NBFC lending, gold loans, microfinance, treasury, financial audit |
-| Fund administration | 20 | Investor onboarding, closings, capital calls, equalization, NAV, distributions, reconciliation |
-| Business modules | 16 | CRM, HRMS, ERP, procurement, inventory, audit, identity, analytics |
-| **Total** | **88** | Select only relevant local packs |
+| Original QA packs | 12 | Banking, payments, audit, KYC/AML, accounting, vision AI |
+| Industry references | 28 | Retail, healthcare, insurance, education, logistics, manufacturing, PE/HF |
+| BFSI specializations | 12 | Retail banking, NBFC lending, gold loans, microfinance, treasury |
+| Fund administration | 20 | Investor onboarding, closings, capital calls, equalization, NAV, distributions |
+| Business modules | 16 | CRM, HRMS, ERP, procurement, inventory, access, analytics |
+| **Total** | **88** | Select relevant references |
 
-The [QA domain guide](references/domains/producthero/QA-GUIDE.md) contains 226 proposed testing focus areas. Domain guidance is not approved regulation or a pre-executed test suite. Confirm jurisdiction, policies, contract terms and independent expected outcomes.
+The [extended QA domain catalogue](references/domains/producthero/QA-GUIDE.md) includes 226 proposed testing focus areas. For example, a gold-loan project can combine BFSI, NBFC lending, gold loans and audit references; a fund administration project can combine PE/HF, commitments, capital calls and equalization. These are knowledge inputs, not pre-executed tests or approved regulatory rules. ProductHero installation is not required.
 
----
+## What TestHero can and cannot do
 
-## Execution and reports
+| Capability | Scope |
+|---|---|
+| Business analysis and test design | Native skill guidance with human-confirmed expectations |
+| Persistent browser tests, visual regression and offline reports | Existing deterministic local runner |
+| UI/UX audit | 100 core checks with manual and supported automated verification |
+| Financial expectations | Selected independent arithmetic models and approved fixtures |
+| API, database, native mobile, load and other specialty testing | Planning and review guidance; execution through an existing authorized compatible project runner where available |
+| Lighthouse and axe-core | Optional local runtime provisioning required |
+| Actual device and assistive technology testing | Human/device verification required |
+| ChatGPT reasoning-only use | Provide the skill files and approved project context; host execution support varies |
 
-```text
-Scope → Discover → Draft → Human review → Approve → Execute → Report → Maintain
-```
+**No separate token purchase:** the public repository can be cloned without a GitHub personal access token. TestHero does not require a secondary AI API key or external model. Codex sign-in and usage allowances still apply to AI-assisted work. Your target application may require credentials, provided through authorized local references. Python, Playwright, SQLite and Pillow remain local execution dependencies; optional Workbench uses FastAPI/Uvicorn.
 
-The optional [Workbench](workbench/README.md) and [CLI](workbench/CODEX.md) share a private local SQLite repository. Reuse saved approved cases without a model call for ordinary regression. After configuration and human approval, the local operator may run:
+Use an existing saved suite for repeated regression instead of asking an AI to regenerate it every time. Load only relevant local references for analysis. If you ask for reasoning without execution, TestHero should leave actual test outcomes NOT RUN.
+
+## Update TestHero
+
+If you cloned the repository as above, return to that checkout. Check for local changes and confirm you are on main before updating:
 
 ```bash
-python "$TH/workbench/codex_cli.py" --help
-python "$TH/workbench/codex_cli.py" run "$PID" --build QA-001 --confirm
+cd /path/to/TestHero
+git status
+git branch --show-current
+git pull --ff-only origin main
+python3 scripts/install.py --upgrade
 ```
 
-Set `PID` to the actual project ID and authorize the intended execution scope before using confirmation flags. Never have the agent simulate a human approval. See CLI help and the Codex guide for selection, review, history and report export.
+Use the original installation destination for project-only installations. The installer backs up the existing skill and preserves the separate project database; do not keep project data inside the skill directory. Restart Codex if needed. An upgrade does not automatically approve new test expectations.
 
-Reports include planned and executed instances, individual results, test steps, datasets, expected/actual where recorded, timings, failure investigation, private evidence when permitted, and unresolved coverage. The execution report and the build-wide UI/UX quality assessment are separate. Regenerate an old report from saved results rather than rerunning the app merely to reformat it.
+## Verification and documentation
 
-Lighthouse and axe-core need separately provisioned local runtimes; the skill never installs them automatically. Physical-device and assistive-technology testing needs actual human/device verification. Specialty coverage guidance does not imply that a scanner or framework is bundled.
+The repository contains synthetic regression evidence and planned agent evaluations. Full live authenticated application, actual Codex behavior, local Lighthouse/axe-core, cross-browser/device and assistive-technology acceptance must still be verified in the intended environment. No unexecuted test is a pass.
 
-## Standalone operation
-
-- No external skills, MCP servers, secondary AI APIs, nested agents or ProductHero runtime.
-- No separate API key or personal access token for normal local execution; Codex sign-in and usage allowances still apply to AI reasoning.
-- Python, SQLite, Playwright and Pillow are local runtime dependencies. Optional Workbench uses FastAPI/Uvicorn.
-- Target application credentials may be required; use environment references or authorized local session files, never passwords or tokens in prompts.
-- Do not automatically install tools, access an unapproved target, run real transactions or publish private data.
-- The active agent can reason from supplied material without running tools; actual testing uses approved local execution when requested.
-
-## Verification and safety
+For maintainer checks from the source checkout, with the appropriate runtime active:
 
 ```bash
 python scripts/validate.py
@@ -147,13 +511,9 @@ python scripts/audit_ui_preservation.py
 python scripts/acceptance.py --live --out acceptance-local.json
 ```
 
-These commands require the appropriate local runtime and browser access. The repository includes synthetic regression evidence; actual Codex behavior, live authenticated applications, Lighthouse, axe-core, cross-browser/device and assistive-technology acceptance must be verified in the intended environment. Missing evidence is not a pass. Human review and mandatory release gates remain in control.
+Keep private databases, session files, credentials, client documents and raw evidence outside the public skill repository. Review and share aggregate-only reports by default.
 
-Keep private databases, test accounts, raw traces, screenshots, baselines and client requirements out of the public skill repository. Use aggregate-only exports for sharing.
-
-## Documentation
-
-[Skill instructions](SKILL.md) · [Codex guide](workbench/CODEX.md) · [Domain catalogue](references/domains/index.md) · [QA discipline](references/core/testing-discipline.md) · [Acceptance evidence](references/core/evidence-review.md) · [Reference guide](REFERENCE-GUIDE.md) · [Research provenance](references/core/testing-references.md)
+[Skill](SKILL.md) · [Technical CLI guide](workbench/CODEX.md) · [Reference guide](REFERENCE-GUIDE.md) · [Test discipline](references/core/testing-discipline.md) · [Specialty coverage](references/core/specialty-coverage.md) · [Research provenance](references/core/testing-references.md)
 
 ## License
 
