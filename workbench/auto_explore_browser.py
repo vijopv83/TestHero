@@ -57,7 +57,9 @@ def run(pid,plan,token,confirm=False,confirm_writes=False,*,_synthetic_fixture=F
         outcome="blocked" if error else "ambiguous" if len(matches)>1 else "matched" if matches==[expected] else "mismatch"
         why=error or {"ambiguous":"ambiguous-state","matched":"predicate-match","mismatch":"predicate-mismatch"}[outcome]
         ev={"kind":kind,"action":action,"expected_state":expected,"observed_state":matches[0] if len(matches)==1 else None,"outcome":outcome,"reason":why,"writes":writes}
-        history.append(ex.record(pid,rid,ev));return outcome
+        history.append(ex.record(pid,rid,ev))
+        if not history[-1]["context_current"]:raise core.CoreError(409,"Exploration context changed during observation")
+        return outcome
     try:
         from playwright.sync_api import sync_playwright,expect
         with sync_playwright() as pw:
@@ -90,8 +92,7 @@ def run(pid,plan,token,confirm=False,confirm_writes=False,*,_synthetic_fixture=F
                         if time.monotonic()>=deadline:reason="time-limit";break
                         action=ex.pick(r,history,state)
                         if not action:break
-                        with core.db() as c:
-                            c.execute("BEGIN");ex.tables(c);ex.check_current(c,r)
+                        ex.start_transition(pid,rid,action["id"])
                         src,dst=states[state],states[action["to"]];aid=src["actor"];page,target=pages[aid];g=guards[aid]
                         dest=dst["actor"];error=None;g["writes"]=0
                         try:

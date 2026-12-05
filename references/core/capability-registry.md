@@ -22,3 +22,6 @@ This registry and the current executable contracts take precedence over historic
 | Team operation | Single-operator local DB and loopback Workbench; no enterprise authentication, RBAC, collaboration, external tracker sync, signed evidence or distributed worker | standalone.md, qa-management.md |
 
 Current primary entry point: `SKILL.md`. Old `skill-history-v20.md` is preserved exactly for traceability. For current instructions prefer the workflow and capability-specific guides, applying the mandatory standalone and human review rules throughout. Do not read every domain pack or historical release note by default. No measured token savings claim.
+
+### Intelligent Auto Explore (P13–P18)
+The [native Auto Explore guide](auto-explore.md) describes finite reviewed action/state plans, seeded synthetic data, explicit role contexts and reference handoffs, risk-ranked coverage-aware scheduling, durable transition intent, mismatch stops and private review/draft handoff. This is plan-bounded deterministic execution, not an unrestricted agent or automatic coverage credit. New acceptance status: [verification](../../workbench/VERIFICATION-auto-explore.md). Planned evaluations are 62 with seven additional exploration prompts; no new actual agent scores.
