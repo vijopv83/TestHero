@@ -72,6 +72,71 @@ def quality_readiness():
     from quality_readiness import inspect
     return inspect(False)
 
+@app.get('/api/projects/{pid}/releases')
+def releases(pid:str):
+    from qa_manager import list_releases
+    return list_releases(pid)
+@app.post('/api/projects/{pid}/releases')
+def release_create(pid:str,b:dict):
+    from qa_manager import create
+    try:return create(pid,b)
+    except (ValueError,TypeError,KeyError) as exc:raise service.CoreError(422,'Invalid release input: '+str(exc))
+@app.get('/api/projects/{pid}/releases/{rid}/summary')
+def release_summary(pid:str,rid:str):
+    from qa_manager import report
+    return report(pid,rid)
+@app.get('/api/projects/{pid}/releases/{rid}/report')
+def release_report(pid:str,rid:str,public:bool=False):
+    from qa_manager import report
+    from qa_release_report import render
+    return Response(render(report(pid,rid),public),media_type='application/octet-stream',headers={'Content-Disposition':'attachment; filename="testhero-release-report.html"'})
+@app.post('/api/projects/{pid}/releases/{rid}/action')
+def release_action(pid:str,rid:str,b:dict):
+    import qa_manager as m
+    action=b.get('action');data=b.get('data')
+    if not isinstance(data,dict):raise service.CoreError(422,'Reviewed action input required')
+    try:
+        if action=='cycle':return m.add_cycle(pid,rid,data)
+        if action=='attach':return m.attach(pid,rid,data.get('cycle_id'),data)
+        if action=='defect':return m.defect(pid,rid,data)
+        if action=='transition':return m.transition(pid,rid,data.get('defect_id'),data)
+        if action=='risk':return m.risk(pid,rid,data)
+        if action=='gate':return m.gate(pid,rid,data)
+        if action=='assess':return m.assess(pid,rid,data)
+        if action=='supersede':return m.supersede(pid,rid,data.get('cycle_id'),data)
+        if action=='review-instability':return m.review_instability(pid,rid,data)
+        if action=='effort':return m.effort(pid,rid,data)
+        raise service.CoreError(422,'Unknown action')
+    except (ValueError,TypeError,KeyError) as exc:raise service.CoreError(422,'Invalid action input: '+str(exc))
+@app.get('/api/projects/{pid}/environment-groups')
+def environment_groups(pid:str):
+    from environments import groups,inspect
+    service.get(pid);return [inspect(g['id']) for g in groups() if g['master_project']==pid]
+@app.post('/api/projects/{pid}/environment-groups')
+def environment_create(pid:str,b:dict):
+    from environments import create_group
+    return create_group(pid,b.get('reviewer'),b.get('confirm'))
+@app.get('/api/projects/{pid}/environment-groups/{gid}/profile/{name}')
+def environment_profile(pid:str,gid:str,name:str):
+    from environments import inspect,profile_details
+    if inspect(gid)['master_project']!=pid:raise service.CoreError(404,'Group not found')
+    return profile_details(gid,name)
+@app.post('/api/projects/{pid}/environment-groups/{gid}/action')
+def environment_action(pid:str,gid:str,b:dict):
+    import environments as e
+    if e.inspect(gid)['master_project']!=pid:raise service.CoreError(404,'Group not found')
+    token=b.get('review_token');name=b.get('name');reviewer=b.get('reviewer');confirm=b.get('confirm')
+    if not isinstance(token,str) or not token:raise service.CoreError(422,'Review current environment group required')
+    try:
+        if b.get('action')=='set':return e.update_profile(gid,name,b.get('definition'),reviewer,confirm,b.get('clone_from'),expected_token=token)
+        if b.get('action')=='sync':return e.sync(gid,name,reviewer,confirm,b.get('discard_local') is True,expected_token=token)
+        if b.get('action')=='approve':return e.approve_profile(gid,name,reviewer,confirm,expected_token=token)
+        raise service.CoreError(422,'Unknown environment action')
+    except (ValueError,TypeError,KeyError) as exc:raise service.CoreError(422,'Invalid environment input: '+str(exc))
+@app.post('/api/projects/{pid}/runs/{rid}/cancel')
+def cancel_run(pid:str,rid:str,b:dict):
+    return service.request_cancel(pid,rid,b.get('reviewer'),b.get('confirm'))
+
 app.add_api_route('/api/projects/{pid}/runs/{rid}/evidence/{name}',evidence_response,methods=['GET'])
 app.add_api_route('/api/oracle',service.calculate,methods=['POST'])
 app.add_api_route('/api/projects/{pid}/discovery/{rid}/codex-packet',service.codex_packet,methods=['POST'])

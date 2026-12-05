@@ -1,0 +1,21 @@
+# Current capability registry and evidence precedence
+
+This registry and the current executable contracts take precedence over historical versioned notes about what was absent at earlier releases. Historical documentation and reports are retained for provenance, not loaded wholesale as active instructions. Select the minimum relevant reference chain; never treat capability availability as evidence of target correctness. See [QA management](qa-management.md), [measured v21 verification](../../workbench/VERIFICATION-manager-v21.md), [report v20 verification](../../workbench/VERIFICATION-report-v20.md) and [quality v19 verification](../../workbench/VERIFICATION-quality-v19.md).
+
+| Capability | Current implementation and verification boundary | Route |
+|---|---|---|
+| URL-first and business analysis | Bounded authorized discovery, hypotheses, independent approvals; actual authenticated browser acceptance pending | guided-tester.md, url-discovery.md, codex-first.md |
+| Functional regression | Persistent local catalogue, case/dataset snapshots, deterministic execution; no model required on rerun | persistent-regression.md, execution.md, reliable-execution.md |
+| Environment management | Named profiles, shared functional master, separate execution records, approval and drift guards, CLI + reviewed local GUI actions; shared origins prohibited, infrastructure isolation operator verified | environment-management.md, qa-management.md |
+| Quality matrix and advanced actions | Explicit matrix drafts, local synthetic read-only parallel workers, API schema subset, responsive probes, mocks/network controls, sharding, synthetic diagnostic fixtures; integrated live browser network acceptance pending | quality-execution.md, qa-management.md |
+| UI/UX and accessibility | 100 stable definitions, applicability, manual/automated checks, local hash-pinned axe adapter (introduced after v0.13); actual axe runtime unavailable; no WCAG certification | ../ui-ux-audit/overview.md and v014.md–v017.md, report-studio.md |
+| Visual and privacy | Versioned per-profile baseline, bounded masks and diagnostic screenshot heuristics in later versions; default private; no guarantee of anonymization or perceptual comparison | ../ui-ux-audit/v014.md–v017.md, report-studio.md |
+| Browser and performance | Chromium offline fixture tested; Firefox/WebKit absent locally. Local Lighthouse adapter and page/device budgets, operator-import workflow; actual scanner unavailable. Device/AT/true zoom manual review; no automated actual device/zoom, sustained load or field Web Vitals | quality-execution.md, report-studio.md |
+| Reports | Offline run, build, audit and release HTML; aggregate-only public variant; distinct denominators and latest attempt guards | report-studio.md, qa-management.md |
+| QA Manager | Frozen release/cycle scope, actual run linkage, operator deployment attestation, defect/risk/gate reviews, coverage, effort, review snapshots; local single-operator evidence, no deployment authorization | qa-management.md |
+| Execution reliability | Durable cooperative cancellation at case boundaries, explicit recovery and backup/restore checks; no automatic worker restart or distributed queue | qa-management.md |
+| Domain intelligence | 88 local reference packs; 226 proposed areas; policy sources and human confirmation required | ../domains/index.md, ../domains/producthero/QA-GUIDE.md |
+| Evaluation | 32 planned Codex behavioural scenarios; actual agent evaluations not run. Blinded synthetic policy lab with 12 seeded faults + 6 clean controls; fixture self-check passed, no agent score | ../../evals/cases.json, ../../evals/benchmark_lab.py |
+| Team operation | Single-operator local DB and loopback Workbench; no enterprise authentication, RBAC, collaboration, external tracker sync, signed evidence or distributed worker | standalone.md, qa-management.md |
+
+Current primary entry point: `SKILL.md`. Old `skill-history-v20.md` is preserved exactly for traceability. For current instructions prefer the workflow and capability-specific guides, applying the mandatory standalone and human review rules throughout. Do not read every domain pack or historical release note by default. No measured token savings claim.

@@ -1,4 +1,6 @@
-# UI/UX Audit v0.13 — implementation scope
+# UI/UX Audit — original v0.13 scope and current routing
+
+**Historical baseline:** this document records v0.13 implementation details. Current capability status is authoritative in [capability registry](../core/capability-registry.md), later v0.14–v0.17 extensions, and [quality execution](../core/quality-execution.md). In particular, local axe and Lighthouse adapters and later diagnostic screenshot masking now exist; actual installed scanner acceptance and anonymization are not established. Do not infer current limitations from the original release wording below.
 
 Use the same local project and approval repository. Start with the active Codex session and the existing Guided Tester; ask only missing scope, test accounts, screen/state inventory, browser/viewport/theme profiles, allowed operations, independent expectations, and release criteria. Do not execute before human approval. `audit guided` is an optional human terminal questionnaire for an existing project; use `audit init` for non-interactive reviewed JSON. Existing scope can be resumed without replacement. No external AI tools. For source or screenshots only, perform manual evidence review; do not imply runtime coverage. For local HTML, the operator may serve a synthetic prototype on localhost and configure it as a QA URL; the runner does not accept file URLs. Existing document/design references are manual inputs to Codex, not automatic parsers. No production execution.
 

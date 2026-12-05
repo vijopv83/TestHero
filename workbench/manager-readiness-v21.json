@@ -1,0 +1,55 @@
+{
+  "checks": [
+    {
+      "capability": "chromium",
+      "status": "PASS",
+      "detail": "Actual in-memory browser smoke check; no live target verification"
+    },
+    {
+      "capability": "firefox",
+      "status": "BLOCKED",
+      "detail": "Browser executable unavailable"
+    },
+    {
+      "capability": "webkit",
+      "status": "BLOCKED",
+      "detail": "Browser executable unavailable"
+    },
+    {
+      "capability": "Lighthouse",
+      "status": "BLOCKED",
+      "detail": "Local CLI unavailable"
+    },
+    {
+      "capability": "axe-core",
+      "status": "BLOCKED",
+      "detail": "Approved local script unavailable"
+    },
+    {
+      "capability": "Live authenticated targets",
+      "status": "NOT RUN",
+      "detail": "Requires separate authorized execution/evidence; no implied acceptance"
+    },
+    {
+      "capability": "Browser HTTP/network/HAR",
+      "status": "NOT RUN",
+      "detail": "Requires separate authorized execution/evidence; no implied acceptance"
+    },
+    {
+      "capability": "Actual browser zoom",
+      "status": "NOT RUN",
+      "detail": "Requires separate authorized execution/evidence; no implied acceptance"
+    },
+    {
+      "capability": "Physical device / assistive technology",
+      "status": "NOT RUN",
+      "detail": "Requires separate authorized execution/evidence; no implied acceptance"
+    },
+    {
+      "capability": "Continuous-session soak/load",
+      "status": "NOT RUN",
+      "detail": "Requires separate authorized execution/evidence; no implied acceptance"
+    }
+  ],
+  "note": "Inventory is not release readiness. No automatic installs, credentials, external services or target traffic."
+}

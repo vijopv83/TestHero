@@ -13,6 +13,9 @@ def output(data,path=None):
     else: print(json.dumps(data,indent=2))
 
 def main():
+    if len(sys.argv)>1 and sys.argv[1]=='manage':
+        from manager_cli import main as manager_main
+        return manager_main(sys.argv[2:])
     if len(sys.argv)>1 and sys.argv[1]=='env':
         from env_cli import main as env_main
         return env_main(sys.argv[2:])
@@ -74,7 +77,7 @@ def main():
     if args.cmd=='approve': output(m.approve_cases(args.project,{**b,'ids':args.ids,'reviewer':args.reviewer,'confirm':args.confirm})); return
     if args.cmd=='run':
         r=m.start_run(args.project,{**b,'build':args.build,'confirm':args.confirm,'evidence':args.evidence,'synthetic_confirm':args.synthetic_confirm,'workers':args.workers,**({'ids':args.ids} if args.ids else {})},synchronous=True)
-        data=m.run_detail(args.project,r['id']); output({'id':r['id'],'status':data['status'],'results':data['results'],'html_report':data.get('html_report')}); return int(not data['results'] or any(x['status']!='PASS' for x in data['results']))
+        data=m.run_detail(args.project,r['id']); output({'id':r['id'],'status':data['status'],'results':data['results'],'html_report':data.get('html_report')}); return int(data['status']!='completed' or not data['results'] or any(x['status']!='PASS' for x in data['results']))
     if args.cmd=='cases':
         if not args.confirm: raise ValueError('Review draft edits before saving')
         output(m.cases(args.project,{**b,'cases':read(args.file)['cases']})); return

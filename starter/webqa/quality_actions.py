@@ -26,6 +26,46 @@ def synthetic_json(v):
     if len(raw)>32768:raise ValueError('Synthetic JSON exceeds 32 KiB')
     return raw
 
+def validate_schema(schema,depth=0):
+    if depth>8 or not isinstance(schema,dict):raise ValueError('Bounded JSON contract object required')
+    t=schema.get('type');common={'type','enum'};extra={'object':{'properties','required','additionalProperties'},'array':{'items','minItems','maxItems'},'string':{'minLength','maxLength'},'integer':{'minimum','maximum'},'number':{'minimum','maximum'},'boolean':set(),'null':set()}
+    if t not in extra or set(schema)-common-extra[t]:raise ValueError('Unsupported JSON contract keyword or type')
+    if 'enum' in schema:
+        if not isinstance(schema['enum'],list) or not 1<=len(schema['enum'])<=50:raise ValueError('Bounded enum required')
+        synthetic_json(schema['enum'])
+    if t=='object':
+        props=schema.get('properties',{});required=schema.get('required',[])
+        if not isinstance(props,dict) or len(props)>100 or not isinstance(required,list) or len(set(required))!=len(required) or not set(required)<=set(props) or type(schema.get('additionalProperties',True)) is not bool:raise ValueError('Invalid object contract')
+        for v in props.values():validate_schema(v,depth+1)
+    elif t=='array':
+        if 'items' not in schema:raise ValueError('Array items contract required')
+        validate_schema(schema['items'],depth+1)
+    for lo,hi in [('minItems','maxItems'),('minLength','maxLength'),('minimum','maximum')]:
+        if lo in schema or hi in schema:
+            for k in (lo,hi):
+                if k in schema:
+                    v=schema[k]
+                    if lo=='minimum':
+                        if type(v) not in (int,float) or not math.isfinite(v):raise ValueError('Finite numeric bounds required')
+                    else:integer(v,0,1000000)
+            if lo in schema and hi in schema and schema[lo]>schema[hi]:raise ValueError('Reversed schema bounds')
+    if depth==0:synthetic_json(schema)
+
+def check_schema(value,schema):
+    t=schema['type'];types={'object':lambda v:type(v)is dict,'array':lambda v:type(v)is list,'string':lambda v:type(v)is str,'integer':lambda v:type(v)is int,'number':lambda v:type(v)is int or (type(v)is float and math.isfinite(v)),'boolean':lambda v:type(v)is bool,'null':lambda v:v is None}
+    if not types[t](value):raise AssertionError('API JSON schema type mismatch')
+    if 'enum' in schema and json.dumps(value,sort_keys=True,allow_nan=False) not in [json.dumps(v,sort_keys=True,allow_nan=False) for v in schema['enum']]:raise AssertionError('API JSON schema enum mismatch')
+    if t=='object':
+        props=schema.get('properties',{})
+        if not set(schema.get('required',[]))<=set(value) or (not schema.get('additionalProperties',True) and not set(value)<=set(props)):raise AssertionError('API JSON schema object keys mismatch')
+        for k in set(value)&set(props):check_schema(value[k],props[k])
+    elif t=='array':
+        if not schema.get('minItems',0)<=len(value)<=schema.get('maxItems',1000000):raise AssertionError('API JSON schema array length mismatch')
+        for v in value:check_schema(v,schema['items'])
+    elif t=='string':
+        if not schema.get('minLength',0)<=len(value)<=schema.get('maxLength',1000000):raise AssertionError('API JSON schema string length mismatch')
+    elif t in ('number','integer') and (value<schema.get('minimum',-math.inf) or value>schema.get('maximum',math.inf)):raise AssertionError('API JSON schema numeric bounds mismatch')
+
 def validate_step(s):
     a=s['action']
     if a not in ACTIONS:return
@@ -38,6 +78,7 @@ def validate_step(s):
             if m in READ:raise ValueError('Read API cannot carry fixture body')
             synthetic_json(s['json_body'])
         if 'expected_json' in s:synthetic_json(s['expected_json'])
+        if 'expected_schema' in s:validate_schema(s['expected_schema'])
         if 'expected_headers' in s:
             h=s['expected_headers'];allowed={'content-type','cache-control','vary','allow'}
             if not isinstance(h,dict) or not set(h)<=allowed or any(not isinstance(v,str) or len(v)>256 for v in h.values()):raise ValueError('Only bounded non-sensitive response header assertions allowed')
@@ -244,12 +285,20 @@ def run(page,ctx,s,variables,monitor,app,origin,pages,aid,primary):
             elapsed=round((time.monotonic()-t)*1000)
             if r.status!=s['expected_status']:raise AssertionError('API status mismatch')
             if any(r.headers.get(k)!=v for k,v in s.get('expected_headers',{}).items()):raise AssertionError('API header mismatch')
-            if 'expected_json' in s:
+            if 'expected_json' in s or 'expected_schema' in s:
                 raw=r.body()
                 if len(raw)>1000000:raise ValueError('API response exceeds assertion limit')
-                if json.dumps(json.loads(raw),sort_keys=True,allow_nan=False)!=json.dumps(s['expected_json'],sort_keys=True,allow_nan=False):raise AssertionError('API JSON contract mismatch')
+                def unique_keys(pairs):
+                    d=dict(pairs)
+                    if len(d)!=len(pairs):raise ValueError('Duplicate JSON keys')
+                    return d
+                def bad_constant(_):raise ValueError('Non-standard JSON constant')
+                try:obj=json.loads(raw,object_pairs_hook=unique_keys,parse_constant=bad_constant)
+                except (ValueError,UnicodeError,RecursionError):raise AssertionError('Malformed API JSON response') from None
+                if 'expected_json' in s and json.dumps(obj,sort_keys=True,allow_nan=False)!=json.dumps(s['expected_json'],sort_keys=True,allow_nan=False):raise AssertionError('API JSON contract mismatch')
+                if 'expected_schema' in s:check_schema(obj,s['expected_schema'])
             if 'max_ms' in s and elapsed>s['max_ms']:raise AssertionError('API duration budget exceeded')
-            return {'status':r.status,'elapsed_ms':elapsed,'json_checked':'expected_json' in s,'headers_checked':len(s.get('expected_headers',{}))}
+            return {'status':r.status,'elapsed_ms':elapsed,'json_checked':'expected_json' in s,'schema_checked':'expected_schema' in s,'headers_checked':len(s.get('expected_headers',{}))}
         finally:r.dispose()
     if a=='assert_network':return monitor.assert_network(s)
     if a=='assert_har_fixture':return monitor.har_fixture(s)

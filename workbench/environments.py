@@ -135,11 +135,15 @@ def groups():
     with core.db() as c:
         tables(c); return [json.loads(r['state']) for r in c.execute('SELECT state FROM environment_groups ORDER BY id')]
 
-def update_profile(gid,name,definition,reviewer,confirm,clone_from=None):
+def group_token(c,g):return digest(g,{'master_digest':master(c,g)['digest'],'project_versions':{n:core.load(c,v['project_id'])['version'] for n,v in g['profiles'].items()}})
+def check_token(c,g,expected_token):
+    if expected_token is not None and expected_token!=group_token(c,g):fail('Environment group or master changed; reload and review')
+
+def update_profile(gid,name,definition,reviewer,confirm,clone_from=None,expected_token=None):
     confirmed(reviewer,confirm)
     if not isinstance(name,str) or not NAME.fullmatch(name): fail('Profile names must be lowercase, letters/digits/underscore/hyphen, max 40')
     with core.db() as c:
-        tables(c); c.execute('BEGIN IMMEDIATE'); no_busy(c); g=group(c,gid); m=master(c,g)
+        tables(c); c.execute('BEGIN IMMEDIATE'); no_busy(c); g=group(c,gid); check_token(c,g,expected_token); m=master(c,g)
         existing=g['profiles'].get(name)
         if clone_from:
             if existing: fail('Clone destination must be new')
@@ -160,10 +164,10 @@ def update_profile(gid,name,definition,reviewer,confirm,clone_from=None):
         g['profiles'][name]={'project_id':pid,'definition':copy.deepcopy(definition),'revision':1,'reviewer':reviewer,'approval':{},**({'cloned_from':clone_from} if clone_from else {})}
         persist(c,g,'profile created'); return {'profile':name,'project_id':pid,'changed':True,'approval_required':True}
 
-def sync(gid,name,reviewer,confirm,discard_local=False):
+def sync(gid,name,reviewer,confirm,discard_local=False,expected_token=None):
     confirmed(reviewer,confirm)
     with core.db() as c:
-        tables(c); c.execute('BEGIN IMMEDIATE'); no_busy(c); g=group(c,gid); profile=profile_for(g,name); m=master(c,g)
+        tables(c); c.execute('BEGIN IMMEDIATE'); no_busy(c); g=group(c,gid); check_token(c,g,expected_token); profile=profile_for(g,name); m=master(c,g)
         s=core.load(c,profile['project_id']); p,cat=resolved(m,profile['definition']); isolate(g,name,p)
         old_p,old_cat=functional_snapshot(s)
         if digest(old_p,old_cat)!=s['managed_environment'].get('resolved_digest') and discard_local is not True: fail('Local functional drafts differ from last synchronized snapshot; preserve or promote them to master, then explicitly confirm discard-local before sync')
@@ -178,10 +182,10 @@ def sync(gid,name,reviewer,confirm,discard_local=False):
         core.save(c,s['id'],s,'environment synchronized from master'); persist(c,g,'profile synced by '+reviewer)
         return {'profile':name,'changed':True,'project_id':s['id'],'approved_ids':core.valid_approvals(s)}
 
-def approve_profile(gid,name,reviewer,confirm):
+def approve_profile(gid,name,reviewer,confirm,expected_token=None):
     confirmed(reviewer,confirm)
     with core.db() as c:
-        tables(c); c.execute('BEGIN IMMEDIATE'); no_busy(c); g=group(c,gid); p=profile_for(g,name); s=core.load(c,p['project_id']); check(c,s,approval=False)
+        tables(c); c.execute('BEGIN IMMEDIATE'); no_busy(c); g=group(c,gid); check_token(c,g,expected_token); p=profile_for(g,name); s=core.load(c,p['project_id']); check(c,s,approval=False)
         p['approval']={'digest':profile_hash(p['definition']),'reviewer':reviewer,'time':core.now()}; persist(c,g,'profile approved'); return {'profile':name,'project_id':s['id'],'approval':p['approval']}
 
 def inspect(gid):
@@ -192,7 +196,7 @@ def inspect(gid):
             try: check(c,s)
             except (core.CoreError,ValueError,KeyError,TypeError) as exc: problems.append(str(exc))
             rows.append({'profile':name,'project_id':s['id'],'environment':p['definition']['configuration']['environment'],'revision':p['revision'],'ready':not problems,'issues':problems,'approved_case_ids':core.valid_approvals(s) if not problems else [],'profile_digest':profile_hash(p['definition']),'master_digest':s['managed_environment']['master_digest']})
-        return {'id':gid,'master_project':g['master_project'],'master_digest':m['digest'],'profiles':rows}
+        return {'id':gid,'master_project':g['master_project'],'master_digest':m['digest'],'review_token':group_token(c,g),'profiles':rows}
 
 def profile_details(gid,name):
     with core.db() as c:

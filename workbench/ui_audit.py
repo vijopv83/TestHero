@@ -117,20 +117,21 @@ def score(pid,build):
     s=core.get(pid);a=conf(s);plan=a['plan'] or {'ids':[],'screens':[],'incomplete_discovery':True,'review_gaps':[]};cases={x['id']:x for x in s['catalog']['cases']};eligible=set(s['approved_ids']);latest={}
     # Never count stale revisions, changed approval/configuration, or other build results.
     for run in core.runs(pid):
-        if run['build']!=build or run['status']!='completed':continue
-        detail=core.run_detail(pid,run['id']); snap=detail.get('snapshot')
-        if not isinstance(snap,dict) or not snap.get('catalog') or not snap.get('project'):continue
-        old={x['id']:x for x in snap['catalog']['cases']}
+        if run['build']!=build:continue
+        detail=core.run_detail(pid,run['id']); snap=detail.get('snapshot') or {}
+        old={x['id']:x for x in snap.get('catalog',{}).get('cases',[])}
         for cid in run['selected']:
-            if cid in latest or cid not in cases or cid not in old or cid not in eligible:continue
-            if core.case_digest(s['project'],cases[cid])!=core.case_digest(snap['project'],old[cid]):continue
-            rr=[r for r in run['results'] if r['id']==cid and r.get('revision')==cases[cid]['revision']]
-            latest[cid]={'run':run['id'],'results':rr}
+            if cid in latest or cid not in cases:continue
+            compatible=bool(snap.get('project') and cid in old and cid in eligible and core.case_digest(s['project'],cases[cid])==core.case_digest(snap['project'],old[cid]))
+            # Latest selected attempt supersedes older evidence, even if stale or interrupted.
+            issue='Review Required' if not compatible else 'Blocked' if run['status']=='interrupted' else 'Not Tested' if run['status']!='completed' else None
+            rr=[r for r in run['results'] if r['id']==cid and r.get('revision')==cases[cid]['revision']] if not issue else []
+            latest[cid]={'run':run['id'],'results':rr,'issue':issue}
     by={cid:[] for cid in a['checks']}; instances=[]
     for tid in plan['ids']:
         case=cases.get(tid); entry=latest.get(tid,{});rr=entry.get('results',[])
         if not case or not case.get('audit'):continue
-        meta=case['audit'];status='Review Required' if tid not in eligible or case['status']!='active' else 'Not Tested'
+        meta=case['audit'];status=entry.get('issue') or ('Review Required' if tid not in eligible or case['status']!='active' else 'Not Tested')
         if rr:
             mapping={'PASS':'Pass','FAIL':'Fail','BLOCKED':'Blocked','NOT RUN':'Not Tested','PARTIAL':'Partial','INCONCLUSIVE':'Inconclusive','REVIEW REQUIRED':'Review Required'}
             status=aggregate([mapping.get(r['status'],'Inconclusive') for r in rr])

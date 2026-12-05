@@ -226,10 +226,16 @@ def execute(pid,rid,s,ids,build):
     workers=s.get('parallel_workers',1)
     def checkpoint():
         with db() as c:
+            c.execute('BEGIN IMMEDIATE')
             row=c.execute("SELECT data FROM runs WHERE id=? AND status='running'",(rid,)).fetchone()
             if row:
                 data=json.loads(row['data']);data['results']=[{**x,'triage':triage(x)} for x in results];c.execute('UPDATE runs SET data=? WHERE id=?',(dump(data),rid))
+    def stop_requested():
+        with db() as c:
+            row=c.execute('SELECT status,data FROM runs WHERE id=? AND project=?',(rid,pid)).fetchone()
+            return not row or row['status']!='running' or bool(json.loads(row['data']).get('cancel_request'))
     def one(x):
+        if stop_requested():return [{'id':x['id'],'revision':x['revision'],'dataset':d,'status':'BLOCKED','reason':'Operator cancellation before case started; not executed'} for d,_ in variants(x)]
         if x['automation']=='manual':return [{'id':x['id'],'revision':x['revision'],'status':'NOT RUN','reason':'Manual case'}]
         def blocked(reason,exit_code=None):return [{'id':x['id'],'revision':x['revision'],'dataset':d,'status':'BLOCKED','reason':reason,'exit_code':exit_code} for d,_ in variants(x)]
         try:
@@ -273,10 +279,14 @@ def execute(pid,rid,s,ids,build):
         for x in selected:results.extend(one(x));checkpoint()
     order={x['id']:i for i,x in enumerate(selected)};results.sort(key=lambda x:(order[x['id']],x.get('dataset') or ''))
     with db() as c:
-        row=c.execute('SELECT data FROM runs WHERE id=?',(rid,)).fetchone();data=json.loads(row['data']);from run_report import instance_rows
+        c.execute('BEGIN IMMEDIATE');row=c.execute('SELECT status,data FROM runs WHERE id=?',(rid,)).fetchone()
+        # An operator recovery must never be overwritten by a late worker.
+        if not row or row['status']!='running':return
+        data=json.loads(row['data']);from run_report import instance_rows
         data.update(results=[{**x,'triage':triage(x)} for x in instance_rows({**data,'results':results},selected)],completed=now())
-        attach_run_report(pid,rid,data,'completed',c)
-        c.execute('UPDATE runs SET status=?,data=? WHERE id=?',('completed',dump(data),rid))
+        status='interrupted' if data.get('cancel_request') else 'completed'
+        attach_run_report(pid,rid,data,status,c)
+        c.execute('UPDATE runs SET status=?,data=? WHERE id=? AND status=?',(status,dump(data),rid,'running'))
 
 
 def attach_run_report(pid,rid,data,status,c):
@@ -333,6 +343,10 @@ def start_run(pid,b,synchronous=False):
         chosen=[x for x in s['catalog']['cases'] if x['id'] in ids]
         if workers>1 and (b.get('synthetic_confirm') is not True or any(not parallel_eligible(x,{a['id']:a for a in s['project']['accounts']}) for x in chosen)):raise HTTPException(422,'Parallel execution requires reviewed isolated anonymous read-only cases and synthetic confirmation')
         if any(checked(validate_case,x) for x in chosen if x['automation']=='automated') and b.get('synthetic_confirm') is not True:raise HTTPException(422,'Confirm isolated synthetic fixtures for advanced actions')
+        release_context=None
+        if b.get('release_binding') is not None:
+            from qa_manager import validate_run_binding
+            release_context=validate_run_binding(c,pid,s,b['release_binding'],ids,build)
         original=copy.deepcopy(s)
         s['parallel_workers']=workers;s['synthetic_confirm']=b.get('synthetic_confirm') is True
         s['catalog']={'cases':[x for x in s['catalog']['cases'] if x['id'] in ids]}
@@ -343,7 +357,7 @@ def start_run(pid,b,synchronous=False):
         if any(st.get('probe')=='workflow_endurance' for x in s['catalog']['cases'] for st in x.get('setup_steps',[])+x['steps']+x.get('cleanup_steps',[])) and b.get('synthetic_confirm') is not True:raise HTTPException(422,'Confirm isolated synthetic fixture for repeated UI interactions')
         if b.get('evidence') is True and b.get('synthetic_confirm') is not True: raise HTTPException(422,'Confirm synthetic data for sensitive local evidence')
         s['capture_evidence']=b.get('evidence') is True
-        rid=uid(); data={'id':rid,'time':now(),'build':build,'environment':s['project']['environment'],**({'environment_profile':s['managed_environment']['profile']} if s.get('managed_environment') else {}),'snapshot':original,'execution_snapshot':s,'selected':ids,'results':[]} 
+        rid=uid(); data={'id':rid,'time':now(),'build':build,'environment':s['project']['environment'],**({'environment_profile':s['managed_environment']['profile']} if s.get('managed_environment') else {}),'snapshot':original,'execution_snapshot':s,'selected':ids,'results':[],**({'release_context':release_context} if release_context else {})} 
         c.execute('INSERT INTO runs VALUES(?,?,?,?,?)',(rid,pid,now(),'running',dump(data)))
     if synchronous: execute(pid,rid,s,ids,build)
     else: threading.Thread(target=execute,args=(pid,rid,s,ids,build),daemon=True).start()
@@ -622,6 +636,18 @@ def business_graph(pid:str,rid:str):
         s,r=codex_snapshot(c,pid,rid); return make_graph(s,r)
 
 
+
+
+def request_cancel(pid,rid,reviewer,confirm=False):
+    """Durable cooperative stop: never forcibly interrupt an in-flight fixture/cleanup."""
+    if confirm is not True or not isinstance(reviewer,str) or not reviewer.strip():raise CoreError(422,'Human cancellation confirmation required')
+    with db() as c:
+        c.execute('BEGIN IMMEDIATE');row=c.execute('SELECT status,data FROM runs WHERE project=? AND id=?',(pid,rid)).fetchone()
+        if not row or row['status']!='running':raise CoreError(409,'Only an active run can be cancelled')
+        data=json.loads(row['data'])
+        if not data.get('cancel_request'):
+            data['cancel_request']={'reviewer':reviewer.strip(),'time':now()};c.execute('UPDATE runs SET data=? WHERE id=?',(dump(data),rid))
+        return {'run':rid,'status':'CANCELLATION REQUESTED','note':'Active case(s) finish; pending cases are blocked. If process stopped unexpectedly, verify cleanup and recover explicitly.'}
 
 
 def recover_jobs(pid,confirm=False):

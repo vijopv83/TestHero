@@ -10,7 +10,7 @@ One standalone AI skill. Designed for Codex with local execution. No external AI
 
 **Discover → Understand → Design → Review → Approve → Execute → Report → Regress**
 
-[Get started](#get-started) · [Run without AI](#run-testhero-without-chatgpt-or-codex) · [Advanced quality execution](#advanced-local-quality-execution) · [Offline reports](#beautiful-offline-reports) · [Multiple environments](#one-catalogue-multiple-environments) · [Follow the testing journey](#follow-one-application-from-first-test-to-release) · [Try the local demo](#try-the-local-demo) · [Choose a testing task](#choose-your-testing-task) · [Domain knowledge](#domain-knowledge) · [Technical guide](workbench/CODEX.md)
+[Get started](#get-started) · [Run without AI](#run-testhero-without-chatgpt-or-codex) · [Advanced quality execution](#advanced-local-quality-execution) · [Offline reports](#beautiful-offline-reports) · [QA Manager](#manage-the-qa-lifecycle-not-just-the-test-run) · [Multiple environments](#one-catalogue-multiple-environments) · [Follow the testing journey](#follow-one-application-from-first-test-to-release) · [Try the local demo](#try-the-local-demo) · [Choose a testing task](#choose-your-testing-task) · [Domain knowledge](#domain-knowledge) · [Technical guide](workbench/CODEX.md)
 
 ## Design once. Test repeatedly. No AI required for reruns.
 
@@ -677,6 +677,58 @@ Reports do not rerun the target or use AI. A new build quality view preserves st
 **Measured verification:** 158 backend tests and three financial tests passed. The redesigned reports were rendered in actual Chromium at 320, 390, 768 and 1440 CSS pixels; the synthetic run report's filters and case expansion passed. Bounded same-session closed-state dwell detects unexpected reopening. The structured browser-zoom manual context requires actual operator attestation. Actual automated true zoom, live authenticated browser execution, Lighthouse, axe-core, Firefox/WebKit, physical devices and sustained load remain blocked or not run where the local prerequisites are unavailable. No synthetic result is represented as live application acceptance.
 
 [Report studio and acceptance guide](references/core/report-studio.md) · [Measured verification](workbench/VERIFICATION-report-v20.md)
+
+## Manage the QA lifecycle, not just the test run
+
+> **QA manager:** Which requirements and critical business risks remain unverified for this release? What is the evidence for closing each defect?
+>
+> **TestHero:** Freeze the release and test-cycle scope, bind reviewed runs to the actual deployment evidence and preserve every unresolved obligation.
+
+```mermaid
+flowchart TD
+    P[Canonical project and requirements] --> R[Reviewed release scope]
+    R --> C[Test cycles and case assignments]
+    C --> E[Approved environment and deployment evidence]
+    E --> T[Standalone execution and actual run attachment]
+    T --> D[Defect investigation, retest and risk review]
+    D --> Q[Release coverage, gates and reviewed assessment]
+```
+
+Open the local **Releases & cycles** and **Environment manager** tabs, or use the deterministic CLI. The manager is still a single-operator local Workbench, not an enterprise multi-user ALM platform.
+
+| QA leadership capability | Current implementation |
+|---|---|
+| Release planning | Frozen requirements, critical scope, explicit exclusions, unplanned case coverage and required gates |
+| Test cycles | Smoke, SIT, regression, UAT and acceptance with target profile, exact reviewed cases/datasets, build and owner |
+| Build provenance | Operator-attested deployment ID and artifact SHA-256 bound to managed execution; actual deployed identity needs independent verification |
+| Defects and risks | Evidence-linked defect lifecycle, compatible retest, reviewed supersession and risk records |
+| Management evidence | Distinct execution coverage, executed pass rate, planned pass ratio, verified requirements, unresolved obligations, effort observations and mixed-attempt investigation |
+| Environment management | Reviewed profile creation/update/clone, sync and approval via local Workbench and CLI |
+| API contracts | Existing APIRequestContext checks plus bounded independently reviewed JSON schema subset |
+| Reliability | Cooperative case-boundary cancellation, explicit recovery, private backup and restore with checksums |
+
+```bash
+python "$TH/workbench/codex_cli.py" manage --help
+python "$TH/workbench/codex_cli.py" manage create "$PID" release.json --confirm
+python "$TH/workbench/codex_cli.py" manage cycle "$PID" "$RELEASE" cycle.json --confirm
+python "$TH/workbench/codex_cli.py" manage summary "$PID" "$RELEASE"
+python "$TH/workbench/codex_cli.py" manage report "$PID" "$RELEASE" --out release.html
+```
+
+Use actual reviewed IDs, versions and configuration; the [QA Manager guide](references/core/qa-management.md) includes the JSON contracts, execution, attachment, defect workflow, backup and restore. Release reports never grant deployment permission. Missing, stale, blocked and interrupted evidence stays unresolved; later interrupted audit attempts cannot reuse earlier passes. A complete passing selected cycle does not establish coverage outside its scope.
+
+### Benchmark Lab: prove test quality independently
+
+Run the fixture contract self-check, then generate a blinded challenge across commerce, banking, gold loans, fund administration, internal audit and SaaS:
+
+```bash
+python evals/benchmark_lab.py self-check
+python evals/benchmark_lab.py generate /private/new-benchmark
+```
+
+The lab contains 12 seeded faulty policy outputs and six clean controls. Supply only the challenge to the skill/model being evaluated in a separate isolated context; retain the reviewer key privately. Actual response and independent scoring are required. This is a synthetic output-policy benchmark, not six full browser applications or measured agent defect-detection effectiveness.
+
+**Measured local verification:** 176 backend tests, three financial tests, both release report variants at four viewport widths and four actual loopback API contract outcomes. All 100 core audit definitions are preserved. The 32 existing Codex evaluations remain NOT RUN because Codex was unavailable. Actual authenticated browser acceptance, Firefox/WebKit, Lighthouse, axe-core, device/AT/zoom and sustained load are not established here. Runtime requirements use consistent pinned direct versions; cross-platform transitive lock and installation acceptance remain separate. The [capability registry](references/core/capability-registry.md) replaces outdated capability assumptions in historical instructions. See the [QA leadership backlog disposition and measured evidence](workbench/VERIFICATION-manager-v21.md) for explicit P0–P2 implementation and acceptance boundaries.
 
 ## Try the local demo
 

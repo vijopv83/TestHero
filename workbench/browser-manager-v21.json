@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "check": "private release report",
+      "widths": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "status": "PASS"
+    },
+    {
+      "check": "aggregate release report",
+      "widths": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "status": "PASS"
+    },
+    {
+      "check": "API contract /good",
+      "expected": "PASS",
+      "observed": "PASS",
+      "status": "PASS"
+    },
+    {
+      "check": "API contract /bad-type",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "status": "PASS"
+    },
+    {
+      "check": "API contract /bad-key",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "status": "PASS"
+    },
+    {
+      "check": "API contract /missing",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "status": "PASS"
+    }
+  ],
+  "scope": "Offline Chromium report, actual local APIRequestContext, synthetic manual release fixture. No live authenticated website or actual agent evaluation."
+}
