@@ -141,6 +141,8 @@ def config(pid:str,b:dict):
     p=b.get('project'); checked(safe_project,p)
     with db() as c:
         c.execute('BEGIN IMMEDIATE'); s=load(c,pid); require_version(s,b)
+        from observation import no_active as no_observer
+        no_observer(c)
         old={r['id']:r for r in s['project']['requirements']}
         for r in p['requirements']:
             prior=old.get(r['id'])
@@ -332,6 +334,8 @@ def start_run(pid,b,synchronous=False):
         c.execute('BEGIN IMMEDIATE'); s=load(c,pid); require_version(s,b)
         from environments import check as check_environment
         check_environment(c,s,session_check=True)
+        from observation import no_active as no_observer
+        no_observer(c)
         eligible=valid_approvals(s)
         if not eligible: raise HTTPException(409,'Approve current snapshot first')
         if c.execute("SELECT 1 FROM discoveries WHERE status='running'").fetchone() or c.execute("SELECT 1 FROM runs WHERE status='running'").fetchone(): raise HTTPException(409,'Another local run is active')
@@ -397,6 +401,8 @@ def begin_discovery(pid,b,synchronous=False):
         c.execute('BEGIN IMMEDIATE'); s=load(c,pid); require_version(s,b); checked(safe_project,s['project'])
         from environments import check as check_environment
         check_environment(c,s,session_check=True)
+        from observation import no_active as no_observer
+        no_observer(c)
         if not s['project']['applications']: raise HTTPException(422,'Configure website URLs first')
         if c.execute("SELECT 1 FROM discoveries WHERE status='running'").fetchone() or c.execute("SELECT 1 FROM runs WHERE status='running'").fetchone(): raise HTTPException(409,'Another local browser job is active')
         p=s['project']; changed=False
