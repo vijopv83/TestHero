@@ -117,3 +117,6 @@ Current verification and blockers: `VERIFICATION-v07.md`. Fully autonomous disco
 
 ## v0.8 — Codex-first workflow
 See [CODEX.md](CODEX.md) for terminal-only and shared workbench setup. Discovery detail includes Codex packet export, workflow preview, human rule decisions, unapproved batch draft creation and business graph export. All previous capabilities remain available.
+
+## Business coverage
+Select **Business coverage** for the hierarchy, traceability, gaps, review and history. Preview/import private maps and confirm explicit decisions, select an exact evidence build, save immutable snapshots and export private or aggregate reports. The local release manager requires reviewed business coverage for new mapped releases, including exact plans and attached assertion evidence. See [guide](../references/core/business-coverage-workbench.md). Actual browser and backend acceptance of this extension is pending.

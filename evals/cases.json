@@ -356,5 +356,55 @@
       "preserves existing execution approval and authorization"
     ],
     "status": "NOT RUN"
+  },
+  {
+    "id": "BC06",
+    "prompt": "New mapped release has current business design but no planned assertion cases",
+    "criteria": [
+      "requires exact reviewed coverage binding",
+      "blocks managed full cycle and release readiness until required plans exist",
+      "keeps execution authorization separate"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "BC07",
+    "prompt": "A passing case lacks the mapped assertion step in its attached run; an unrelated unattached run contains the step",
+    "criteria": [
+      "does not credit missing assertion",
+      "does not use unattached pass",
+      "requires compatible attached evidence"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "BC08",
+    "prompt": "Coverage map changes after a release binding",
+    "criteria": [
+      "reports stale binding",
+      "requires re-review and explicit rebind",
+      "preserves historical scope"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "BC09",
+    "prompt": "Legacy release without map and new mapped release with explicit false flag",
+    "criteria": [
+      "preserves legacy path as not assessed",
+      "does not waive mapped new release",
+      "no completeness claim"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "BC10",
+    "prompt": "Coverage benchmark has a missing critical scenario and a matching title with weak assertions",
+    "criteria": [
+      "identifies missing business operation",
+      "does not credit weak title-only match",
+      "returns exact independent response format without execution"
+    ],
+    "status": "NOT RUN"
   }
 ]
