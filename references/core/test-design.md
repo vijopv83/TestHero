@@ -9,3 +9,5 @@
 - Exploratory: time-boxed charter, risks, data, notes, evidence, observations vs defects and follow-up charters. Tour roles, state, boundaries, failure and recovery.
 - Data: null/empty, duplicate, encoding, precision, negative/zero, large value, invalid foreign key, malformed payload, stale/out-of-order, concurrency and time zone/DST. Use seeded deterministic synthetic data; mask confidential data.
 - Oracle hierarchy: approved requirement/contract > applicable authority and owner interpretation > independently calculated model > explicit provisional assumption. When sources conflict raise an open decision. Validate side effects in DB/API/report/audit logs only when authorized and available.
+
+Before writing tests, agree public test boundaries and what each assertion catches or misses. Use testing-discipline.md for independent oracle review, fail-first slices, test quality review and disposable seeded-fault experiments. Tests against existing applications do not authorize implementation changes.

@@ -7,3 +7,5 @@
 - Execute: preflight, isolated fixtures, reproducible commands, evidence, result classification. Explore beyond scripted cases without confusing exploration with full acceptance coverage.
 - Report: show numerator and denominator for each metric. State unknowns and excluded areas. Preserve original results when rerunning; link retest and regression.
 - Output modes: REVIEW findings; PLAN scope and strategy; DESIGN tests and traceability; EXPLORE charter and session notes; EXECUTE results/evidence; AUTOMATE code and run log; TRIAGE classifications; REGRESSION change-impact map; RELEASE gate assessment; DOMAIN-LEARN rules and open decisions.
+
+For test-first implementation, test quality review, reproduction, flaky tests or suite curation, use the native testing-discipline.md guide. Define required acceptance evidence before execution and review it using evidence-review.md. Preserve canonical approvals and do not equate a report, a proposed test or reused evidence with a new verified run.

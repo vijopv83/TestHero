@@ -1,0 +1,25 @@
+# Specialty testing coverage — selective local recipes
+
+This is a planning and review reference, not a claim that TestHero implements every framework or scanner. Use existing project-approved runners and locally installed dependencies only. Never invoke a named external skill, third-party AI service, hosted dashboard, external scanner service or automatic dependency installer. Where a capability is unavailable, provide a manual plan or runnable draft for human approval and report NOT RUN/BLOCKED.
+
+| Area | Minimum evidence-oriented coverage |
+|---|---|
+| API and contract | Agree REST/GraphQL boundary and authorized methods, status/error shape, required/nullable field types, exact vs extensible schema policy, headers, pagination, role/tenant and expiry. Confirm durable effects and duplicate request handling, not just success code. Validate with an independently approved schema or explicit fields; do not infer contract from observed response. |
+| Database and migrations | If authorized, verify constraints, transaction consistency, user/tenant isolation, migration forward/backward expectations, reconciliation and data integrity using synthetic fixtures and least-privileged access. A mock cannot establish database-engine compatibility. |
+| Unit/component/integration | Verify public contract and boundary values with real collaborating components where feasible; isolate unavailable external services and reset doubles. Count tests actually collected by intended runner; zero collected is not PASS. |
+| Browser and visual | Observed semantic selectors; readiness, state, locale/theme/density, device/browser matrix, approved baseline and visual masks. Unsupported real devices remain manual obligations. |
+| Mobile | Native gesture, rotation, permission, deep link, offline/resume, background, network and accessibility checks as applicable. Browser emulation is not physical-device or native-app verification. |
+| Accessibility | Automated rules plus manual keyboard/focus, screen reader and assistive technology checks, accessible names and reflow. No scanner alone proves WCAG conformance. |
+| Security/privacy | Authorized role and tenant separation, session/expiry/revocation, logout and residual client data, consent and disclosure. No intrusive scanning or exploit execution outside explicit scope. Mask sensitive evidence; aggregate share by default. |
+| Payment and ledger | Independently approved amounts/currency/rounding, idempotency keys, pending and reversal states, provider-to-ledger reconciliation, timeout after commit and retry. Use isolated synthetic payment fixtures, not real funds. |
+| Email and notifications | Authorized synthetic inbox or local capture; recipient isolation, template/version, link expiry, duplicates and delivery status. No real external notifications without explicit consent. |
+| Analytics and reporting | Approved metric definitions, grain, denominator, filter/period/timezone, duplicate event handling, consent and privacy; reconcile independent counts and exports. |
+| Performance and resilience | Bounded local latency and endurance observations; independently approved budgets, cleanup and controlled faults on isolated fixtures only. Load, soak, chaos and production monitoring require separate authorization and existing tools. |
+| AI/LLM and agents | Approved evaluation corpus and ground truth, task outcomes, hallucination/abstention, permission and untrusted-input handling, side-effect restrictions, repeatability and cost/latency; no nested AI calls by TestHero. Mock outputs are not actual inference. |
+| CI and quality metrics | Use existing reviewed CI exports and commands, preserve first failures/attempts, verify test discovery and result counts, target changed areas and dependents while retaining mandatory release checks. No hosted CI execution unless separately authorized by the user. |
+
+### Contract retry fixture (proposed)
+On a disposable approved application, define a known business operation ID, a write and the observable persistent effect. Simulate an authorized response-loss condition only using an existing approved fixture: the write commits but the response is lost. Retry with the same approved identifier. Verify exactly the permitted business effects (e.g., one ledger posting) and consistent status, including negative unauthorized and mismatched-payload cases if supported by the contract. Without a safe fault-injection fixture, keep the case manual/NOT RUN; never manufacture a pass or send duplicate real transactions.
+
+### Test collection and environment parity
+Record exact runner, selection, actual discovered count, environment/dependency versions, fixtures and cleanup. Separate test command success from scenario success. Compare local and CI behavior only under relevant comparable inputs; distinguish real integration, in-memory simulation and stubbed dependency. A narrower targeted suite must not be presented as full acceptance. No automatic production deployment, monitoring schedule, service virtualization or test-environment creation is introduced here.

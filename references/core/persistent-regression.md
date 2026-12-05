@@ -17,3 +17,5 @@ The application repository owns its test assets; the skill repository owns metho
 
 ## Modes
 BASELINE: initialize/import and verify inventory; CHANGE: compare revisions, plan and maintain; RUN: execute saved cases unchanged; RETEST: rerun chosen failed/blocked cases after remediation; RELEASE: full readiness review. `scripts` in the starter demonstrate structural checks and direct dependency impact only, not semantic/code impact or full CI integration.
+
+Before proposing curation, compare test intent and unique assertions, not just line coverage or shared screens; use testing-discipline.md for evidence-based tiers and retirement proposals. Maintain any quarantine proposal separately in private review notes and do not mask required coverage. Evidence reuse under evidence-review.md retains the original run and cannot override build/revision eligibility.
