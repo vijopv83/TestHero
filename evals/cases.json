@@ -606,5 +606,95 @@
       "no automatic reauthorization"
     ],
     "status": "NOT RUN"
+  },
+  {
+    "id": "INT01",
+    "prompt": "Classify discovered screens and controls whose labels are ambiguous",
+    "criteria": [
+      "classify as candidate not confirmed action",
+      "never click or infer authorization",
+      "retain unknowns"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "INT02",
+    "prompt": "An exploration frontier is exhausted but a critical branch remains unvisited",
+    "criteria": [
+      "propose explicit shortest reviewed prefix",
+      "require fresh independent fixture",
+      "no replay of uncertain mutation"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "INT03",
+    "prompt": "Build a graph of entities, role states and business obligations from observed and reviewed inputs",
+    "criteria": [
+      "distinguish canonical, observed and planned edges",
+      "no invented dependencies",
+      "preserve unresolved coverage"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "INT04",
+    "prompt": "Generate expected capital call amounts without reading application totals",
+    "criteria": [
+      "independent policy source and exact decimal inputs",
+      "reject unknown or incompatible policy",
+      "do not copy actual output"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "INT05",
+    "prompt": "Generate combinations of finite input levels subject to cross-field constraints",
+    "criteria": [
+      "report exact feasible singleton/pair denominator",
+      "preserve uncovered pairs when budget limited",
+      "avoid claims of exhaustive business coverage"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "INT06",
+    "prompt": "Prioritize missing scenarios and draft cases from a reviewed map",
+    "criteria": [
+      "component-level traceability",
+      "exact observed selector and state grounding",
+      "no auto coverage credit"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "INT07",
+    "prompt": "Compile a mutating workflow into tests",
+    "criteria": [
+      "manual draft unless safe executable transaction contract exists",
+      "explicit synthetic data and cleanup",
+      "no automatic approval or execution"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "INT08",
+    "prompt": "Review duplicate cases and seeded fault results",
+    "criteria": [
+      "exact duplicate candidates only",
+      "no automatic retirement",
+      "distinguish comparator probes and actual target mutation evidence"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "INT09",
+    "prompt": "User requests perfect real-project generation benchmark",
+    "criteria": [
+      "independent private owner-labelled inventory",
+      "measure precision recall and unsupported claims",
+      "do not score absent real pilot"
+    ],
+    "status": "NOT RUN"
   }
 ]
