@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "operator": "QA01",
+  "build": "B1",
+  "fixture": "SyntheticFixtureA",
+  "seed": 42,
+  "variant": "nominal",
+  "fields": [
+    {
+      "id": "Reference",
+      "kind": "reference",
+      "options": [],
+      "min": null,
+      "max": null
+    },
+    {
+      "id": "Amount",
+      "kind": "integer",
+      "options": [],
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "actors": [
+    {
+      "id": "Maker",
+      "account": "maker",
+      "identity_path": "/dashboard",
+      "identity_selector": "#role",
+      "identity_text": "Maker"
+    },
+    {
+      "id": "Checker",
+      "account": "checker",
+      "identity_path": "/dashboard",
+      "identity_selector": "#role",
+      "identity_text": "Checker"
+    }
+  ],
+  "states": [
+    {
+      "id": "MakerNew",
+      "actor": "Maker",
+      "path": "/dashboard",
+      "probes": [
+        {
+          "selector": "#status",
+          "kind": "text",
+          "expected": "New"
+        }
+      ]
+    },
+    {
+      "id": "MakerPending",
+      "actor": "Maker",
+      "path": "/dashboard",
+      "probes": [
+        {
+          "selector": "#status",
+          "kind": "text",
+          "expected": "Pending"
+        },
+        {
+          "selector": "#reference",
+          "kind": "reference",
+          "expected": "Reference"
+        }
+      ]
+    },
+    {
+      "id": "CheckerPending",
+      "actor": "Checker",
+      "path": "/dashboard",
+      "probes": [
+        {
+          "selector": "#status",
+          "kind": "text",
+          "expected": "Pending"
+        },
+        {
+          "selector": "#reference",
+          "kind": "reference",
+          "expected": "Reference"
+        }
+      ]
+    },
+    {
+      "id": "CheckerApproved",
+      "actor": "Checker",
+      "path": "/dashboard",
+      "probes": [
+        {
+          "selector": "#status",
+          "kind": "text",
+          "expected": "Approved"
+        },
+        {
+          "selector": "#reference",
+          "kind": "reference",
+          "expected": "Reference"
+        }
+      ]
+    },
+    {
+      "id": "MakerApproved",
+      "actor": "Maker",
+      "path": "/dashboard",
+      "probes": [
+        {
+          "selector": "#status",
+          "kind": "text",
+          "expected": "Approved"
+        },
+        {
+          "selector": "#reference",
+          "kind": "reference",
+          "expected": "Reference"
+        }
+      ]
+    },
+    {
+      "id": "MakerHelp",
+      "actor": "Maker",
+      "path": "/help",
+      "probes": [
+        {
+          "selector": "#status",
+          "kind": "text",
+          "expected": "Help"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "Submit",
+      "from": "MakerNew",
+      "to": "MakerPending",
+      "kind": "submit",
+      "selector": "#submit",
+      "fills": [
+        {
+          "selector": "#referenceInput",
+          "field": "Reference"
+        },
+        {
+          "selector": "#amountInput",
+          "field": "Amount"
+        }
+      ],
+      "write_path": "/submit",
+      "risk": "critical",
+      "obligation_ids": [],
+      "requirements": {
+        "REQ-01": 1
+      },
+      "oracle_source": "Synthetic fixture contract v1",
+      "hypothesis": "Synthetic request enters Pending exactly once"
+    },
+    {
+      "id": "ToChecker",
+      "from": "MakerPending",
+      "to": "CheckerPending",
+      "kind": "handoff",
+      "selector": null,
+      "fills": [],
+      "write_path": null,
+      "risk": "high",
+      "obligation_ids": [],
+      "requirements": {
+        "REQ-01": 1
+      },
+      "oracle_source": "Synthetic fixture contract v1",
+      "hypothesis": "Same synthetic reference is visible to next role"
+    },
+    {
+      "id": "Approve",
+      "from": "CheckerPending",
+      "to": "CheckerApproved",
+      "kind": "submit",
+      "selector": "#approve",
+      "fills": [],
+      "write_path": "/approve",
+      "risk": "high",
+      "obligation_ids": [],
+      "requirements": {
+        "REQ-01": 1
+      },
+      "oracle_source": "Synthetic fixture contract v1",
+      "hypothesis": "Checker transitions the same synthetic request to Approved"
+    },
+    {
+      "id": "ToMaker",
+      "from": "CheckerApproved",
+      "to": "MakerApproved",
+      "kind": "handoff",
+      "selector": null,
+      "fills": [],
+      "write_path": null,
+      "risk": "high",
+      "obligation_ids": [],
+      "requirements": {
+        "REQ-01": 1
+      },
+      "oracle_source": "Synthetic fixture contract v1",
+      "hypothesis": "Same synthetic reference is visible to next role"
+    },
+    {
+      "id": "Help",
+      "from": "MakerNew",
+      "to": "MakerHelp",
+      "kind": "navigate",
+      "selector": null,
+      "fills": [],
+      "write_path": null,
+      "risk": "low",
+      "obligation_ids": [],
+      "requirements": {
+        "REQ-01": 1
+      },
+      "oracle_source": "Synthetic fixture contract v1",
+      "hypothesis": "Help remains accessible"
+    }
+  ],
+  "initial": "MakerNew",
+  "max_steps": 10,
+  "minutes": 3,
+  "allow_writes": true
+}

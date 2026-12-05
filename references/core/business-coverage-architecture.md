@@ -86,3 +86,6 @@ The [observation learning architecture](observation-learning.md) adds a separate
 
 ## P9–P12 — Conversational Dual intelligence
 The [Dual copilot](dual-copilot.md) adds project-scoped append-only discussion records, versioned checkpoints, scoped reviewed candidate rule memory, risk-first canonical-gap and observed-hypothesis ranking, and incremental manual design preview/export. It reads the same coverage engine and observation DB; does not mutate canonical maps/cases or authorize runs. The active TestHero/Codex conversation is the reasoning host; Workbench is the local transcript and explicit handoff/reply bridge. No external inference dependency. Full runtime/agent acceptance remains separate.
+
+## P13–P18 — Intelligent Auto Explore
+See [auto-explore](auto-explore.md). A separate bounded exploration ledger stores version-pinned reviewed state/action plans, synthetic seed/variant, risk/coverage priority, alias-only transitions, findings and human decisions. Existing canonical coverage is read only; explicit uncovered obligation references inform scheduling. New candidate designs flow through the existing independent oracle, business map and case review. A separate actor browser context and common synthetic reference probe support handoffs; no automatic entity correlation or exhaustive discovery. No native model call or new approval path.

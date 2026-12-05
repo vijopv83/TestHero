@@ -72,6 +72,25 @@ def quality_readiness():
     from quality_readiness import inspect
     return inspect(False)
 
+@app.get('/api/projects/{pid}/exploration')
+def exploration_list(pid:str):
+    from auto_explore import listing
+    return listing(pid)
+@app.get('/api/projects/{pid}/exploration/{rid}')
+def exploration_detail(pid:str,rid:str):
+    from auto_explore import detail
+    return detail(pid,rid)
+@app.post('/api/projects/{pid}/exploration/action')
+def exploration_action(pid:str,b:dict):
+    import auto_explore as ex
+    action=b.get('action');data=b.get('data')
+    if not isinstance(data,dict):raise service.CoreError(422,'Exploration input required')
+    try:
+        if action=='preview':return ex.preview(pid,data.get('plan'))
+        if action=='review':return ex.review(pid,data.get('run'),data.get('review'),b.get('confirm'))
+        if action=='handoff':return ex.handoff(pid,data.get('run'),b.get('confirm_private'))
+        raise service.CoreError(422,'Unknown exploration action; execution and recovery are operator-terminal only')
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:raise service.CoreError(422,'Invalid exploration input: '+type(exc).__name__)
 @app.get('/api/projects/{pid}/dual')
 def dual_threads(pid:str):
     from dual_agent import list_threads

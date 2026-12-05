@@ -126,3 +126,6 @@ The new review view lists observation sessions, alias timelines, candidate check
 
 ## Dual QA copilot
 New menu: Conversation, Business knowledge, Next best tests, Draft tests. Select a Dual observation, start a private thread, record operator messages, prepare the latest private checkpoint, discuss it in the active TestHero/Codex conversation, and import its structured assistant reply. The Workbench is not an embedded model or automatic dispatch service. Review candidate statements and independent source, resolve possible conflicts, preview/save/export manual unapproved drafts. See [guide](../references/core/dual-copilot.md). The existing Test cases & review editor preserves and exposes manual procedure data for these drafts.
+
+## Intelligent auto explore
+The new menu previews exact plans and displays exploration history, state journey, findings, review decisions and private handoff. Native CLI runs a reviewed finite exploration graph from a human terminal; the Workbench never launches the browser or accepts arbitrary events. See [guide](../references/core/auto-explore.md). The previous Discover & understand workflow remains unchanged.

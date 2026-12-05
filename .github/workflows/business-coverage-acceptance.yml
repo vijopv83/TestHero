@@ -24,6 +24,7 @@ jobs:
       - run: python -m unittest discover -s workbench/tests -p 'test_business_coverage.py'
       - run: python -m unittest discover -s workbench/tests -p 'test_observation.py'
       - run: python -m unittest discover -s workbench/tests -p 'test_dual_agent.py'
+      - run: python -m unittest discover -s workbench/tests -p 'test_auto_explore.py'
       - run: python -m unittest discover -s workbench/tests
   browser:
     runs-on: ubuntu-24.04
@@ -40,3 +41,5 @@ jobs:
       - run: python workbench/tests/browser_business_coverage.py
       - run: python workbench/tests/browser_observation.py
       - run: python workbench/tests/browser_dual_copilot.py
+
+      - run: python workbench/tests/browser_auto_explore.py
