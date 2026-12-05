@@ -18,6 +18,8 @@ def fail(message): raise core.CoreError(422, message)
 def confirmed(reviewer, confirm):
     if confirm is not True or not isinstance(reviewer,str) or not reviewer.strip(): fail('Human reviewer and explicit confirmation required')
 def no_busy(c):
+    from observation import no_active as no_observer
+    no_observer(c)
     if c.execute("SELECT 1 FROM runs WHERE status='running'").fetchone() or c.execute("SELECT 1 FROM discoveries WHERE status='running'").fetchone(): fail('Finish active runs and discovery before changing environment configuration')
 def tables(c):
     c.execute('CREATE TABLE IF NOT EXISTS environment_groups(id TEXT PRIMARY KEY, state TEXT NOT NULL)')

@@ -1,35 +1,54 @@
 {
   "schema_version": 1,
-  "example_only": true,
-  "project_id": "EXAMPLE",
-  "scope_revision": 1,
-  "source_refs": [
+  "sources": [
     {
       "id": "SRC-01",
-      "version": "example",
-      "status": "PROPOSED"
+      "revision": 1,
+      "reference": "Synthetic demo requirement REQ-01; replace with authorized source",
+      "version": "1",
+      "kind": "requirement"
     }
   ],
   "nodes": [
     {
       "id": "MOD-01",
-      "type": "module",
       "revision": 1,
-      "title": "Capital calls"
+      "type": "module",
+      "parent_id": null,
+      "title": "Maker-checker",
+      "source_ids": [
+        "SRC-01"
+      ]
     },
     {
       "id": "PROC-01",
-      "type": "process",
       "revision": 1,
+      "type": "process",
       "parent_id": "MOD-01",
-      "title": "Create capital call"
+      "title": "Submit and approve",
+      "source_ids": [
+        "SRC-01"
+      ]
     },
     {
       "id": "UC-01",
-      "type": "use_case",
       "revision": 1,
+      "type": "use_case",
       "parent_id": "PROC-01",
-      "title": "Validate remaining commitment"
+      "title": "Approve request",
+      "source_ids": [
+        "SRC-01"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "BR-01",
+      "revision": 1,
+      "statement": "Maker submission becomes pending; checker approval changes status to Approved",
+      "source_ids": [
+        "SRC-01"
+      ]
     }
   ],
   "scenarios": [
@@ -39,9 +58,22 @@
       "use_case_ids": [
         "UC-01"
       ],
+      "title": "Maker submits and checker approves",
       "risk": "critical",
-      "applicability": "pending",
-      "title": "Reject amount above remaining commitment"
+      "applicability": "applicable",
+      "source_ids": [
+        "SRC-01"
+      ],
+      "dimensions": {
+        "role": [
+          "maker",
+          "checker"
+        ],
+        "state": [
+          "pending",
+          "approved"
+        ]
+      }
     }
   ],
   "obligations": [
@@ -49,36 +81,51 @@
       "id": "OB-01",
       "revision": 1,
       "scenario_id": "SC-01",
-      "expected": "Reject without creating a call",
-      "source_refs": [
+      "expected": "Maker sees Pending then Approved after checker approval",
+      "oracle": "Synthetic fixture requirement; must be independently reviewed",
+      "source_ids": [
         "SRC-01"
       ],
-      "oracle_status": "UNVERIFIED",
-      "required_components": [
-        "error response",
-        "no persisted call"
+      "rule_ids": [
+        "BR-01"
+      ],
+      "requirements": {
+        "REQ-01": 1
+      },
+      "components": [
+        "pending",
+        "approved"
       ]
     }
   ],
   "mappings": [
     {
+      "id": "MAP-01",
       "obligation_id": "OB-01",
-      "obligation_revision": 1,
-      "component": "error response",
-      "case_id": "TC-001",
+      "component": "pending",
+      "case_id": "TC-WEB-001",
       "case_revision": 1,
-      "assertion_ref": "example:assert rejection",
-      "status": "candidate"
+      "assertion": 3,
+      "datasets": [
+        null
+      ],
+      "rationale": "Pending after submission"
+    },
+    {
+      "id": "MAP-02",
+      "obligation_id": "OB-01",
+      "component": "approved",
+      "case_id": "TC-WEB-001",
+      "case_revision": 1,
+      "assertion": 9,
+      "datasets": [
+        null
+      ],
+      "rationale": "Maker sees Approved after checker approves"
     }
   ],
-  "reviews": [],
-  "gaps": [
-    {
-      "id": "GAP-01",
-      "obligation_id": "OB-01",
-      "type": "missing_assertion_component",
-      "detail": "No mapped assertion for absence of persisted call",
-      "status": "open"
-    }
-  ]
+  "unknown_scope": [
+    "Other business use cases and exception paths not yet inventoried"
+  ],
+  "requirement_exclusions": {}
 }

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "account": "maker",
+  "mode": "shadow",
+  "build": "SYNTHETIC-BUILD",
+  "operator": "QA01",
+  "minutes": 15,
+  "max_events": 1000,
+  "routes": [
+    {
+      "id": "Dashboard",
+      "path": "/dashboard"
+    }
+  ],
+  "controls": [
+    {
+      "id": "Submit",
+      "route": "Dashboard",
+      "selector": "#submit",
+      "semantic": "submit",
+      "event": "click"
+    }
+  ],
+  "endpoints": []
+}

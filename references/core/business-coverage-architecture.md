@@ -1,6 +1,6 @@
 # TestHero enhanced architecture — business coverage intelligence
 
-Status: architecture and skill contract; native runtime work is a proposed implementation backlog. Preserve existing capabilities, local-first standalone use, approvals, security boundaries, domain pack provenance and deterministic regression. No new external model, API, hosted service, agent dependency or enterprise authentication is required.
+Status: P0 architecture, P1/P2 native service/CLI, P3 Workbench and mapped-release design/plan plus attached assertion-evidence gates, and P4 blinded benchmark and acceptance fixtures are committed in source. Benchmark scoring self-check verified; full runtime, browser, actual independent agent and live project acceptance remain pending. The logical entities below are a design model; P1 stores them as validated append-only JSON map revisions, reviews, gap dispositions and snapshots in four additive SQLite tables, not ten normalized tables. This is an intentional first implementation trade-off. Preserve existing capabilities, local-first standalone use, approvals, security boundaries, domain pack provenance and deterministic regression. No new external model, API, hosted service, agent dependency or enterprise authentication is required.
 
 ## Layered design
 
@@ -27,7 +27,7 @@ flowchart TD
 
 Use one reasoning model with distinct learning, design and challenge passes. Deterministic code handles validation, identity, revision invalidation, graph traversal, rollups and reports. Human reviewers own business decisions, gap dispositions and execution approvals; separate passes do not confer independent review. Native runtime must consume one canonical service, never calculate coverage differently in CLI and UI.
 
-## Proposed data model
+## Logical data model
 
 Add migrations to the existing private SQLite store after inspecting actual schema and backup/restore paths. No second canonical project database. Suggested entities (names illustrative, not existing tables):
 
@@ -57,6 +57,10 @@ Use referential constraints, unique IDs, immutable revisions or append-only even
 7. CLI: proposed coverage subcommands for import/preview, status, mapping review, gap report, impact and HTML export. Define exact contracts only after inspecting the current CLI architecture; do not advertise them as runnable yet.
 8. QA Manager integration: link a frozen reviewed scope and coverage snapshot to release/cycle without replacing existing requirement coverage, evidence or gates. For newly mapped full-suite/changed-scope readiness, unresolved critical scope and required critical gaps block readiness. Scoped diagnostic execution and unchanged approved regression remain possible under existing authorization with explicit visible limitations. Backward compatibility: old projects are NOT ASSESSED rather than silently covered or blocked from unchanged regression. Migration is additive, transactional, backed up and explicitly accepted by operator.
 
+## Implementation and acceptance status
+
+P1/P2 source: `workbench/business_coverage.py`, `workbench/coverage_cli.py`, `workbench/coverage_report.py`, `workbench/tests/test_business_coverage.py`. Actual CLI contracts are documented in [coverage CLI](business-coverage-cli.md). The review is conservative: a new scope revision requires new human review; changed project/case fingerprints invalidate scope freshness, while unchanged adequate mappings retain design credit. Multiple adequate links for a component are required together. Runtime coverage status is advisory outside mapped-release management. P3 binds the exact anchor map/review to new mapped releases; existing QA Manager cycle authorization now checks design and exact plans, and release readiness additionally checks attached assertion evidence. Direct legacy regression remains unchanged. See [P3 integration](business-coverage-workbench.md) and [P4 evaluation](business-coverage-evaluation.md). Only the standalone benchmark self-check is measured; no actual full suite, browser or Codex evaluation is claimed.
+
 ## Phased implementation and acceptance
 
 | Phase | Deliverable | Acceptance |
@@ -76,3 +80,9 @@ No exhaustive discovery guarantee, automatic business confirmation, automated re
 ## Initial pilot
 
 Choose one business module with approved requirements and an existing suite; freeze source scope; compare the map with the product owner's independent use-case inventory. Review false positive mappings and missed scenarios. Do not execute as part of the mapping pilot unless separately authorized. Expand only after reviewer acceptance and runtime tests.
+
+## P5–P8 — Operator observation extension
+The [observation learning architecture](observation-learning.md) adds a separate as-is observation ledger to the same private database, deterministic contextual hypotheses, selected-session comparison and human-reviewed cross-role handoffs. Candidate links and private handoff packets feed the canonical business coverage service without mutating scope, approval or coverage evidence. Static JS checks and mock-event filter checks passed; native runtime, actual Chromium observer and independent agent acceptance remain pending.
+
+## P9–P12 — Conversational Dual intelligence
+The [Dual copilot](dual-copilot.md) adds project-scoped append-only discussion records, versioned checkpoints, scoped reviewed candidate rule memory, risk-first canonical-gap and observed-hypothesis ranking, and incremental manual design preview/export. It reads the same coverage engine and observation DB; does not mutate canonical maps/cases or authorize runs. The active TestHero/Codex conversation is the reasoning host; Workbench is the local transcript and explicit handoff/reply bridge. No external inference dependency. Full runtime/agent acceptance remains separate.

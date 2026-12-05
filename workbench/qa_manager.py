@@ -58,7 +58,103 @@ def create(pid,b):
         from datetime import date
         target_date=text(b.get('target_date'),'target date',30);date.fromisoformat(target_date)
         r={'id':core.uid(),'project':pid,'name':text(b.get('name'),'release name',160),'owner':text(b.get('owner'),'owner',120),'target_date':target_date,'version':0,'reviewer':reviewer,'created':core.now(),'requirements':[req[x] for x in ids],'critical_requirements':critical,'exclusions':excluded,'scope_digest':hash_obj(req),'case_exclusions':case_exclusions,'required_gates':required_gates,'cycles':{},'defects':{},'risks':{},'gate_attestations':{},'instability_reviews':{},'effort_records':[],'assessments':[]}
+        # Existing releases are not retroactively gated. New releases on mapped projects must bind reviewed coverage.
+        import business_coverage as bc
+        bc.tables(c)
+        require(type(b.get('business_coverage_required',False)) is bool,'Business coverage requirement must be boolean')
+        r['business_coverage_required']=bool(b.get('business_coverage_required') or bc.current(c,pid))
+        r['business_coverage_binding']=None
         return save(c,r,'Release scope frozen')
+def bind_coverage(pid,rid,b):
+    """Freeze reviewed design coverage in the release record using canonical P1/P2 service."""
+    reviewer=confirmed(b.get('reviewer'),b.get('confirm'))
+    import business_coverage as bc
+    with core.db() as c:
+        r=change(c,pid,rid,b);bc.tables(c);s=core.load(c,pid);m=bc.current(c,pid)
+        require(m is not None,'Create and review a business coverage map first')
+        report=bc.calculate(c,pid,s,m,bc.last_review(c,pid,m['revision']))
+        require(b.get('revision')==report['revision'] and b.get('fingerprint')==report['fingerprint'] and b.get('review_id')==report['review_id'],'Coverage changed; review exact current scope')
+        require(report['assessment']=='READY FOR HUMAN REVIEW','Resolve scope and critical/high design gaps before binding coverage')
+        # A release must represent each of its frozen requirements in the reviewed map.
+        # Map-level exclusions cannot silently override release scope.
+        mapped={k for o in report['obligations'] if o['applicability']=='applicable' for k in o['requirements']}
+        require(all(x['id'] in mapped for x in r['requirements']),'Release requirements missing from applicable business obligations')
+        require(all(not (o['applicability']=='applicable' and set(o['requirements']) & set(r['critical_requirements']) and not o['design']) for o in report['obligations']),'Critical release requirement has a missing design obligation')
+        binding={'revision':report['revision'],'fingerprint':report['fingerprint'],'review_id':report['review_id'],
+                 'digest':bc.hash_obj(report),'snapshot':report,'reviewer':reviewer,'time':core.now(),
+                 'note':text(b.get('note'),'coverage binding rationale')}
+        r['business_coverage_required']=True;r['business_coverage_binding']=binding
+        save(c,r,'Business coverage scope bound');return {'revision':binding['revision'],'review_id':binding['review_id'],'digest':binding['digest']}
+
+def coverage_gate(c,r,anchor):
+    """Re-evaluate the frozen design gate. Never substitutes for run/deployment evidence."""
+    if not r.get('business_coverage_required'):
+        return {'required':False,'status':'NOT ASSESSED','issues':[],'note':'Legacy or unmapped release; no business completeness claim'}
+    import business_coverage as bc
+    bc.tables(c);m=bc.current(c,r['project']);binding=r.get('business_coverage_binding')
+    def blocked(reason):
+        return {'required':True,'status':'REVIEW REQUIRED','issues':[reason],'note':'Business design gate; not execution or deployment approval'}
+    if not m or not binding:return blocked('Business coverage binding required')
+    d=bc.calculate(c,r['project'],anchor,m,bc.last_review(c,r['project'],m['revision']))
+    if any(d[k]!=binding[k] for k in ('revision','fingerprint','review_id')):return blocked('Business coverage binding stale; re-review and bind')
+    if bc.hash_obj(binding['snapshot'])!=binding['digest']:return blocked('Business coverage snapshot integrity mismatch')
+    if d['assessment']!='READY FOR HUMAN REVIEW':return blocked('Business scope or critical/high design coverage unresolved')
+    applicable=[o for o in d['obligations'] if o['applicability']=='applicable']
+    mapped={k for o in applicable for k in o['requirements']}
+    if any(x['id'] not in mapped for x in r['requirements']):return blocked('Release requirement missing from business map')
+    if any(set(o['requirements']) & set(r['critical_requirements']) and not o['design'] for o in applicable):return blocked('Critical release requirement design coverage unresolved')
+    # Check every adequate link of critical/high obligations relevant to this release.
+    # Unlinked critical/high obligations are included conservatively.
+    scope={x['id'] for x in r['requirements']}
+    needed={o['id'] for o in applicable if (o['risk'] in ('critical','high') or set(o['requirements']) & set(r['critical_requirements'])) and (not o['requirements'] or set(o['requirements']) & scope)}
+    links=[x for x in d['mappings'] if x['adequate'] and x['obligation_id'] in needed]
+    # Anchor maps do not prove equivalence of resolved environment-specific cases.
+    # Require exact current case/dataset plans in at least one active anchor cycle.
+    planned=set()
+    for cy in r['cycles'].values():
+        if cy.get('superseded_by') or cy['target_project']!=r['project']:continue
+        for case_id,p in cy['planned'].items():
+            for ds in p['datasets']:planned.add((case_id,p['digest'],ds))
+    current=bc.case_digests(anchor)
+    missing=[{'case_id':x['case_id'],'dataset':ds,'obligation_id':x['obligation_id']} for x in links for ds in x['datasets'] if (x['case_id'],current.get(x['case_id']),ds) not in planned]
+    return {'required':True,'status':'REVIEW REQUIRED' if missing else 'PASS','design_status':'PASS','issues':['Required business assertion cases/datasets not planned in exact anchor cycle'] if missing else [],
+            'revision':d['revision'],'review_id':d['review_id'],'metrics':d['metrics']['obligations'],'missing_plans':missing,
+            'note':'Design and plan gate only. Existing attached run/deployment and requirement evidence gates remain mandatory.'}
+
+def coverage_evidence_gate(c,r,anchor,design):
+    """Use P1 assertion evaluation with only explicitly attached compatible cycle runs."""
+    if not design['required'] or design['status']!='PASS':
+        return {'status':'NOT ASSESSED','missing':[]}
+    import business_coverage as bc
+    snapshot=r['business_coverage_binding']['snapshot']
+    scope={x['id'] for x in r['requirements']}
+    needed={o['id'] for o in snapshot['obligations'] if o['applicability']=='applicable' and (o['risk'] in ('critical','high') or set(o['requirements']) & set(r['critical_requirements'])) and (not o['requirements'] or set(o['requirements']) & scope)}
+    if not needed:return {'status':'NOT APPLICABLE','missing':[],'checked_links':0,'note':'No critical/high or critical-requirement obligations in release scope'}
+    cases=bc.cases_of(anchor);approved=set(core.valid_approvals(anchor))
+    missing=[];checked=0
+    for cy in r['cycles'].values():
+        if cy.get('superseded_by') or cy['target_project']!=r['project']:continue
+        rows,_,issues=latest(c,cy)
+        for link in snapshot['mappings']:
+            case=cases.get(link['case_id'])
+            if not link['adequate'] or link['obligation_id'] not in needed or not case or case['id'] not in cy['planned']:continue
+            datasets=[ds for ds in link['datasets'] if ds in cy['planned'][case['id']]['datasets']]
+            if not datasets:continue
+            checked+=len(datasets)
+            attempts={}
+            for ds in datasets:
+                obs=rows.get((case['id'],ds))
+                if not obs or issues or obs['status']!='PASS':continue
+                d=stored_run(c,r['project'],obs['run'])
+                results=[x for x in d.get('results',[]) if x.get('id')==case['id'] and x.get('dataset')==ds and x.get('revision')==case['revision']]
+                if len(results)==1:
+                    attempts[(case['id'],ds)]={'run':d['id'],'compatible':compatible(cy,d),'complete':d['status']=='completed','result':results[0]}
+            _,_,evidence=bc._evidence({**link,'datasets':datasets},case,attempts,case['id'] in approved and core.case_digest(anchor['project'],case)==cy['planned'][case['id']]['digest'])
+            for item in evidence:
+                if not item['verified']:missing.append({'cycle_id':cy['id'],'obligation_id':link['obligation_id'],'case_id':case['id'],'assertion':link['assertion'],'dataset':item['dataset'],'run':item['run']})
+    return {'status':'PASS' if checked and not missing else 'UNRESOLVED','checked_links':checked,'missing':missing,
+            'note':'Only attached compatible cycle evidence; no unbound build-wide pass reuse.'}
+
 def cycle_project(c,anchor,pid):
     a=core.load(c,anchor);s=core.load(c,pid)
     if pid!=anchor:
@@ -215,6 +311,10 @@ def collect(c,r):
     expired=[d for d in r['risks'].values() if d['status']=='ACCEPTED' and date.fromisoformat(d['expiry'])<date.today()]
     # A failure remains unresolved even if a separate later cycle passes. Never silently supersede cycles.
     blockers=[]
+    business=coverage_gate(c,r,anchor)
+    if business['required'] and business['status']!='PASS':blockers.extend(business['issues'])
+    business['evidence']=coverage_evidence_gate(c,r,anchor,business)
+    if business['required'] and business['status']=='PASS' and business['evidence']['status'] not in ('PASS','NOT APPLICABLE'):blockers.append('Required business assertion evidence unresolved')
     if not scope_current:blockers.append('Release requirement scope stale')
     if issues:blockers.append('Attached evidence integrity issue')
     if not cycles:blockers.append('No planned cycle')
@@ -225,7 +325,7 @@ def collect(c,r):
     if hard_defects:blockers.append('Open critical/high defects')
     if any(not v['reviewed'] for v in instability):blockers.append('Mixed pass/fail attempts require independent investigation')
     if open_risks or expired:blockers.append('Open critical/high or expired accepted risks')
-    return {'release':r['name'],'release_id':r['id'],'version':r['version'],'owner':r['owner'],'target_date':r['target_date'],'cycles':cycles,'superseded_cycles':[{'id':v['id'],'name':v['name'],'superseded_by':v['superseded_by']} for v in r['cycles'].values() if v.get('superseded_by')],'unplanned_cases':unplanned,'case_exclusions':r['case_exclusions'],'requirement_exclusions':r['exclusions'],'rows':rows,'counts':counts,'requirements':reqrows,'gates':gates,'defects':list(r['defects'].values()),'risks':list(r['risks'].values()),'effort_records':r.get('effort_records',[]),'instability':instability,'blockers':blockers,'assessment':'NO-GO' if hard_defects or counts.get('FAIL') or any(x['status']=='FAIL' for x in gates) else 'INSUFFICIENT EVIDENCE' if blockers else 'READY FOR HUMAN REVIEW','provenance_note':'Deployment identity and gate evidence are operator attestations, not independently verified system identity.'}
+    return {'release':r['name'],'release_id':r['id'],'version':r['version'],'owner':r['owner'],'target_date':r['target_date'],'cycles':cycles,'superseded_cycles':[{'id':v['id'],'name':v['name'],'superseded_by':v['superseded_by']} for v in r['cycles'].values() if v.get('superseded_by')],'unplanned_cases':unplanned,'case_exclusions':r['case_exclusions'],'requirement_exclusions':r['exclusions'],'rows':rows,'counts':counts,'requirements':reqrows,'gates':gates,'defects':list(r['defects'].values()),'risks':list(r['risks'].values()),'effort_records':r.get('effort_records',[]),'instability':instability,'blockers':blockers,'business_coverage':business,'assessment':'NO-GO' if hard_defects or counts.get('FAIL') or any(x['status']=='FAIL' for x in gates) else 'INSUFFICIENT EVIDENCE' if blockers else 'READY FOR HUMAN REVIEW','provenance_note':'Deployment identity and gate evidence are operator attestations, not independently verified system identity.'}
 def report(pid,rid):
     with core.db() as c:
         tables(c);c.execute('BEGIN');return collect(c,load(c,pid,rid))
@@ -254,7 +354,7 @@ def run_cycle(pid,rid,cid,b):
         require(isinstance(ids,list) and bool(ids) and len(set(ids))==len(ids) and set(ids)<=set(cy['planned']),'Select cases from reviewed cycle only')
         require(all(i in cases and core.case_digest(s['project'],cases[i])==cy['planned'][i]['digest'] for i in ids),'Cycle case snapshot stale')
         require(b.get('deployment_id')==cy['provenance']['deployment_id'] and b.get('artifact_sha256')==cy['provenance']['artifact_sha256'],'Review current deployment identity before execution')
-        target=s['id'];build=cy['build'];version=s['version'];binding={'anchor':pid,'release_id':rid,'cycle_id':cid,'release_version':r['version'],'deployment_id':b['deployment_id'],'artifact_sha256':b['artifact_sha256']}
+        target=s['id'];build=cy['build'];version=s['version'];binding={'anchor':pid,'release_id':rid,'cycle_id':cid,'release_version':r['version'],'deployment_id':b['deployment_id'],'artifact_sha256':b['artifact_sha256'],'coverage_diagnostic':b.get('coverage_diagnostic') is True,'diagnostic_reason':b.get('diagnostic_reason')}
     result=core.start_run(target,{'version':version,'build':build,'ids':ids,'confirm':True,'synthetic_confirm':b.get('synthetic_confirm') is True,'evidence':b.get('evidence') is True,'workers':b.get('workers',1),'release_binding':binding},synchronous=True)
     d=core.run_detail(target,result['id']);return {'run_id':d['id'],'status':d['status'],'results':d['results'],'note':'Review actual deployment/run evidence, then attach explicitly. No automatic release acceptance.'}
 
@@ -276,7 +376,12 @@ def validate_run_binding(c,pid,s,binding,ids,build):
     cy=cycle(r,binding.get('cycle_id'));require(not cy.get('superseded_by') and cy['target_project']==pid and cy['build']==build,'Execution differs from frozen cycle')
     require(binding.get('deployment_id')==cy['provenance']['deployment_id'] and binding.get('artifact_sha256')==cy['provenance']['artifact_sha256'],'Deployment attestation differs')
     cases={x['id']:x for x in s['catalog']['cases']};require(all(i in cy['planned'] and i in cases and cy['planned'][i]['digest']==core.case_digest(s['project'],cases[i]) for i in ids),'Case scope differs from frozen cycle')
-    return {'release_id':r['id'],'cycle_id':cy['id'],'release_version':r['version'],'provenance':copy.deepcopy(cy['provenance']),'note':'Operator-attested deployment identity at execution; review post-run before attaching.'}
+    gate=coverage_gate(c,r,core.load(c,r['project']))
+    diagnostic=binding.get('coverage_diagnostic') is True
+    if gate['required'] and gate['status']!='PASS':
+        require(diagnostic and set(ids)<set(cy['planned']),'Business coverage review/plan required; only explicitly scoped diagnostic subset may run')
+        text(binding.get('diagnostic_reason'),'diagnostic scope rationale')
+    return {'release_id':r['id'],'cycle_id':cy['id'],'release_version':r['version'],'provenance':copy.deepcopy(cy['provenance']),'coverage_diagnostic':diagnostic,'diagnostic_reason':binding.get('diagnostic_reason') if diagnostic else None,'note':'Operator-attested deployment identity at execution; review post-run before attaching.'}
 
 def effort(pid,rid,b):
     reviewer=confirmed(b.get('reviewer'),b.get('confirm'))

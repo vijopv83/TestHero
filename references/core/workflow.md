@@ -12,3 +12,5 @@ For initial and changed business scope, use the mandatory scenario-first lifecyc
 - Output modes: REVIEW findings; PLAN scope and strategy; DESIGN tests and traceability; EXPLORE charter and session notes; EXECUTE results/evidence; AUTOMATE code and run log; TRIAGE classifications; REGRESSION change-impact map; RELEASE gate assessment; DOMAIN-LEARN rules and open decisions.
 
 For test-first implementation, test quality review, reproduction, flaky tests or suite curation, use the native testing-discipline.md guide. Define required acceptance evidence before execution and review it using evidence-review.md. Preserve canonical approvals and do not equate a report, a proposed test or reused evidence with a new verified run.
+
+When authorized human demonstrations are available, optionally use [operator-led learning](observation-learning.md) to observe bounded synthetic sessions, compare comparable sessions and identify candidate gaps. Feed reviewed evidence into the existing business map and independent expected outcomes. Never start capture without operator confirmation or treat observed behavior as intended behavior.
