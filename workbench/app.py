@@ -1,7 +1,7 @@
 """Optional local UI adapter. All persistence and execution live in core.py."""
 import sys,os,secrets
 from fastapi import FastAPI,Request
-from fastapi.responses import HTMLResponse,JSONResponse,FileResponse
+from fastapi.responses import HTMLResponse,JSONResponse,FileResponse,Response
 from fastapi.staticfiles import StaticFiles
 import core as service
 HERE=service.HERE
@@ -46,6 +46,32 @@ app.add_api_route('/api/projects/{pid}/manual-result',service.manual_result,meth
 def report_response(pid:str,rid:str):
     return FileResponse(service.run_report_file(pid,rid),filename='testhero-run-'+rid+'.html',media_type='application/octet-stream')
 app.add_api_route('/api/projects/{pid}/runs/{rid}/report',report_response,methods=['GET'])
+@app.get('/api/projects/{pid}/quality-report')
+def quality_report_response(pid:str,build:str,public:bool=False):
+    from quality_report import collect,render
+    try:content=render(collect(pid,build),public)
+    except ValueError as exc:raise service.CoreError(422,str(exc))
+    return Response(content,media_type='application/octet-stream',headers={'Content-Disposition':'attachment; filename="testhero-quality-report.html"'})
+@app.get('/api/projects/{pid}/quality-config')
+def quality_config(pid:str):
+    s=service.get(pid)
+    return {'budgets':s.get('quality_budgets',{}).get('rows',[]),'performance_observations':[{k:r.get(k) for k in ('build','screen_id','device','status','source')} for r in s.get('ui_lighthouse',[])]}
+@app.post('/api/projects/{pid}/quality-budgets')
+def quality_budgets(pid:str,b:dict):
+    from quality_performance import configure
+    if type(b.get('version')) is not int:raise service.CoreError(422,'Current project version required')
+    try:return configure(pid,b.get('rows'),b.get('reviewer'),b.get('confirm'),expected_version=b['version'])
+    except ValueError as exc:raise service.CoreError(422,str(exc))
+@app.post('/api/projects/{pid}/quality-matrix')
+def quality_matrix(pid:str,b:dict):
+    from quality_cli import matrix
+    try:return matrix(pid,b)
+    except ValueError as exc:raise service.CoreError(422,str(exc))
+@app.get('/api/quality-readiness')
+def quality_readiness():
+    from quality_readiness import inspect
+    return inspect(False)
+
 app.add_api_route('/api/projects/{pid}/runs/{rid}/evidence/{name}',evidence_response,methods=['GET'])
 app.add_api_route('/api/oracle',service.calculate,methods=['POST'])
 app.add_api_route('/api/projects/{pid}/discovery/{rid}/codex-packet',service.codex_packet,methods=['POST'])

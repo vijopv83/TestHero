@@ -10,7 +10,7 @@ One standalone AI skill. Designed for Codex with local execution. No external AI
 
 **Discover → Understand → Design → Review → Approve → Execute → Report → Regress**
 
-[Get started](#get-started) · [Run without AI](#run-testhero-without-chatgpt-or-codex) · [Advanced quality execution](#advanced-local-quality-execution) · [Multiple environments](#one-catalogue-multiple-environments) · [Follow the testing journey](#follow-one-application-from-first-test-to-release) · [Try the local demo](#try-the-local-demo) · [Choose a testing task](#choose-your-testing-task) · [Domain knowledge](#domain-knowledge) · [Technical guide](workbench/CODEX.md)
+[Get started](#get-started) · [Run without AI](#run-testhero-without-chatgpt-or-codex) · [Advanced quality execution](#advanced-local-quality-execution) · [Offline reports](#beautiful-offline-reports) · [Multiple environments](#one-catalogue-multiple-environments) · [Follow the testing journey](#follow-one-application-from-first-test-to-release) · [Try the local demo](#try-the-local-demo) · [Choose a testing task](#choose-your-testing-task) · [Domain knowledge](#domain-knowledge) · [Technical guide](workbench/CODEX.md)
 
 ## Design once. Test repeatedly. No AI required for reruns.
 
@@ -647,6 +647,36 @@ python "$TH/workbench/codex_cli.py" quality compare-performance "$PID" QA-001 QA
 The [quality execution guide](references/core/quality-execution.md) explains the JSON inputs, limits, matrix approval, CI sharding and authorization requirements. These are local execution commands, not AI tools.
 
 **Acceptance status:** 150 backend tests and three financial tests passed; 17 actual Chromium/API fixture outcomes matched their expectations, including six seeded faults. Actual browser HTTP navigation was blocked, preventing integrated network and HAR observations. Real Lighthouse/axe runtimes, Firefox/WebKit, authenticated targets and physical devices require further acceptance. Authenticated Lighthouse remains operator report import with review required, not automatic authenticated measurement. Physical-device automation, true browser zoom automation and full continuous soak/load testing are not implemented. See the [measured verification record](workbench/VERIFICATION-quality-v19.md). Do not infer production readiness from synthetic tests.
+
+## Beautiful offline reports
+
+> **Tester:** How can I share the results with a product owner who does not use Codex?
+>
+> **TestHero:** Open the standalone HTML report. It contains the actual run evidence and clearly distinguishes passing, failed, blocked and unexecuted tests.
+
+TestHero generates responsive, searchable, offline HTML reports with a consistent visual system, status distribution, planned-instance pass ratio, navigation, scoped tables and print styling. Detailed run reports retain individual steps, datasets, failure reasons and permitted private synthetic evidence. The UI/UX audit report retains all 100 core check definitions, applicability, release gates, responsive matrices, performance observations and historical assessments.
+
+| Report | Use it for |
+|---|---|
+| Run report | Investigate one saved run with exact case revisions, steps and evidence |
+| Build quality report | Review current functional catalogue, exact build, approvals, latest attempts, UI/UX and reviewed performance budgets |
+| UI/UX audit | Review the separately calculated audit score, coverage, heatmaps and mandatory gates |
+| Aggregate-only summary | Share numeric status counts without project names, case IDs, build IDs, screenshots or raw private evidence |
+
+Open the optional Workbench **Quality & reports** tab to download build reports, inspect local runtime availability, review performance budget JSON or export explicit browser matrix drafts. Drafts still require import and human approval.
+
+```bash
+python "$TH/workbench/codex_cli.py" run-report "$PID" "$RUN_ID" --out run.html
+python "$TH/workbench/codex_cli.py" quality report "$PID" QA-002 --out quality.html
+python "$TH/workbench/codex_cli.py" quality report "$PID" QA-002 --out summary.html --public
+python "$TH/workbench/codex_cli.py" quality readiness --launch
+```
+
+Reports do not rerun the target or use AI. A new build quality view preserves stale, missing and interrupted outcomes rather than reusing incompatible passes. It never invents a combined release score. Actual release approval remains with the authorized reviewer.
+
+**Measured verification:** 158 backend tests and three financial tests passed. The redesigned reports were rendered in actual Chromium at 320, 390, 768 and 1440 CSS pixels; the synthetic run report's filters and case expansion passed. Bounded same-session closed-state dwell detects unexpected reopening. The structured browser-zoom manual context requires actual operator attestation. Actual automated true zoom, live authenticated browser execution, Lighthouse, axe-core, Firefox/WebKit, physical devices and sustained load remain blocked or not run where the local prerequisites are unavailable. No synthetic result is represented as live application acceptance.
+
+[Report studio and acceptance guide](references/core/report-studio.md) · [Measured verification](workbench/VERIFICATION-report-v20.md)
 
 ## Try the local demo
 

@@ -28,7 +28,7 @@ def draft(pid,b,confirm=False):
         if any(not any(x.get('selector')==target and not x.get('frame_path') for x in screen.get('controls',[])) for target in targets):raise ValueError('Observed unique top-level selector required')
         st={'action':'assert_ui_audit','account':ac['id'],'probe':probe}
         if selector:st['selector']=selector
-        for k in ('expected_styles','min_width','min_height','focus_authorized','max_shift','selectors','keyboard_authorized','properties','attribute','expected_attribute','expected_language','samples','interval_ms','max_growth','axe_sha256','axe_tags','max_growth_bytes','focus_selector','expected_state','open_selector','close_selector','panel_selector','cycles','settle_ms','max_node_growth','max_listener_growth','interaction_authorized','synthetic_only'):
+        for k in ('expected_styles','min_width','min_height','focus_authorized','max_shift','selectors','keyboard_authorized','properties','attribute','expected_attribute','expected_language','samples','interval_ms','max_growth','axe_sha256','axe_tags','max_growth_bytes','focus_selector','expected_state','open_selector','close_selector','panel_selector','cycles','settle_ms','closed_dwell_ms','max_node_growth','max_listener_growth','interaction_authorized','synthetic_only'):
             if k in b:st[k]=b[k]
         validate_probe(st)
         meta={'check_id':cid,'screen_id':screen['id'],'account':ac['id'],'application':ac['application'],'role':ac['role'],'profile':prof,'state_path':[],'method':'component-probe','required':True,'component_id':a.hashobj([screen['id'],targets])[:20] if probe in ('keyboard_order','equivalent_styles','workflow_endurance') else a.hashobj([screen['id'],selector])[:20],'probe':probe}
@@ -146,7 +146,10 @@ def state_obligations(pid,definitions,confirm=False):
             if not ac:raise ValueError('Account mapping required')
             meta={'check_id':cid,'screen_id':screen['id'],'application':ac['application'],'account':ac['id'],'role':ac['role'],'profile':prof,'state_path':screen.get('state_path',[]),'required_state':state,'component_id':a.hashobj([screen['id'],selector]+([frames] if frames else []))[:20],'method':'state-obligation','required':True}
             if context is not None:
-                if not isinstance(context,dict) or context.get('kind') not in ('assistive-technology','physical-device','human-usability') or set(context)-{'kind','device','os','browser','assistive_technology','version','input_method'}:raise ValueError('Explicit manual verification context required')
+                if not isinstance(context,dict) or context.get('kind') not in ('assistive-technology','physical-device','human-usability','browser-zoom') or set(context)-{'kind','device','os','browser','assistive_technology','version','input_method','zoom_percent'}:raise ValueError('Explicit manual verification context required')
+                if context['kind']=='browser-zoom':
+                    if type(context.get('zoom_percent')) is not int or not 100<=context['zoom_percent']<=500:raise ValueError('Actual browser zoom percentage (100–500) required')
+                elif 'zoom_percent' in context:raise ValueError('Zoom percentage belongs to browser-zoom context')
                 fields=['device','os','browser','version','input_method']+(['assistive_technology'] if context['kind']=='assistive-technology' else [])
                 if any(not isinstance(context.get(k),str) or not context[k].strip() or len(context[k])>200 for k in fields):raise ValueError('Actual platform, version and input method required')
                 meta['verification_context']=context

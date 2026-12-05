@@ -4,10 +4,11 @@ import core
 from ui_lighthouse import CATEGORIES,METRICS
 
 
-def configure(pid,rows,reviewer,confirm):
+def configure(pid,rows,reviewer,confirm,expected_version=None):
     if confirm is not True or not isinstance(reviewer,str) or not reviewer.strip() or not isinstance(rows,list) or not 1<=len(rows)<=100:raise ValueError('Reviewed performance budget list required')
     with core.db() as c:
         c.execute('BEGIN IMMEDIATE');s=core.load(c,pid)
+        if expected_version is not None:core.require_version(s,{'version':expected_version})
         from environments import check
         check(c,s)
         plan=s.get('ui_audit',{}).get('plan') or {}

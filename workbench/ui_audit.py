@@ -203,7 +203,14 @@ def export_report(pid,build,out):
     # Browser-native local filter; query stays on this page and no sensitive evidence is exported automatically.
     sections+='<label for="filter">Filter visible table rows</label> <input id="filter" type="search"><script>document.getElementById("filter").addEventListener("input",function(){let q=this.value.toLowerCase();document.querySelectorAll("tbody tr").forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(q))})</script>'
     from ui_dashboard import heatmap
-    report.write_text(markup.replace('</main>',heatmap(data)+sections+'</main>'))
+    # Preserve the original detailed audit tables and evidence; share the offline report theme.
+    from run_report import document,section_links
+    content=markup.split('<main>',1)[1].split('</main>',1)[0]
+    content=content[content.index('<h2>Release gates</h2>'):]
+    header=f'<a class="skip" href="#main-content">Skip to report content</a><header><div class="eyebrow">TESTHERO / UI &amp; UX</div><h1>UI/UX quality audit</h1><p>{e(data["project"])} · Build {e(build)} · {e(data["mode"])} · Not production approval</p></header><main id="main-content" tabindex="-1">'
+    metrics=[('Quality score',data['score']),('Conclusive coverage',str(data['verification_coverage'])+'%'),('Applicable points',data['applicable']),('Excluded',data['excluded'])]
+    header+=section_links([('summary','Summary'),('gates','Gates & details'),('heatmap','Heatmap & history'),('observations','Observations')])+f'<section id="summary"><div class="section-heading"><h2>Audit summary</h2><span class="status pending">{e(data["verdict"])}</span></div><div class="grid">'+''.join(f'<div class="kpi"><span>{e(k)}</span><strong>{e(v)}</strong></div>' for k,v in metrics)+'</div><p>Earned '+e(data['earned'])+' / '+e(data['applicable'])+' applicable points. Review required gates and supporting evidence separately.</p></section>'
+    report.write_text(document('TestHero · UI/UX quality audit',header+'<section id="gates">'+content+'</section><div id="heatmap">'+heatmap(data)+'</div><div id="observations">'+sections+'</div></main>'))
     with (out/'checks.csv').open('x',newline='') as f:
         w=csv.DictWriter(f,fieldnames=['id','category','title','selected','status','exclusion']);w.writeheader();w.writerows(data['checks'])
     write('triage.json',json.dumps(data['triage_candidates'],indent=2)+'\n')

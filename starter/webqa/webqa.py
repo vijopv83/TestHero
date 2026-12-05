@@ -99,6 +99,7 @@ def main():
         if args.id and args.id not in approval['approved_ids']: raise ValueError('Case not approved')
         selected=[cases[x] for x in approval['approved_ids'] if not args.id or x==args.id]
         if args.evidence_dir and not args.synthetic_confirm:raise ValueError('Confirm private synthetic data before evidence capture')
+        if any(st.get('probe')=='workflow_endurance' for c in selected for st in c.get('setup_steps',[])+c.get('steps',[])+c.get('cleanup_steps',[])) and not args.synthetic_confirm:raise ValueError('Confirm isolated synthetic fixture for repeated UI interactions')
         if args.read_only and (not args.synthetic_confirm or any(not quality.parallel_eligible(c,accounts) for c in selected)):raise ValueError('Read-only parallel workers require approved isolated anonymous cases')
         if any(quality.validate_case(c) for c in selected if c['automation']=='automated') and not args.synthetic_confirm:raise ValueError('Confirm isolated synthetic fixtures for advanced actions')
         return run(p,apps,accounts,selected,args,approval)

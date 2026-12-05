@@ -253,8 +253,10 @@ def validate_probe(s):
     for k in ('open_selector','close_selector','panel_selector'):
         if not isinstance(s.get(k),str) or not s[k].strip() or len(s[k])>300 or s[k].strip() in ('body','html','*',':root'):raise ValueError('Specific approved controls required')
     if s['open_selector']==s['close_selector'] or s['panel_selector'] in (s['open_selector'],s['close_selector']):raise ValueError('Distinct open, close and panel locators required')
+    if 'closed_dwell_ms' in s and (type(s['closed_dwell_ms']) is not int or not 0<=s['closed_dwell_ms']<=10000):raise ValueError('Invalid approved closed-state dwell')
     for k,lo,hi in [('cycles',2,50),('settle_ms',0,1000),('max_growth_bytes',0,500_000_000),('max_node_growth',0,100_000),('max_listener_growth',0,100_000)]:
         if type(s.get(k)) is not int or not lo<=s[k]<=hi:raise ValueError('Invalid approved endurance budget: '+k)
+    if s.get('closed_dwell_ms',0)*s.get('cycles',0)>45000:raise ValueError('Total approved closed-state dwell exceeds 45 seconds')
 
 def audit(page,s):
     validate_probe(s)
@@ -284,7 +286,14 @@ def audit(page,s):
             if page.url!=url:raise AuditUnknown({**m,'reason':'Unexpected navigation; stop repeated interactions'})
             try:panel.wait_for(state='hidden',timeout=1500)
             except Exception:raise AuditFailure({**m,'reason':'Panel did not close'})
-            page.wait_for_timeout(s['settle_ms']);m['cycles_completed']+=1
+            page.wait_for_timeout(s['settle_ms']);
+            dwell=s.get('closed_dwell_ms',0)
+            if dwell:
+                if time.monotonic()-start+dwell/1000>75:raise AuditUnknown({**m,'reason':'Continuous session dwell exceeds observation budget'})
+                page.wait_for_timeout(dwell)
+                if page.url!=url or panel.is_visible():raise AuditFailure({**m,'reason':'Unexpected state/navigation during closed-state dwell'})
+            m['cycles_completed']+=1
+            m['closed_dwell_ms']=dwell
             try:m['samples'].append(sample(cdp))
             except Exception:raise AuditUnknown({**m,'reason':'Renderer counter sampling failed'})
         first=m['samples'][0];m['growth']={k:max(x[k] for x in m['samples'])-first[k] for k in first};m['budgets']={'nodes':s['max_node_growth'],'listeners':s['max_listener_growth'],'heap_bytes':s['max_growth_bytes']};m['exceeded']=[k for k in first if m['growth'][k]>m['budgets'][k]];m['elapsed_ms']=round((time.monotonic()-start)*1000)

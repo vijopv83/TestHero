@@ -96,6 +96,8 @@ def write(path,data):
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='cmd',required=True)
+    a=sub.add_parser('report');a.add_argument('project');a.add_argument('build');a.add_argument('--out',required=True);a.add_argument('--public',action='store_true')
+    a=sub.add_parser('readiness');a.add_argument('--launch',action='store_true')
     a=sub.add_parser('matrix');a.add_argument('project');a.add_argument('file');a.add_argument('--out',required=True)
     a=sub.add_parser('shard');a.add_argument('project');a.add_argument('--build',required=True);a.add_argument('--index',type=int,required=True);a.add_argument('--count',type=int,required=True);a.add_argument('--ids',nargs='+');a.add_argument('--workers',type=int,default=1);a.add_argument('--confirm',action='store_true');a.add_argument('--synthetic-confirm',action='store_true')
     a=sub.add_parser('budgets');a.add_argument('project');a.add_argument('file');a.add_argument('--reviewer',required=True);a.add_argument('--confirm',action='store_true')
@@ -106,7 +108,13 @@ def main(argv=None):
     a=sub.add_parser('har-import');a.add_argument('file');a.add_argument('--origin',required=True);a.add_argument('--account',required=True);a.add_argument('--out',required=True);a.add_argument('--synthetic-confirm',action='store_true')
     a=sub.add_parser('trace');a.add_argument('project');a.add_argument('run');a.add_argument('name');a.add_argument('--confirm-private',action='store_true')
     args=p.parse_args(argv);read=lambda f:json.loads(Path(f).read_text());code=0
-    if args.cmd=='matrix':r=matrix(args.project,read(args.file));write(args.out,r);r={'output':args.out,'drafts':len(r['cases'])}
+    if args.cmd=='report':
+        from quality_report import export
+        r=export(args.project,args.build,args.out,args.public)
+    elif args.cmd=='readiness':
+        from quality_readiness import inspect
+        r=inspect(args.launch);code=int(any(x['status']=='BLOCKED' for x in r['checks']))
+    elif args.cmd=='matrix':r=matrix(args.project,read(args.file));write(args.out,r);r={'output':args.out,'drafts':len(r['cases'])}
     elif args.cmd=='shard':
         r=run_shard(args.project,args.build,args.index,args.count,args.ids,args.workers,args.confirm,args.synthetic_confirm);code=int(r.get('status')!='completed' or not r.get('results') or any(x['status']!='PASS' for x in r['results']))
         r={k:r[k] for k in ('id','build','status','results','html_report','reason','selected') if k in r}

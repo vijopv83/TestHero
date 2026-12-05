@@ -1,0 +1,47 @@
+{
+  "checks": [
+    {
+      "name": "build",
+      "status": "PASS",
+      "widths": [
+        320,
+        390,
+        768,
+        1440
+      ]
+    },
+    {
+      "name": "aggregate",
+      "status": "PASS",
+      "widths": [
+        320,
+        390,
+        768,
+        1440
+      ]
+    },
+    {
+      "name": "run",
+      "status": "PASS",
+      "widths": [
+        320,
+        390,
+        768,
+        1440
+      ]
+    },
+    {
+      "name": "same-session dwell",
+      "observed": "PASS",
+      "expected": "PASS",
+      "status": "PASS"
+    },
+    {
+      "name": "seeded unexpected reopen",
+      "observed": "FAIL",
+      "expected": "FAIL",
+      "status": "PASS"
+    }
+  ],
+  "scope": "Synthetic in-memory fixture only; not browser zoom, real device or continuous load acceptance"
+}

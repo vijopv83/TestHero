@@ -1,0 +1,298 @@
+{
+  "scope": "Local synthetic acceptance only",
+  "backend_pass": 158,
+  "financial_pass": 3,
+  "browser_readiness": {
+    "checks": [
+      {
+        "capability": "chromium",
+        "status": "PASS",
+        "detail": "Actual in-memory browser smoke check; no live target verification"
+      },
+      {
+        "capability": "firefox",
+        "status": "BLOCKED",
+        "detail": "Browser executable unavailable"
+      },
+      {
+        "capability": "webkit",
+        "status": "BLOCKED",
+        "detail": "Browser executable unavailable"
+      },
+      {
+        "capability": "Lighthouse",
+        "status": "BLOCKED",
+        "detail": "Local CLI unavailable"
+      },
+      {
+        "capability": "axe-core",
+        "status": "BLOCKED",
+        "detail": "Approved local script unavailable"
+      },
+      {
+        "capability": "Live authenticated targets",
+        "status": "NOT RUN",
+        "detail": "Requires separate authorized execution/evidence; no implied acceptance"
+      },
+      {
+        "capability": "Browser HTTP/network/HAR",
+        "status": "NOT RUN",
+        "detail": "Requires separate authorized execution/evidence; no implied acceptance"
+      },
+      {
+        "capability": "Actual browser zoom",
+        "status": "NOT RUN",
+        "detail": "Requires separate authorized execution/evidence; no implied acceptance"
+      },
+      {
+        "capability": "Physical device / assistive technology",
+        "status": "NOT RUN",
+        "detail": "Requires separate authorized execution/evidence; no implied acceptance"
+      },
+      {
+        "capability": "Continuous-session soak/load",
+        "status": "NOT RUN",
+        "detail": "Requires separate authorized execution/evidence; no implied acceptance"
+      }
+    ],
+    "note": "Inventory is not release readiness. No automatic installs, credentials, external services or target traffic."
+  },
+  "network_fixture": {
+    "reflow_320": {
+      "observed": "PASS",
+      "expected": "PASS",
+      "match": true
+    },
+    "contained": {
+      "observed": "PASS",
+      "expected": "PASS",
+      "match": true
+    },
+    "text_fit": {
+      "observed": "PASS",
+      "expected": "PASS",
+      "match": true
+    },
+    "locale": {
+      "observed": "PASS",
+      "expected": "PASS",
+      "match": true
+    },
+    "portrait": {
+      "observed": "PASS",
+      "expected": "PASS",
+      "match": true
+    },
+    "wrong_orientation": {
+      "observed": "FAIL",
+      "expected": "FAIL",
+      "match": true
+    },
+    "seeded_text_overflow": {
+      "observed": "FAIL",
+      "expected": "FAIL",
+      "match": true
+    },
+    "seeded_page_overflow": {
+      "observed": "FAIL",
+      "expected": "FAIL",
+      "match": true
+    },
+    "touch_tap": {
+      "observed": "PASS",
+      "expected": "PASS",
+      "match": true
+    },
+    "upload_fixture": {
+      "observed": "PASS",
+      "expected": "PASS",
+      "match": true
+    },
+    "download_hash": {
+      "observed": "PASS",
+      "expected": "PASS",
+      "match": true
+    },
+    "download_bad_hash": {
+      "observed": "FAIL",
+      "expected": "FAIL",
+      "match": true
+    },
+    "console_clean": {
+      "observed": "PASS",
+      "expected": "PASS",
+      "match": true
+    },
+    "seeded_console_error": {
+      "observed": "FAIL",
+      "expected": "FAIL",
+      "match": true
+    },
+    "renderer_task_budget": {
+      "observed": "PASS",
+      "expected": "PASS",
+      "match": true
+    },
+    "api_real_loopback": {
+      "observed": "PASS",
+      "expected": "PASS",
+      "match": true
+    },
+    "api_wrong_json": {
+      "observed": "FAIL",
+      "expected": "FAIL",
+      "match": true
+    },
+    "http_navigation": {
+      "observed": "BLOCKED",
+      "reason": "Error",
+      "match": false
+    },
+    "network_real": {
+      "observed": "NOT RUN",
+      "match": false
+    },
+    "har_verified": {
+      "observed": "NOT RUN",
+      "match": false
+    }
+  },
+  "live_authenticated_fixture": {
+    "status": "BLOCKED",
+    "discovery_status": "blocked",
+    "issues": [
+      {
+        "account": "maker",
+        "reason": "Browser policy blocked navigation"
+      },
+      {
+        "account": "checker",
+        "reason": "Browser policy blocked navigation"
+      }
+    ],
+    "pending": []
+  },
+  "browser_matrix": [
+    {
+      "engine": "chromium",
+      "width": 320,
+      "fixture": "valid",
+      "observed": "PASS",
+      "expected": "PASS",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "fixture": "seeded overflow",
+      "observed": "FAIL",
+      "expected": "FAIL",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "fixture": "valid",
+      "observed": "PASS",
+      "expected": "PASS",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "fixture": "seeded overflow",
+      "observed": "FAIL",
+      "expected": "FAIL",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "fixture": "valid",
+      "observed": "PASS",
+      "expected": "PASS",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "fixture": "seeded overflow",
+      "observed": "FAIL",
+      "expected": "FAIL",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "fixture": "valid",
+      "observed": "PASS",
+      "expected": "PASS",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "fixture": "seeded overflow",
+      "observed": "FAIL",
+      "expected": "FAIL",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "width": 1920,
+      "fixture": "valid",
+      "observed": "PASS",
+      "expected": "PASS",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "width": 1920,
+      "fixture": "seeded overflow",
+      "observed": "FAIL",
+      "expected": "FAIL",
+      "status": "PASS"
+    },
+    {
+      "engine": "firefox",
+      "status": "BLOCKED",
+      "reason": "Browser executable or launch unavailable",
+      "error_type": "Error"
+    },
+    {
+      "engine": "webkit",
+      "status": "BLOCKED",
+      "reason": "Browser executable or launch unavailable",
+      "error_type": "Error"
+    }
+  ],
+  "lighthouse": {
+    "scope": "Synthetic local page only, no actual customer target or score substitution",
+    "results": [
+      {
+        "device": "mobile",
+        "status": "BLOCKED",
+        "reason": "Lighthouse executable unavailable; no scores measured"
+      },
+      {
+        "device": "desktop",
+        "status": "BLOCKED",
+        "reason": "Lighthouse executable unavailable; no scores measured"
+      }
+    ]
+  },
+  "axe": {
+    "status": "BLOCKED",
+    "reason": "Local axe-core executable bundle unavailable or not independently hash-pinned"
+  },
+  "browser_zoom": {
+    "status": "BLOCKED",
+    "reason": "Isolated browser extension service worker did not start"
+  },
+  "physical_device": {
+    "status": "NOT RUN"
+  },
+  "continuous_load": {
+    "status": "NOT RUN"
+  }
+}
