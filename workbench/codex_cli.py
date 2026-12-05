@@ -13,6 +13,9 @@ def output(data,path=None):
     else: print(json.dumps(data,indent=2))
 
 def main():
+    if len(sys.argv)>1 and sys.argv[1]=='explore':
+        from auto_explore_cli import main as explore_main
+        return explore_main(sys.argv[2:])
     if len(sys.argv)>1 and sys.argv[1]=='dual':
         from dual_cli import main as dual_main
         return dual_main(sys.argv[2:])

@@ -62,6 +62,8 @@ def tables(c):
 
 def no_active(c):
     tables(c)
+    from auto_explore import no_active as no_explorer
+    no_explorer(c)
     require(not c.execute("SELECT 1 FROM obs_sessions WHERE status='running'").fetchone(),"Finish or explicitly recover the active observation session first",409)
 
 def validate_plan(plan,s):
