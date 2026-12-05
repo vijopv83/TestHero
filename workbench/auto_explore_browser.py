@@ -2,7 +2,7 @@
 import os
 import sys
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit,urljoin
 import core
 import auto_explore as ex
 from auth_session import load_session,verify_session,auth_mode
@@ -57,7 +57,9 @@ def run(pid,plan,token,confirm=False,confirm_writes=False,*,_synthetic_fixture=F
         outcome="blocked" if error else "ambiguous" if len(matches)>1 else "matched" if matches==[expected] else "mismatch"
         why=error or {"ambiguous":"ambiguous-state","matched":"predicate-match","mismatch":"predicate-mismatch"}[outcome]
         ev={"kind":kind,"action":action,"expected_state":expected,"observed_state":matches[0] if len(matches)==1 else None,"outcome":outcome,"reason":why,"writes":writes}
-        history.append(ex.record(pid,rid,ev));return outcome
+        history.append(ex.record(pid,rid,ev))
+        if not history[-1]["context_current"]:raise core.CoreError(409,"Exploration context changed during observation")
+        return outcome
     try:
         from playwright.sync_api import sync_playwright,expect
         with sync_playwright() as pw:
@@ -65,17 +67,41 @@ def run(pid,plan,token,confirm=False,confirm_writes=False,*,_synthetic_fixture=F
             try:
                 for aid,a in actors.items():
                     check_time();ac=accounts[a["account"]];app=apps[ac["application"]];target=origin(app["url"])
-                    guard={"path":None,"writes":0,"blocked":False};guards[aid]=guard
+                    guard={"path":None,"destination":None,"writes":0,"blocked":False};guards[aid]=guard
                     ctx=browser.new_context(accept_downloads=False,service_workers="block",**load_session(ac,app,origin))
-                    def policy(route,g=guard,t=target):
-                        request=route.request;u=urlsplit(request.url)
-                        if _origin(request.url)==t and request.method in ("GET","HEAD","OPTIONS"):
-                            route.continue_()
-                        elif _origin(request.url)==t and request.method=="POST" and g["path"]==u.path and not u.query and not u.fragment and g["writes"]==0:
-                            g["writes"]=1;route.continue_()
-                        else:g["blocked"]=True;route.abort()
-                    ctx.route("**/*",policy);ctx.route_web_socket("**/*",lambda ws:ws.close())
-                    page=ctx.new_page();page.set_default_timeout(3000);pages[aid]=(page,target)
+                    def policy_for(g,t):
+                        # Playwright supplies Request to handlers with multiple positional
+                        # parameters. Capture the actor scope in a one-argument closure.
+                        def policy(route):
+                            request=route.request;u=urlsplit(request.url)
+                            if _origin(request.url)==t and request.method in ("GET","HEAD","OPTIONS"):
+                                route.continue_()
+                            elif _origin(request.url)==t and request.method=="POST" and g["path"]==u.path and not u.query and not u.fragment and g["writes"]==0 and request.is_navigation_request() and request.frame==g["page"].main_frame:
+                                # Intercept the authorized POST without automatic redirect/retry.
+                                # A 303 to the reviewed destination may continue as a GET;
+                                # never forward a 307/308 (or other unreviewed redirect).
+                                g["writes"]=1
+                                reply=None
+                                try:
+                                    reply=route.fetch(max_redirects=0,max_retries=0,timeout=8000)
+                                    if 300<=reply.status<400:
+                                        location=reply.headers.get("location","")
+                                        redirect=urljoin(request.url,location)
+                                        v=urlsplit(redirect)
+                                        if reply.status!=303 or not location or _origin(redirect)!=t or v.path!=g["destination"] or v.query or v.fragment:
+                                            g["blocked"]=True;route.fulfill(status=409,content_type="text/plain",body="Unreviewed synthetic redirect blocked")
+                                            return
+                                    route.fulfill(response=reply)
+                                except Exception:
+                                    g["blocked"]=True
+                                    try:route.abort()
+                                    except Exception:pass
+                                finally:
+                                    if reply is not None:reply.dispose()
+                            else:g["blocked"]=True;route.abort()
+                        return policy
+                    ctx.route("**/*",policy_for(guard,target));ctx.route_web_socket("**/*",lambda ws:ws.close())
+                    page=ctx.new_page();guard['page']=page;page.set_default_timeout(3000);pages[aid]=(page,target)
                     if auth_mode(ac)=="session":verify_session(page,ac,app,origin,expect)
                     navigate(page,target,a["identity_path"])
                     loc=page.locator(a["identity_selector"])
@@ -90,8 +116,7 @@ def run(pid,plan,token,confirm=False,confirm_writes=False,*,_synthetic_fixture=F
                         if time.monotonic()>=deadline:reason="time-limit";break
                         action=ex.pick(r,history,state)
                         if not action:break
-                        with core.db() as c:
-                            c.execute("BEGIN");ex.tables(c);ex.check_current(c,r)
+                        ex.start_transition(pid,rid,action["id"])
                         src,dst=states[state],states[action["to"]];aid=src["actor"];page,target=pages[aid];g=guards[aid]
                         dest=dst["actor"];error=None;g["writes"]=0
                         try:
@@ -115,9 +140,9 @@ def run(pid,plan,token,confirm=False,confirm_writes=False,*,_synthetic_fixture=F
                                     if not safe:raise Blocked("browser-blocked")
                                     loc.fill(r["data"][f["field"]])
                                 if g["blocked"]:raise Blocked("unexpected-write")
-                                g["path"]=action["write_path"]
+                                g["path"]=action["write_path"];g["destination"]=dst["path"]
                                 try:click.click(timeout=5000);page.wait_for_load_state("domcontentloaded",timeout=8000)
-                                finally:g["path"]=None
+                                finally:g["path"]=None;g["destination"]=None
                                 if g["writes"]!=1:raise Blocked("unexpected-write")
                             if any(v["blocked"] for v in guards.values()):raise Blocked("unexpected-write")
                         except Blocked as exc:error=str(exc)

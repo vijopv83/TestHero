@@ -187,6 +187,12 @@ The conversation supports actual operator statements, checkpoint references, ass
 
 [Operator-led learning](references/core/observation-learning.md) · [Conversational Dual guide](references/core/dual-copilot.md)
 
+## Intelligent Auto Explore
+
+For state-aware exploration beyond ordinary URL discovery, ask TestHero to **AUTO-EXPLORE** an independently reviewed workflow. The active conversation proposes a finite state/action graph with synthetic data, explicit account and role transitions, independent expected probes, requirement/obligation links and permitted actions. The native runtime chooses the next eligible reviewed action based on risk, uncovered obligations and observed state, records durable intent, stops on mismatch/ambiguity or stale context and preserves unexplored paths.
+
+The **Intelligent auto explore** Workbench supports preview, history, state journey, reviewable findings and private draft handoff. Execution remains human-terminal only; read-only by default in a proposed plan, with separate explicit authorization for isolated synthetic form writes. No arbitrary agent action discovery, automatic retries, fixture reset, coverage credit, case approval or confirmed defect. See [Auto Explore guide](references/core/auto-explore.md) and [verification](workbench/VERIFICATION-auto-explore.md). This capability is separate from the existing bounded tab/URL discovery.
+
 ## Choose a testing task
 
 Natural-language intent is sufficient. Optional mode labels are reasoning routes, not all native CLI commands.
@@ -196,6 +202,7 @@ Natural-language intent is sufficient. Optional mode labels are reasoning routes
 | Onboard a URL | $testhero GUIDED |
 | Review a specification | $testhero REVIEW |
 | Learn business rules | $testhero DOMAIN-LEARN |
+| Explore reviewed business states autonomously | $testhero AUTO-EXPLORE |
 | Explore authorized screens | $testhero DISCOVER |
 | Map business coverage | $testhero Map this module independently and review coverage. |
 | Review existing tests | $testhero REVIEW-CASES |
@@ -243,7 +250,7 @@ python "$TH/workbench/app.py"
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The Workbench shares the same database and local runner as the CLI. It is a single-operator application, not a multi-tenant SaaS, enterprise identity service or background AI agent.
 
-Navigation includes Applications & roles, Discover & understand, Requirements, Shadow & dual learning, Dual QA copilot, Business coverage, Test cases & review, Execution history, Releases & cycles, Environment manager, Quality & reports, Audit history and AI handoff.
+Navigation includes Applications & roles, Discover & understand, Intelligent auto explore, Requirements, Shadow & dual learning, Dual QA copilot, Business coverage, Test cases & review, Execution history, Releases & cycles, Environment manager, Quality & reports, Audit history and AI handoff.
 
 ### CI/CD and multiple environments
 
@@ -324,7 +331,9 @@ For project-only installation, use the original --destination. The installer bac
 | Chromium Dual discussion UI | Passed: four views, four viewport widths, authored synthetic reply |
 | Structural, standalone and UI preservation audits | Passed |
 | Coverage benchmark scorer self-check | Passed |
-| 55 planned behavioural agent evaluations | NOT RUN |
+| 55 planned behavioural agent evaluations in the P1–P12 baseline | NOT RUN |
+
+P13–P18 extends that baseline with 13 focused Auto Explore tests and an additional Chromium fixture. An intermediate run passed 232 backend tests (11 new tests); the final callback fix and durable intent tests require a new CI result. The current total of planned behavioural evaluations is 62. See [Auto Explore verification](workbench/VERIFICATION-auto-explore.md).
 
 Synthetic acceptance is not live customer-application acceptance. Full headed operator sessions, actual conversational model effectiveness, independent real-project coverage accuracy, full authenticated application validation, real-device/AT acceptance and optional scanner execution are not established by these checks. The blinded benchmark scorer self-check is not an agent score.
 
