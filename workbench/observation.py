@@ -248,11 +248,13 @@ def _learning(c,pid,session_ids):
     require(bool(selected) and all(isinstance(x,str) for x in selected) and len(set(selected))==len(selected),"Select unique sessions")
     s=core.load(c,pid);bc.tables(c);m=bc.current(c,pid)
     current_rev=m["revision"] if m else None
-    by={};groups=defaultdict(list);excluded=[]
+    by={};groups=defaultdict(list);excluded=[];event_budget=0
     for sid in selected:
         session=load(c,pid,sid)
         if session["status"]!="completed" or not session["event_count"]:
             excluded.append({"session":sid,"reason":"Not a completed nonempty session"});continue
+        event_budget+=session['event_count']
+        require(event_budget<=25000,'Select fewer sessions; maximum 25000 stored events per learning request')
         events=_events(c,pid,sid)
         scope=(session["application"],session["role"],session["environment"],session["profile"],session["vocabulary"],session["configuration_digest"],session["plan"]["account"])
         groups[scope].append(sid)
