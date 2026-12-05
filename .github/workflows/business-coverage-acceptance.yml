@@ -39,3 +39,4 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python workbench/tests/browser_business_coverage.py
       - run: python workbench/tests/browser_observation.py
+      - run: python workbench/tests/browser_dual_copilot.py
