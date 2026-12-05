@@ -164,6 +164,10 @@ def begin(pid,plan,token,confirm=False,confirm_writes=False):
         check(c,s,session_check=True)
         require(not c.execute("SELECT 1 FROM runs WHERE status='running'").fetchone() and not c.execute("SELECT 1 FROM discoveries WHERE status='running'").fetchone(),"Finish active local browser jobs",409)
         p=_preview(c,pid,plan);require(token==p["token"],"Plan or coverage context changed; preview again",409)
+        if plan["allow_writes"]:
+            for row in c.execute("SELECT data FROM explore_runs WHERE project=?",(pid,)):
+                prior=json.loads(row["data"])
+                require(not (prior["plan"]["allow_writes"] and prior["plan"]["fixture"]==plan["fixture"]),"Write fixture alias already used; operator must independently reset/provision and assign new fixture alias",409)
         run={**p,"id":core.uid(),"created":core.now(),"status":"running","event_count":0,"current_state":None,
              "cleanup":"operator-reset-required" if plan["allow_writes"] else "operator-verify-fixture"}
         c.execute("INSERT INTO explore_runs VALUES(?,?,?,?)",(pid,run["id"],"running",core.dump(run)));return run
@@ -277,10 +281,11 @@ def handoff(pid,rid,confirm_private=False):
     selected=[x for x in d["findings"] if x["review"] and x["review"]["decision"]=="propose-test"]
     actions={a["id"]:a for a in r["plan"]["actions"]};states={s["id"]:s for s in r["plan"]["states"]}
     drafts=[]
-    if current and r["status"]=="completed":
+    if current and r["status"] in ("completed","blocked"):
         for x in selected:
+            if r["status"]=="blocked" and x["kind"]!="candidate-defect":continue
             a=actions[x["action"]];drafts.append({"finding_id":x["id"],"title":"Verify "+a["hypothesis"],"requirements":a["requirements"],"priority":a["risk"].title(),"source_hint":a["oracle_source"],
                   "precondition":states[a["from"]],"action":a,"expected_state":states[a["to"]],"synthetic_data":r["data"],
                   "status":"UNAPPROVED DESIGN CANDIDATE"})
     return {"run":r["id"],"context_current":current,"findings":d["findings"],"draft_candidates":drafts,
-            "note":"Use existing independent source, canonical coverage and case draft review; source hints not verified. Historical/interrupted/blocked runs do not export draft candidates. No test insertion or approval."}
+            "note":"Use existing independent source, canonical coverage and case draft review; source hints not verified. Historical/interrupted runs do not export draft candidates; blocked runs export reviewed observed mismatch candidates only. No test insertion or approval."}

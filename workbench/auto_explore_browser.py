@@ -44,8 +44,16 @@ def run(pid,plan,token,confirm=False,confirm_writes=False,*,_synthetic_fixture=F
         page,target=pages[actor]
         if _origin(page.url)!=target:return []
         return [x["id"] for x in states.values() if x["actor"]==actor and match(page,x)]
+    def settle(actor,expected):
+        page,_=pages[actor];end=min(deadline,time.monotonic()+3.0);last=None;matches=[]
+        while time.monotonic()<end:
+            matches=observed(actor)
+            if matches==[expected] and last==matches:return matches
+            last=matches;page.wait_for_timeout(150)
+        return matches
     def log(kind,action,expected,actor,writes=0,error=None):
-        matches=[] if error else observed(actor)
+        matches=[] if error else settle(actor,expected)
+        if not error and any(v["blocked"] for v in guards.values()):error="unexpected-write";matches=[]
         outcome="blocked" if error else "ambiguous" if len(matches)>1 else "matched" if matches==[expected] else "mismatch"
         why=error or {"ambiguous":"ambiguous-state","matched":"predicate-match","mismatch":"predicate-mismatch"}[outcome]
         ev={"kind":kind,"action":action,"expected_state":expected,"observed_state":matches[0] if len(matches)==1 else None,"outcome":outcome,"reason":why,"writes":writes}
