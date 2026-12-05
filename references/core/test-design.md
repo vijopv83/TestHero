@@ -11,3 +11,5 @@
 - Oracle hierarchy: approved requirement/contract > applicable authority and owner interpretation > independently calculated model > explicit provisional assumption. When sources conflict raise an open decision. Validate side effects in DB/API/report/audit logs only when authorized and available.
 
 Before writing tests, agree public test boundaries and what each assertion catches or misses. Use testing-discipline.md for independent oracle review, fail-first slices, test quality review and disposable seeded-fault experiments. Tests against existing applications do not authorize implementation changes.
+
+For new or changed scope, start with the reviewed business scenario obligations in [business coverage](business-coverage.md). Inspect existing case assertions before designing missing tests. Review design adequacy separately from actual execution, and never count a title match or generic smoke assertion as full coverage.

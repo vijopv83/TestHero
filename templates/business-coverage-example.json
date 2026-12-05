@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "example_only": true,
+  "project_id": "EXAMPLE",
+  "scope_revision": 1,
+  "source_refs": [
+    {
+      "id": "SRC-01",
+      "version": "example",
+      "status": "PROPOSED"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "MOD-01",
+      "type": "module",
+      "revision": 1,
+      "title": "Capital calls"
+    },
+    {
+      "id": "PROC-01",
+      "type": "process",
+      "revision": 1,
+      "parent_id": "MOD-01",
+      "title": "Create capital call"
+    },
+    {
+      "id": "UC-01",
+      "type": "use_case",
+      "revision": 1,
+      "parent_id": "PROC-01",
+      "title": "Validate remaining commitment"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "SC-01",
+      "revision": 1,
+      "use_case_ids": [
+        "UC-01"
+      ],
+      "risk": "critical",
+      "applicability": "pending",
+      "title": "Reject amount above remaining commitment"
+    }
+  ],
+  "obligations": [
+    {
+      "id": "OB-01",
+      "revision": 1,
+      "scenario_id": "SC-01",
+      "expected": "Reject without creating a call",
+      "source_refs": [
+        "SRC-01"
+      ],
+      "oracle_status": "UNVERIFIED",
+      "required_components": [
+        "error response",
+        "no persisted call"
+      ]
+    }
+  ],
+  "mappings": [
+    {
+      "obligation_id": "OB-01",
+      "obligation_revision": 1,
+      "component": "error response",
+      "case_id": "TC-001",
+      "case_revision": 1,
+      "assertion_ref": "example:assert rejection",
+      "status": "candidate"
+    }
+  ],
+  "reviews": [],
+  "gaps": [
+    {
+      "id": "GAP-01",
+      "obligation_id": "OB-01",
+      "type": "missing_assertion_component",
+      "detail": "No mapped assertion for absence of persisted call",
+      "status": "open"
+    }
+  ]
+}
