@@ -21,6 +21,7 @@ jobs:
       - run: python scripts/audit_standalone.py
       - run: python scripts/audit_ui_preservation.py
       - run: python evals/coverage_benchmark.py self-check
+      - run: python evals/intelligence_benchmark.py self-check
       - run: python -m unittest discover -s workbench/tests -p 'test_business_coverage.py'
       - run: python -m unittest discover -s workbench/tests -p 'test_observation.py'
       - run: python -m unittest discover -s workbench/tests -p 'test_dual_agent.py'

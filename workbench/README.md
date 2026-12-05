@@ -129,3 +129,6 @@ New menu: Conversation, Business knowledge, Next best tests, Draft tests. Select
 
 ## Intelligent auto explore
 The new menu previews exact plans and displays exploration history, state journey, findings, review decisions and private handoff. Native CLI runs a reviewed finite exploration graph from a human terminal; the Workbench never launches the browser or accepts arbitrary events. See [guide](../references/core/auto-explore.md). The previous Discover & understand workflow remains unchanged.
+
+## Test intelligence
+The Test intelligence menu offers Application intelligence, Adaptive campaigns, Oracle & data, and Generate & review tests. It uses current stored discovery and reviewed canonical business scope. Preview/save campaigns and batches, attest fixtures, review exact drafts and export private candidates. No target launch or model call here; use human-terminal Auto Explore for each reviewed branch and canonical import/approval for tests. [Guide](../references/core/test-intelligence.md).
