@@ -69,14 +69,18 @@ def run(pid,plan,token,confirm=False,confirm_writes=False,*,_synthetic_fixture=F
                     check_time();ac=accounts[a["account"]];app=apps[ac["application"]];target=origin(app["url"])
                     guard={"path":None,"writes":0,"blocked":False};guards[aid]=guard
                     ctx=browser.new_context(accept_downloads=False,service_workers="block",**load_session(ac,app,origin))
-                    def policy(route,g=guard,t=target):
-                        request=route.request;u=urlsplit(request.url)
-                        if _origin(request.url)==t and request.method in ("GET","HEAD","OPTIONS"):
-                            route.continue_()
-                        elif _origin(request.url)==t and request.method=="POST" and g["path"]==u.path and not u.query and not u.fragment and g["writes"]==0:
-                            g["writes"]=1;route.continue_()
-                        else:g["blocked"]=True;route.abort()
-                    ctx.route("**/*",policy);ctx.route_web_socket("**/*",lambda ws:ws.close())
+                    def policy_for(g,t):
+                        # Playwright supplies Request to handlers with multiple positional
+                        # parameters. Capture the actor scope in a one-argument closure.
+                        def policy(route):
+                            request=route.request;u=urlsplit(request.url)
+                            if _origin(request.url)==t and request.method in ("GET","HEAD","OPTIONS"):
+                                route.continue_()
+                            elif _origin(request.url)==t and request.method=="POST" and g["path"]==u.path and not u.query and not u.fragment and g["writes"]==0:
+                                g["writes"]=1;route.continue_()
+                            else:g["blocked"]=True;route.abort()
+                        return policy
+                    ctx.route("**/*",policy_for(guard,target));ctx.route_web_socket("**/*",lambda ws:ws.close())
                     page=ctx.new_page();page.set_default_timeout(3000);pages[aid]=(page,target)
                     if auth_mode(ac)=="session":verify_session(page,ac,app,origin,expect)
                     navigate(page,target,a["identity_path"])
