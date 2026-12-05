@@ -10,7 +10,38 @@ One standalone AI skill. Designed for Codex with local execution. No external AI
 
 **Discover → Understand → Design → Review → Approve → Execute → Report → Regress**
 
-[Get started](#get-started) · [Follow the testing journey](#follow-one-application-from-first-test-to-release) · [Try the local demo](#try-the-local-demo) · [Choose a testing task](#choose-your-testing-task) · [Domain knowledge](#domain-knowledge) · [Technical guide](workbench/CODEX.md)
+[Get started](#get-started) · [Run without AI](#run-testhero-without-chatgpt-or-codex) · [Follow the testing journey](#follow-one-application-from-first-test-to-release) · [Try the local demo](#try-the-local-demo) · [Choose a testing task](#choose-your-testing-task) · [Domain knowledge](#domain-knowledge) · [Technical guide](workbench/CODEX.md)
+
+## Design once. Test repeatedly. No AI required for reruns.
+
+Use Codex (or a compatible AI-assisted workflow) to understand your application, establish independent expectations and prepare reusable test cases. After human review and approval, those automated cases become a persistent local QA asset.
+
+**Close ChatGPT. Exit Codex. Open a terminal or the local Workbench and run the same approved tests again.**
+
+```mermaid
+flowchart TD
+    A[AI-assisted discovery and test design] --> B[Human review and approval]
+    B --> C[Private local test repository]
+    C --> D[Deterministic local execution]
+    D --> E[HTML reports and run history]
+    E -->|Next build with valid approvals| D
+    E -->|Changed requirements or test maintenance| B
+```
+
+| Activity | AI needed? |
+|---|---|
+| AI-assisted business discovery and test design | Yes |
+| Execute saved approved automated cases | No |
+| Repeat regression on the next build | No |
+| Run selected approved cases | No |
+| Calculate supported independent expected values | No |
+| Compare screenshots and generate HTML reports | No |
+| Review history or manually maintain test cases | No |
+| Analyse changed requirements and complex failures | Optional |
+
+For example, 100 eligible approved automated cases executed in 100 regression runs would represent 10,000 planned case executions and **zero required AI inference calls during deterministic execution**, assuming one instance per case per run. This is an illustrative calculation, not a measured benchmark. AI-assisted setup and maintenance are separate.
+
+Choose [terminal execution, the local Workbench or project-specific CI/CD integration](#run-testhero-without-chatgpt-or-codex). Local runtime, target access, valid account references, current approvals and authorized fixtures are still required.
 
 ## Get started
 
@@ -421,6 +452,100 @@ INSUFFICIENT EVIDENCE with reasons. Do not approve deployment.
 [Release governance](references/core/governance.md) · [Acceptance evidence](references/core/evidence-review.md)
 
 ---
+
+## Run TestHero without ChatGPT or Codex
+
+> **Tester:** We created and approved our test suite yesterday. Today a new QA build is ready. Do I need to open Codex again?
+>
+> **TestHero:** No. If the approved requirements, cases and execution configuration remain valid, reopen the same private test repository and run the existing suite directly.
+
+You can use the CLI or the optional local browser-based Workbench without a signed-in AI session. Both use the same SQLite database and deterministic execution engine. Your application and its supporting services must still be available; standalone means independent of AI, not necessarily disconnected from the application network.
+
+### Option A — Run from the terminal
+
+Install the local runtime once using [Get started](#get-started). In a new terminal, restore the same private workspace, installed skill location and Python environment. The paths below follow the earlier example; substitute your actual paths:
+
+```bash
+cd "$HOME/qa-workspaces/my-app"
+export TH="$HOME/.agents/skills/testhero"
+source "$HOME/.venvs/testhero/bin/activate"
+export TESTHERO_DB="$PWD/.testhero/workbench.sqlite3"
+```
+
+Supply any required test-account environment references through your approved local secret mechanism before execution. Do not paste passwords or session tokens into commands saved in shell history, prompts or reports. Renew expired authorized sessions through the normal human login process.
+
+Find your existing project:
+
+```bash
+python "$TH/workbench/codex_cli.py" projects
+```
+
+Set `PID` to the actual project ID and inspect its configuration and cases:
+
+```bash
+python "$TH/workbench/codex_cli.py" project "$PID"
+```
+
+After checking the intended build, approved cases, target and cleanup, run all eligible approved cases:
+
+```bash
+python "$TH/workbench/codex_cli.py" run "$PID" --build QA-002 --confirm
+```
+
+Or set `CASE_ID` to an actual approved case ID and run only that case:
+
+```bash
+python "$TH/workbench/codex_cli.py" run "$PID" --ids "$CASE_ID" --build QA-002 --confirm
+```
+
+These are human-operated commands. Use the actual build identifier; `--confirm` records explicit execution authorization, not case approval. The runner rejects stale or missing approvals. Manual obligations still require their own evidence; executing the automated subset does not establish complete release coverage.
+
+### Option B — Use the standalone local Workbench
+
+Prefer a visual interface? With the same runtime and `TESTHERO_DB` configured, provision the optional Workbench dependencies once:
+
+```bash
+python -m pip install -r "$TH/workbench/requirements.txt"
+```
+
+Start the local application:
+
+```bash
+python "$TH/workbench/app.py"
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. Select your existing project, review the saved cases and approvals, select tests, enter the build identifier and confirm execution. View run history and results from the same private repository. You can also edit cases manually and review/approve the resulting snapshot, subject to the existing workflow. No model endpoint is required for these local operations.
+
+Use only one local Workbench instance and avoid concurrent runs against the same store. Keep it bound to the local machine; this is a single-operator QA application, not a hosted multi-user service.
+
+[Workbench documentation](workbench/README.md) · [CLI and approval guide](workbench/CODEX.md)
+
+### Option C — Integrate with your CI/CD pipeline
+
+The same deterministic runner can be integrated into an existing Jenkins, Azure DevOps or GitHub Actions pipeline without invoking an AI model.
+
+Project-specific setup is required: use an authorized isolated test environment, the approved project and case snapshot, a private database and artifact strategy, provisioned runtime/browser, protected credential references, deterministic fixtures and cleanup, build-specific identifiers and explicit pipeline execution authorization. Prevent overlapping runs and preserve historical evidence. Use actual scenario results and mandatory manual/release gates rather than treating process exit status as complete acceptance.
+
+Do not automatically approve new cases in CI. Do not upload private databases, browser sessions or detailed evidence to public artifacts. TestHero does not create a configured pipeline for your application merely by installing the skill.
+
+### Read the results without AI
+
+After a run, inspect the returned `html_report` path and open the private HTML report in a normal browser. The report is generated by the local runner, not an AI. List historical runs and optionally export an aggregate-only summary of a completed run:
+
+```bash
+python "$TH/workbench/codex_cli.py" runs "$PID"
+python "$TH/workbench/codex_cli.py" run-report "$PID" "$RUN_ID" --out summary.html --public
+```
+
+Set `RUN_ID` to the actual completed run ID and choose a new output filename. Report regeneration does not rerun the application.
+
+### When should you return to Codex?
+
+Return for AI-assisted discovery of a new module, changed requirements, complex defect analysis, new scenarios or substantial test maintenance. For straightforward edits, use the existing manual review and approval workflow. Preserve previous case IDs and run history. Re-review affected expectations and approvals before running changed cases.
+
+Routine regression remains a local execution task. No ChatGPT session, Codex session, secondary AI API key or AI inference call is required for rerunning eligible approved automated cases.
+
+[Standalone contract](references/core/standalone.md) · [Persistent regression](references/core/persistent-regression.md) · [Acceptance evidence](references/core/evidence-review.md)
 
 ## Try the local demo
 
