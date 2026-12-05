@@ -23,6 +23,7 @@ jobs:
       - run: python evals/coverage_benchmark.py self-check
       - run: python -m unittest discover -s workbench/tests -p 'test_business_coverage.py'
       - run: python -m unittest discover -s workbench/tests -p 'test_observation.py'
+      - run: python -m unittest discover -s workbench/tests -p 'test_dual_agent.py'
       - run: python -m unittest discover -s workbench/tests
   browser:
     runs-on: ubuntu-24.04
