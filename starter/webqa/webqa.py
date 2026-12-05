@@ -42,6 +42,9 @@ def validate(p,c):
         if case['automation'] not in ('manual','automated'): raise ValueError('Invalid automation type')
         if case['automation']=='manual': continue
         profile(case)
+        if 'intelligence_read_only' in case:
+            if case['intelligence_read_only'] is not True:raise ValueError('Generated read-only guard must be true')
+            if any(st.get('action') not in {'goto','assert_url','assert_text','assert_value','assert_decimal','assert_count','assert_visible','assert_hidden'} for st in case.get('setup_steps',[])+case['steps']+case.get('cleanup_steps',[])) or case.get('network_rules'):raise ValueError('Generated read-only cases prohibit mutation and network simulation')
         quality.validate_case(case)
         if any(r["account"] not in accounts for r in case.get("network_rules",[])):raise ValueError("Unknown network rule account")
         if any(not accounts[r["account"]].get("anonymous") for r in case.get("network_rules",[])):raise ValueError("Network simulations require anonymous synthetic accounts")
@@ -158,7 +161,7 @@ def run(p,apps,accounts,selected,args,approval):
                 contexts={}; pages={}; primary={}; monitors={}; tracing=set(); evidence=[]
                 evidence_dir=getattr(args,'evidence_dir',None)
                 prefix=uuid.uuid4().hex; evidence_labels={}
-                audit_read_only=getattr(args,'read_only',False) or (bool(case.get('audit')) and all(st['action'] in ('login','goto','assert_ui_audit','assert_ui_visual','assert_url') for st in case.get('setup_steps',[])+case['steps']+case.get('cleanup_steps',[])))
+                audit_read_only=case.get('intelligence_read_only') is True or getattr(args,'read_only',False) or (bool(case.get('audit')) and all(st['action'] in ('login','goto','assert_ui_audit','assert_ui_visual','assert_url') for st in case.get('setup_steps',[])+case['steps']+case.get('cleanup_steps',[])))
                 login_accounts=set()
                 def step(s,variables):
                     aid=s['account']; ac=accounts[aid]; app=apps[ac['application']]
@@ -168,7 +171,7 @@ def run(p,apps,accounts,selected,args,approval):
                         monitor=quality.Monitor(case,aid,origin(app['url']),origin);monitors[aid]=monitor
                         ctx.on('response',monitor.response);ctx.on('request',monitor.request);ctx.on('requestfailed',monitor.failure)
                         def route(r):
-                            try: ok=origin(r.request.url) in allowed and (not audit_read_only or r.request.method in ('GET','HEAD','OPTIONS') or aid in login_accounts)
+                            try: ok=origin(r.request.url) in ({origin(app['url'])} if case.get('intelligence_read_only') is True else allowed) and (not audit_read_only or r.request.method in ('GET','HEAD','OPTIONS') or aid in login_accounts)
                             except ValueError: ok=False
                             if not ok:r.abort()
                             elif not monitor.route(r):r.continue_()

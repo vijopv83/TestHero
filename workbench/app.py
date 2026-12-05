@@ -72,6 +72,37 @@ def quality_readiness():
     from quality_readiness import inspect
     return inspect(False)
 
+@app.get('/api/projects/{pid}/intelligence')
+def intelligence_list(pid:str):
+    import test_intelligence as ti
+    return {"campaigns":ti.campaigns(pid),"batches":ti.batches(pid)}
+@app.get('/api/projects/{pid}/intelligence/campaign/{cid}')
+def intelligence_campaign(pid:str,cid:str):
+    from test_intelligence import campaign_show
+    return campaign_show(pid,cid)
+@app.get('/api/projects/{pid}/intelligence/batch/{bid}')
+def intelligence_batch(pid:str,bid:str):
+    from test_intelligence import batch_show
+    return batch_show(pid,bid)
+@app.post('/api/projects/{pid}/intelligence/action')
+def intelligence_action(pid:str,b:dict):
+    import test_intelligence as ti
+    action=b.get('action');data=b.get('data')
+    if not isinstance(data,dict):raise service.CoreError(422,'Intelligence input required')
+    try:
+        if action=='inspect':return ti.inspect(pid,data.get('discovery'),b.get('confirm_private'))
+        if action=='matrix':return ti.matrix(data['fields'],data['constraints'],data.get('limit',50))
+        if action=='oracle':return {"expected":ti.expected(data['spec'],data['values']),"status":"PROPOSED"}
+        if action=='campaign-preview':return ti.campaign_preview(pid,data)
+        if action=='campaign-save':return ti.campaign_save(pid,data,b.get('token'),b.get('confirm'))
+        if action=='reserve-branch':return ti.reserve_branch(pid,data['campaign'],data['reservation'],b.get('confirm'))
+        if action=='resolve-branch':return ti.resolve_branch(pid,data['campaign'],data['fixture'],data['disposition'],b.get('confirm'))
+        if action=='generate-preview':return ti.generate_preview(pid,data)
+        if action=='generate-save':return ti.generate_save(pid,data,b.get('token'),b.get('confirm'))
+        if action=='batch-review':return ti.batch_review(pid,data['batch'],data['review'],b.get('confirm'))
+        if action=='export':return ti.export_batch(pid,data['batch'],b.get('confirm_private'))
+        raise service.CoreError(422,'Unknown intelligence action; no execution, model or approval endpoint')
+    except (ValueError,TypeError,KeyError,AttributeError,ArithmeticError) as exc:raise service.CoreError(422,'Invalid intelligence input: '+type(exc).__name__)
 @app.get('/api/projects/{pid}/exploration')
 def exploration_list(pid:str):
     from auto_explore import listing
