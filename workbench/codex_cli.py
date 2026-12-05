@@ -16,6 +16,9 @@ def main():
     if len(sys.argv)>1 and sys.argv[1]=='env':
         from env_cli import main as env_main
         return env_main(sys.argv[2:])
+    if len(sys.argv)>1 and sys.argv[1]=='quality':
+        from quality_cli import main as quality_main
+        return quality_main(sys.argv[2:])
     if len(sys.argv)>1 and sys.argv[1]=='audit':
         from ui_cli import main as audit_main
         return audit_main(sys.argv[2:])
@@ -32,7 +35,7 @@ def main():
     x=sub.add_parser('project'); x.add_argument('project')
     x=sub.add_parser('discover'); x.add_argument('project'); x.add_argument('--max-pages',type=int,default=8); x.add_argument('--labels',action='store_true'); x.add_argument('--confirm',action='store_true')
     x=sub.add_parser('approve'); x.add_argument('project'); x.add_argument('ids',nargs='+'); x.add_argument('--reviewer',required=True); x.add_argument('--confirm',action='store_true')
-    x=sub.add_parser('run'); x.add_argument('project'); x.add_argument('--ids',nargs='+'); x.add_argument('--build',required=True); x.add_argument('--confirm',action='store_true'); x.add_argument('--evidence',action='store_true'); x.add_argument('--synthetic-confirm',action='store_true')
+    x=sub.add_parser('run'); x.add_argument('project'); x.add_argument('--ids',nargs='+'); x.add_argument('--build',required=True); x.add_argument('--confirm',action='store_true'); x.add_argument('--evidence',action='store_true'); x.add_argument('--synthetic-confirm',action='store_true'); x.add_argument('--workers',type=int,default=1)
     x=sub.add_parser('runs'); x.add_argument('project')
     x=sub.add_parser('run-report');x.add_argument('project');x.add_argument('run');x.add_argument('--out',required=True);x.add_argument('--public',action='store_true')
     x=sub.add_parser('graph'); x.add_argument('project'); x.add_argument('discovery'); x.add_argument('--out',required=True)
@@ -70,7 +73,7 @@ def main():
         return 0 if report['status']=='completed' and not report['issues'] and not report['pending'] else 2
     if args.cmd=='approve': output(m.approve_cases(args.project,{**b,'ids':args.ids,'reviewer':args.reviewer,'confirm':args.confirm})); return
     if args.cmd=='run':
-        r=m.start_run(args.project,{**b,'build':args.build,'confirm':args.confirm,'evidence':args.evidence,'synthetic_confirm':args.synthetic_confirm,**({'ids':args.ids} if args.ids else {})},synchronous=True)
+        r=m.start_run(args.project,{**b,'build':args.build,'confirm':args.confirm,'evidence':args.evidence,'synthetic_confirm':args.synthetic_confirm,'workers':args.workers,**({'ids':args.ids} if args.ids else {})},synchronous=True)
         data=m.run_detail(args.project,r['id']); output({'id':r['id'],'status':data['status'],'results':data['results'],'html_report':data.get('html_report')}); return int(not data['results'] or any(x['status']!='PASS' for x in data['results']))
     if args.cmd=='cases':
         if not args.confirm: raise ValueError('Review draft edits before saving')

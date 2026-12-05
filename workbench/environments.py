@@ -215,9 +215,9 @@ def select(gid,name,ids=None):
         if not chosen or len(chosen)!=len(set(chosen)) or any(x not in current for x in chosen): fail('All selected cases must have current environment-specific case approval')
         return s,chosen
 
-def execute(gid,name,build,ids,confirm):
+def execute(gid,name,build,ids,confirm,workers=1,synthetic_confirm=False,evidence=False):
     if confirm is not True or not isinstance(build,str) or not build.strip(): fail('Explicit environment execution confirmation and build required')
-    s,chosen=select(gid,name,ids); r=core.start_run(s['id'],{'version':s['version'],'build':build,'ids':chosen,'confirm':True},synchronous=True); d=core.run_detail(s['id'],r['id'])
+    s,chosen=select(gid,name,ids); r=core.start_run(s['id'],{'version':s['version'],'build':build,'ids':chosen,'confirm':True,'workers':workers,'synthetic_confirm':synthetic_confirm,'evidence':evidence},synchronous=True); d=core.run_detail(s['id'],r['id'])
     return {'profile':name,'project_id':s['id'],'run_id':r['id'],'build':build,'status':d['status'],'results':d['results'],'html_report':d.get('html_report')}
 
 def history(gid,name):
@@ -251,7 +251,7 @@ def compare_runs(gid,bindings):
         rows.append({'case_id':cid,'dataset':ds or None,'same_case_definition':comparable,'profiles':cells})
     return {'runs':run_meta,'rows':rows,'note':'Same case definition does not establish environment or build equivalence; different data/policy/visual definitions are not directly comparable.'}
 
-def campaign(gid,builds,ids,confirm):
+def campaign(gid,builds,ids,confirm,workers=1,synthetic_confirm=False):
     if confirm is not True or not isinstance(builds,dict) or len(builds)<2 or any(not isinstance(x,str) or not x.strip() for x in builds.values()): fail('Authorize campaign with at least two named environment builds')
     # Preflight each before starting; pin exact master/profile/case selection and project version.
     plans={}
@@ -267,7 +267,7 @@ def campaign(gid,builds,ids,confirm):
             s,chosen=select(gid,name,plan['selected'])
             if s['version']!=plan['version'] or s['managed_environment']!=plan['marker']: fail('Campaign scope changed after preflight')
             # Reserve run in core using the original reviewed version, then execute synchronously.
-            r=core.start_run(s['id'],{'version':plan['version'],'build':plan['build'],'ids':chosen,'confirm':True},synchronous=True); d=core.run_detail(s['id'],r['id'])
+            r=core.start_run(s['id'],{'version':plan['version'],'build':plan['build'],'ids':chosen,'confirm':True,'workers':workers,'synthetic_confirm':synthetic_confirm},synchronous=True); d=core.run_detail(s['id'],r['id'])
             record['results'][name]={'run_id':r['id'],'status':'PASS' if d['results'] and all(x['status']=='PASS' for x in d['results']) and d['status']=='completed' else 'NONPASS','run_status':d['status']}
         except (core.CoreError,ValueError,KeyError,TypeError,OSError) as exc: record['results'][name]={'status':'BLOCKED','reason':type(exc).__name__}
         save()

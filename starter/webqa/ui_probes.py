@@ -39,12 +39,14 @@ def validate_probe(s):
 
 def profile(case):
     p=case.get('ui_profile',{})
-    if not isinstance(p,dict) or set(p)-{'width','height','browser','theme','density','language'}:raise ValueError('Invalid UI profile')
+    if not isinstance(p,dict) or set(p)-{'width','height','browser','theme','density','language','touch','mobile','scale','locale','contrast','forced_colors','reduced_motion','permissions','network'}:raise ValueError('Invalid UI profile')
     if not p:return {}
     if p.get('browser','chromium') not in ('chromium','firefox','webkit'):raise ValueError('Unknown browser')
     for k in ('width','height'):
         if type(p.get(k)) is not int or not 240<=p[k]<=2560:raise ValueError('Viewport out of range')
     if p.get('theme','default') not in ('default','light','dark'):raise ValueError('Unsupported emulated theme')
+    from quality_actions import verify_profile
+    verify_profile(p)
     return p
 
 def audit(page,s):

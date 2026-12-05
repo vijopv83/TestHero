@@ -7,6 +7,9 @@ VAR=re.compile(r'\$\{([A-Za-z][A-Za-z0-9_]{0,63})\}')
 NAME=re.compile(r'[A-Za-z][A-Za-z0-9_]{0,63}\Z')
 ASSERTIONS={'assert_text','assert_visible','assert_url','assert_value','assert_count','assert_hidden','assert_enabled','assert_disabled','assert_decimal','assert_ui_audit','assert_ui_visual'}
 ACTIONS=ASSERTIONS|{'goto','login','click','fill','select','check','uncheck','capture_text','capture_value'}
+# Imported lazily by validation/runner to avoid circular imports.
+from quality_actions import ACTIONS as QUALITY_ACTIONS, ASSERTIONS as QUALITY_ASSERTIONS
+ACTIONS.update(QUALITY_ACTIONS); ASSERTIONS.update(QUALITY_ASSERTIONS)
 
 def resolve(value, variables):
     if not isinstance(value,str): return value

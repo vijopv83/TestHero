@@ -1,0 +1,100 @@
+{
+  "reflow_320": {
+    "observed": "PASS",
+    "expected": "PASS",
+    "match": true
+  },
+  "contained": {
+    "observed": "PASS",
+    "expected": "PASS",
+    "match": true
+  },
+  "text_fit": {
+    "observed": "PASS",
+    "expected": "PASS",
+    "match": true
+  },
+  "locale": {
+    "observed": "PASS",
+    "expected": "PASS",
+    "match": true
+  },
+  "portrait": {
+    "observed": "PASS",
+    "expected": "PASS",
+    "match": true
+  },
+  "wrong_orientation": {
+    "observed": "FAIL",
+    "expected": "FAIL",
+    "match": true
+  },
+  "seeded_text_overflow": {
+    "observed": "FAIL",
+    "expected": "FAIL",
+    "match": true
+  },
+  "seeded_page_overflow": {
+    "observed": "FAIL",
+    "expected": "FAIL",
+    "match": true
+  },
+  "touch_tap": {
+    "observed": "PASS",
+    "expected": "PASS",
+    "match": true
+  },
+  "upload_fixture": {
+    "observed": "PASS",
+    "expected": "PASS",
+    "match": true
+  },
+  "download_hash": {
+    "observed": "PASS",
+    "expected": "PASS",
+    "match": true
+  },
+  "download_bad_hash": {
+    "observed": "FAIL",
+    "expected": "FAIL",
+    "match": true
+  },
+  "console_clean": {
+    "observed": "PASS",
+    "expected": "PASS",
+    "match": true
+  },
+  "seeded_console_error": {
+    "observed": "FAIL",
+    "expected": "FAIL",
+    "match": true
+  },
+  "renderer_task_budget": {
+    "observed": "PASS",
+    "expected": "PASS",
+    "match": true
+  },
+  "api_real_loopback": {
+    "observed": "PASS",
+    "expected": "PASS",
+    "match": true
+  },
+  "api_wrong_json": {
+    "observed": "FAIL",
+    "expected": "FAIL",
+    "match": true
+  },
+  "http_navigation": {
+    "observed": "BLOCKED",
+    "reason": "Error",
+    "match": false
+  },
+  "network_real": {
+    "observed": "NOT RUN",
+    "match": false
+  },
+  "har_verified": {
+    "observed": "NOT RUN",
+    "match": false
+  }
+}

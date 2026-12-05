@@ -10,7 +10,7 @@ One standalone AI skill. Designed for Codex with local execution. No external AI
 
 **Discover → Understand → Design → Review → Approve → Execute → Report → Regress**
 
-[Get started](#get-started) · [Run without AI](#run-testhero-without-chatgpt-or-codex) · [Multiple environments](#one-catalogue-multiple-environments) · [Follow the testing journey](#follow-one-application-from-first-test-to-release) · [Try the local demo](#try-the-local-demo) · [Choose a testing task](#choose-your-testing-task) · [Domain knowledge](#domain-knowledge) · [Technical guide](workbench/CODEX.md)
+[Get started](#get-started) · [Run without AI](#run-testhero-without-chatgpt-or-codex) · [Advanced quality execution](#advanced-local-quality-execution) · [Multiple environments](#one-catalogue-multiple-environments) · [Follow the testing journey](#follow-one-application-from-first-test-to-release) · [Try the local demo](#try-the-local-demo) · [Choose a testing task](#choose-your-testing-task) · [Domain knowledge](#domain-knowledge) · [Technical guide](workbench/CODEX.md)
 
 ## Design once. Test repeatedly. No AI required for reruns.
 
@@ -599,6 +599,54 @@ The optional Workbench lists managed projects as `Master name [profile]`, displa
 **Isolation boundary:** profiles in a group must have distinct application/allowed origins and distinct credential/session reference names. Shared-origin deployments are not supported by this version. Actual infrastructure and data isolation require operator verification. Environment-specific business policy differences must use reviewed declared variables/datasets and an independent source, or a revised master case. No arbitrary new assertion code is injected by an override.
 
 [Complete environment setup, approval, cloning, drift detection, CI and campaign guide](references/core/environment-management.md) · [Implementation verification](workbench/VERIFICATION-environments.md)
+
+## Advanced local quality execution
+
+> **Tester:** Our functional tests pass, but what about mobile screens, slow networks, API contracts and performance?
+>
+> **TestHero:** Select risk-based execution profiles, retain the same independently reviewed expectations and collect evidence for each required check. Reuse the approved cases across builds without an AI session.
+
+```mermaid
+flowchart TD
+    A[Approved test catalogue] --> B[Explicit environment and browser profiles]
+    B --> C[Functional and API checks]
+    B --> D[Responsive and visual checks]
+    B --> E[Local Lighthouse and axe adapters]
+    C --> F[Private run evidence]
+    D --> F
+    E --> F
+    F --> G[Human-reviewed quality gates]
+```
+
+| Capability | Available local implementation |
+|---|---|
+| Parallel execution | 1–4 workers for reviewed isolated anonymous read-only synthetic cases; other cases stay sequential |
+| Browser/device matrix | Explicit case/profile drafts with source fingerprints and separate approvals |
+| Responsive and accessibility | Viewport, containment, reflow, text-fit, orientation, touch, locale and emulated preferences; existing visual and axe probes |
+| API and network | Scoped APIRequestContext assertions, network response observations, approved JSON mocks, abort/delay and Chromium throttling |
+| Performance | Reviewed page/device Lighthouse budgets, scoped build comparison, renderer task timing and existing heap/DOM probes |
+| Browser workflows | Synthetic file upload/download checks, popup handling, console checks, permission assertions |
+| Diagnostics | Private local trace viewer, restricted verified synthetic GET JSON HAR fixtures |
+| Larger suites | Deterministic case sharding and bounded fresh-context repetitions |
+
+Once cases and environment profiles are configured and approved, execute a selected isolated synthetic case with two workers:
+
+```bash
+python "$TH/workbench/codex_cli.py" env run "$GROUP" qa --build QA-002 --ids "$CASE_ID" --workers 2 --synthetic-confirm --confirm
+```
+
+Configure explicit performance budgets against observed pages, then measure with locally installed Lighthouse and compare reviewed builds:
+
+```bash
+python "$TH/workbench/codex_cli.py" quality budgets "$PID" budgets.json --reviewer "Human QA" --confirm
+python "$TH/workbench/codex_cli.py" audit lighthouse "$PID" "$SCREEN" QA-002 mobile --confirm
+python "$TH/workbench/codex_cli.py" quality performance "$PID" QA-002
+python "$TH/workbench/codex_cli.py" quality compare-performance "$PID" QA-001 QA-002
+```
+
+The [quality execution guide](references/core/quality-execution.md) explains the JSON inputs, limits, matrix approval, CI sharding and authorization requirements. These are local execution commands, not AI tools.
+
+**Acceptance status:** 150 backend tests and three financial tests passed; 17 actual Chromium/API fixture outcomes matched their expectations, including six seeded faults. Actual browser HTTP navigation was blocked, preventing integrated network and HAR observations. Real Lighthouse/axe runtimes, Firefox/WebKit, authenticated targets and physical devices require further acceptance. Authenticated Lighthouse remains operator report import with review required, not automatic authenticated measurement. Physical-device automation, true browser zoom automation and full continuous soak/load testing are not implemented. See the [measured verification record](workbench/VERIFICATION-quality-v19.md). Do not infer production readiness from synthetic tests.
 
 ## Try the local demo
 

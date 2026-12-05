@@ -73,8 +73,9 @@ def workflow_current(s,x):
     src=next((v for v in s['catalog']['cases'] if v['id']==meta.get('source_case') and v['status']=='active' and not v.get('audit')),None)
     return bool(src and src['revision']==x.get('source_case_revision') and x.get('source_case_digest')==case_digest(s['project'],src))
 def valid_approvals(s):
+    from quality_cli import matrix_current
     ids=list(s['approval']['approved_ids']) if approved(s) else [x['id'] for x in s['catalog']['cases'] if x['status']=='active' and s.get('case_approvals',{}).get(x['id'],{}).get('digest')==case_digest(s['project'],x)]
-    return [x['id'] for x in s['catalog']['cases'] if x['id'] in ids and workflow_current(s,x) and (x.get('audit',{}).get('method')!='workflow' or x['audit']['source_case'] in ids)]
+    return [x['id'] for x in s['catalog']['cases'] if x['id'] in ids and workflow_current(s,x) and matrix_current(s,x) and (x.get('audit',{}).get('method')!='workflow' or x['audit']['source_case'] in ids)]
 def safe_project(p):
     if not isinstance(p,dict): raise ValueError('Project must be a JSON object')
     for k in ['applications','accounts','requirements']:
@@ -199,6 +200,8 @@ def approve(pid:str,b:dict):
         check_environment(c,s)
         ids=[x['id'] for x in s['catalog']['cases'] if x['status']=='active']
         if not ids: raise HTTPException(422,'No active tests')
+        from quality_cli import matrix_current
+        if any(not matrix_current(s,x) for x in s['catalog']['cases'] if x['id'] in ids):raise HTTPException(409,'Refresh stale matrix draft from its source case')
         validate_visual_cases(s,[x for x in s['catalog']['cases'] if x['id'] in ids])
         if impact(s)['uncovered']: raise HTTPException(422,'Requirements without current coverage: '+', '.join(impact(s)['uncovered']))
         s['approval']={'reviewer':reviewer,'time':now(),'digest':digest(s['project'],s['catalog']),'approved_ids':ids}; s['case_approvals']={x['id']:{'reviewer':reviewer,'time':now(),'digest':case_digest(s['project'],x)} for x in s['catalog']['cases'] if x['id'] in ids}; save(c,pid,s,'snapshot approved')
@@ -218,45 +221,59 @@ def historical(pid:str,hid:str):
 
 
 def execute(pid,rid,s,ids,build):
+    from concurrent.futures import ThreadPoolExecutor,as_completed
     selected=[x for x in s['catalog']['cases'] if x['id'] in ids]; results=[]
+    workers=s.get('parallel_workers',1)
     def checkpoint():
         with db() as c:
             row=c.execute("SELECT data FROM runs WHERE id=? AND status='running'",(rid,)).fetchone()
             if row:
                 data=json.loads(row['data']);data['results']=[{**x,'triage':triage(x)} for x in results];c.execute('UPDATE runs SET data=? WHERE id=?',(dump(data),rid))
-    try:
-        with tempfile.TemporaryDirectory(prefix='testhero-') as t:
-            root=Path(t); shutil.copy(RUNNER,root/'webqa.py'); shutil.copy(RUNNER.parent/'execution.py',root/'execution.py'); shutil.copy(RUNNER.parent/'advanced.py',root/'advanced.py'); shutil.copy(RUNNER.parent/'auth_session.py',root/'auth_session.py'); shutil.copy(RUNNER.parent/'oracles.py',root/'oracles.py'); shutil.copy(RUNNER.parent/'components.py',root/'components.py'); shutil.copy(RUNNER.parent/'ui_probes.py',root/'ui_probes.py'); shutil.copy(RUNNER.parent/'ui_visual.py',root/'ui_visual.py'); shutil.copy(RUNNER.parent/'run_report.py',root/'run_report.py'); shutil.copy(RUNNER.parent/'ui_privacy_capture.py',root/'ui_privacy_capture.py')
-            # Preserve the exact approved full catalog. Run selected IDs individually; each invocation has isolated sessions.
-            for name,data in [('project.json',s['project']),('catalog.json',s['catalog']),('approval.json',s['approval'])]: (root/name).write_text(dump(data))
-            for x in selected:
-                if x['automation']=='manual': results.append({'id':x['id'],'revision':x['revision'],'status':'NOT RUN','reason':'Manual case'}); checkpoint(); continue
+    def one(x):
+        if x['automation']=='manual':return [{'id':x['id'],'revision':x['revision'],'status':'NOT RUN','reason':'Manual case'}]
+        def blocked(reason,exit_code=None):return [{'id':x['id'],'revision':x['revision'],'dataset':d,'status':'BLOCKED','reason':reason,'exit_code':exit_code} for d,_ in variants(x)]
+        try:
+            with tempfile.TemporaryDirectory(prefix='testhero-') as t:
+                root=Path(t)
+                for name in ('webqa.py','execution.py','advanced.py','auth_session.py','oracles.py','components.py','ui_probes.py','ui_visual.py','run_report.py','ui_privacy_capture.py','quality_actions.py'):shutil.copy(RUNNER.parent/name,root/name)
+                # The exact reviewed execution snapshot is copied into each isolated worker directory.
+                for name,data in [('project.json',s['project']),('catalog.json',s['catalog']),('approval.json',s['approval'])]: (root/name).write_text(dump(data))
                 cmd=[sys.executable,str(root/'webqa.py'),'run','--id',x['id'],'--build',build]
-                if os.environ.get('TESTHERO_CHROMIUM'): cmd+=['--chromium',os.environ['TESTHERO_CHROMIUM']]
+                if os.environ.get('TESTHERO_CHROMIUM'):cmd+=['--chromium',os.environ['TESTHERO_CHROMIUM']]
+                if s.get('synthetic_confirm'):cmd+=['--synthetic-confirm']
+                if workers>1:cmd+=['--read-only']
                 if s.get('capture_evidence'):
-                    evidence_dir=DB.parent/'evidence'/rid; evidence_dir.mkdir(parents=True,exist_ok=True,mode=0o700); cmd+=['--evidence-dir',str(evidence_dir.resolve())]
-                before=set((root/'runs').glob('*.json'))
+                    evidence_dir=DB.parent/'evidence'/rid; evidence_dir.mkdir(parents=True,exist_ok=True,mode=0o700);cmd+=['--evidence-dir',str(evidence_dir.resolve())]
                 timed_out=False;exit_code=None
                 try:
                     env={**os.environ,'TESTHERO_VISUAL_DIR':str((DB.parent/'ui-baselines'/pid).resolve())} if any(st.get('action')=='assert_ui_visual' for st in x.get('steps',[])) else None
                     kwargs={'env':env} if env is not None else {}
                     proc=subprocess.run(cmd,cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=120,**kwargs);exit_code=proc.returncode
                 except subprocess.TimeoutExpired:timed_out=True
-                manifests=set((root/'runs').glob('*.json'))-before
-                if len(manifests)==1:
-                    manifest=json.loads(manifests.pop().read_text());results.extend(manifest['results'])
-                    if timed_out or manifest.get('status','completed')!='completed':
-                        observed={r.get('dataset') for r in manifest['results']}
-                        results.extend({'id':x['id'],'revision':x['revision'],'dataset':d,'status':'BLOCKED','reason':'Runner interrupted before completing dataset; verify cleanup'} for d,_ in variants(x) if d not in observed)
-                        if observed=={d for d,_ in variants(x)} and manifest.get('status','completed')!='completed':
-                            results.append({'id':x['id'],'revision':x['revision'],'status':'BLOCKED','reason':'Runner finalization interrupted; verify browser cleanup'})
-                else:
-                    results.extend({'id':x['id'],'revision':x['revision'],'dataset':d,'status':'BLOCKED','reason':'Execution exceeded 120 seconds' if timed_out else 'Runner failed before producing a manifest; check local browser installation and environment','exit_code':exit_code} for d,_ in variants(x))
-                checkpoint()
-    except Exception:
-        done={x['id'] for x in results}; results.extend({'id':x['id'],'revision':x['revision'],'status':'BLOCKED','reason':'Execution setup failed'} for x in selected if x['id'] not in done)
+                manifests=list((root/'runs').glob('*.json'))
+                if len(manifests)!=1:return blocked('Execution exceeded 120 seconds' if timed_out else 'Runner failed before producing a manifest; check local browser installation and environment',exit_code)
+                manifest=json.loads(manifests[0].read_text());rows=manifest['results'];expected={d for d,_ in variants(x)}
+                observed=set();out=[]
+                for row in rows:
+                    d=row.get('dataset')
+                    if row.get('id')!=x['id'] or row.get('revision')!=x['revision'] or d not in expected or d in observed:return blocked('Invalid or duplicate runner result')
+                    observed.add(d);out.append(row)
+                for d in expected-observed:out.append({'id':x['id'],'revision':x['revision'],'dataset':d,'status':'BLOCKED','reason':'Runner interrupted or missing dataset; verify cleanup'})
+                if (timed_out or manifest.get('status','completed')!='completed') and observed==expected:
+                    # Keep all observed steps; a worker that did not finalize is not a complete pass.
+                    for row in out:
+                        if row['status']=='PASS':row.update(status='BLOCKED',reason='Runner finalization interrupted; verify browser cleanup')
+                return out
+        except Exception:return blocked('Execution setup failed')
+    if workers>1:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            jobs={pool.submit(one,x):x for x in selected}
+            for f in as_completed(jobs):results.extend(f.result());checkpoint()
+    else:
+        for x in selected:results.extend(one(x));checkpoint()
+    order={x['id']:i for i,x in enumerate(selected)};results.sort(key=lambda x:(order[x['id']],x.get('dataset') or ''))
     with db() as c:
-        row=c.execute('SELECT data FROM runs WHERE id=?',(rid,)).fetchone(); data=json.loads(row['data']); from run_report import instance_rows
+        row=c.execute('SELECT data FROM runs WHERE id=?',(rid,)).fetchone();data=json.loads(row['data']);from run_report import instance_rows
         data.update(results=[{**x,'triage':triage(x)} for x in instance_rows({**data,'results':results},selected)],completed=now())
         attach_run_report(pid,rid,data,'completed',c)
         c.execute('UPDATE runs SET status=?,data=? WHERE id=?',('completed',dump(data),rid))
@@ -310,7 +327,14 @@ def start_run(pid,b,synchronous=False):
         if c.execute("SELECT 1 FROM discoveries WHERE status='running'").fetchone() or c.execute("SELECT 1 FROM runs WHERE status='running'").fetchone(): raise HTTPException(409,'Another local run is active')
         ids=b.get('ids',eligible)
         if not isinstance(ids,list) or not ids or not all(isinstance(i,str) for i in ids) or len(set(ids))!=len(ids) or any(i not in eligible for i in ids): raise HTTPException(422,'Invalid selected tests')
+        workers=b.get('workers',1)
+        if type(workers) is not int or not 1<=workers<=4:raise HTTPException(422,'Workers must be 1–4')
+        from quality_actions import parallel_eligible,validate_case
+        chosen=[x for x in s['catalog']['cases'] if x['id'] in ids]
+        if workers>1 and (b.get('synthetic_confirm') is not True or any(not parallel_eligible(x,{a['id']:a for a in s['project']['accounts']}) for x in chosen)):raise HTTPException(422,'Parallel execution requires reviewed isolated anonymous read-only cases and synthetic confirmation')
+        if any(checked(validate_case,x) for x in chosen if x['automation']=='automated') and b.get('synthetic_confirm') is not True:raise HTTPException(422,'Confirm isolated synthetic fixtures for advanced actions')
         original=copy.deepcopy(s)
+        s['parallel_workers']=workers;s['synthetic_confirm']=b.get('synthetic_confirm') is True
         s['catalog']={'cases':[x for x in s['catalog']['cases'] if x['id'] in ids]}
         checked(validate,s['project'],s['catalog'])
         validate_visual_cases(original,s['catalog']['cases'])
@@ -500,6 +524,8 @@ def approve_cases(pid:str,b:dict):
         check_environment(c,s)
         selected=[x for x in s['catalog']['cases'] if x['id'] in ids and x['status']=='active']
         if len(selected)!=len(ids): raise HTTPException(422,'Unknown or retired cases')
+        from quality_cli import matrix_current
+        if any(not matrix_current(s,x) for x in selected):raise HTTPException(409,'Refresh stale matrix draft from its source case')
         checked(validate,s['project'],{'cases':selected})
         validate_visual_cases(s,selected)
         for x in selected: s.setdefault('case_approvals',{})[x['id']]={'reviewer':reviewer,'time':now(),'digest':case_digest(s['project'],x)}
@@ -543,7 +569,7 @@ def evidence_file(pid:str,rid:str,name:str):
         r=c.execute('SELECT data FROM runs WHERE id=? AND project=?',(rid,pid)).fetchone()
         if not r or not any(name in x.get('evidence',[]) for x in json.loads(r['data'])['results']): raise HTTPException(404,'Evidence not found')
     path=DB.parent/'evidence'/rid/name
-    if not path.is_file(): raise HTTPException(404,'Evidence not found')
+    if path.is_symlink() or not path.is_file(): raise HTTPException(404,'Evidence not found')
     return path
 
 

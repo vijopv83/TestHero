@@ -13,8 +13,8 @@ def main(argv=None):
         return q
     cmd('create','master',review=True);cmd('list');cmd('status','group');cmd('set','group','profile','file',review=True);cmd('clone','group','source','profile','file',review=True);cmd('sync','group','profile',review=True).add_argument('--discard-local',action='store_true');cmd('approve-profile','group','profile',review=True)
     cmd('profile','group','profile');cmd('compare-profiles','group','left','right');cmd('history','group','profile');cmd('compare-runs','group','bindings');cmd('campaign-history','group')
-    q=cmd('run','group','profile',confirm=True);q.add_argument('--build',required=True);q.add_argument('--ids',nargs='+')
-    q=cmd('campaign','group','builds',confirm=True);q.add_argument('--ids',nargs='+')
+    q=cmd('run','group','profile',confirm=True);q.add_argument('--build',required=True);q.add_argument('--ids',nargs='+');q.add_argument('--workers',type=int,default=1);q.add_argument('--synthetic-confirm',action='store_true');q.add_argument('--evidence',action='store_true')
+    q=cmd('campaign','group','builds',confirm=True);q.add_argument('--ids',nargs='+');q.add_argument('--workers',type=int,default=1);q.add_argument('--synthetic-confirm',action='store_true')
     a=p.parse_args(argv); read=lambda f:json.loads(Path(f).read_text()); code=0
     if a.cmd=='create':r=e.create_group(a.master,a.reviewer,a.confirm)
     elif a.cmd=='list':r=[{'id':g['id'],'master_project':g['master_project'],'profiles':list(g['profiles'])} for g in e.groups()]
@@ -29,7 +29,7 @@ def main(argv=None):
     elif a.cmd=='compare-runs':r=e.compare_runs(a.group,read(a.bindings))
     elif a.cmd=='campaign-history':r=e.campaign_history(a.group)
     elif a.cmd=='run':
-        r=e.execute(a.group,a.profile,a.build,a.ids,a.confirm);code=int(r['status']!='completed' or not r['results'] or any(x['status']!='PASS' for x in r['results']))
+        r=e.execute(a.group,a.profile,a.build,a.ids,a.confirm,a.workers,a.synthetic_confirm,a.evidence);code=int(r['status']!='completed' or not r['results'] or any(x['status']!='PASS' for x in r['results']))
     elif a.cmd=='campaign':
-        r=e.campaign(a.group,read(a.builds),a.ids,a.confirm);code=int(any(v['status']!='PASS' for v in r['results'].values()))
+        r=e.campaign(a.group,read(a.builds),a.ids,a.confirm,a.workers,a.synthetic_confirm);code=int(any(v['status']!='PASS' for v in r['results'].values()))
     print(json.dumps(r,indent=2));return code
