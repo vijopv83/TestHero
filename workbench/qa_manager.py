@@ -129,6 +129,7 @@ def coverage_evidence_gate(c,r,anchor,design):
     snapshot=r['business_coverage_binding']['snapshot']
     scope={x['id'] for x in r['requirements']}
     needed={o['id'] for o in snapshot['obligations'] if o['applicability']=='applicable' and (o['risk'] in ('critical','high') or set(o['requirements']) & set(r['critical_requirements'])) and (not o['requirements'] or set(o['requirements']) & scope)}
+    if not needed:return {'status':'NOT APPLICABLE','missing':[],'checked_links':0,'note':'No critical/high or critical-requirement obligations in release scope'}
     cases=bc.cases_of(anchor);approved=set(core.valid_approvals(anchor))
     missing=[];checked=0
     for cy in r['cycles'].values():
@@ -313,7 +314,7 @@ def collect(c,r):
     business=coverage_gate(c,r,anchor)
     if business['required'] and business['status']!='PASS':blockers.extend(business['issues'])
     business['evidence']=coverage_evidence_gate(c,r,anchor,business)
-    if business['required'] and business['status']=='PASS' and business['evidence']['status']!='PASS':blockers.append('Required business assertion evidence unresolved')
+    if business['required'] and business['status']=='PASS' and business['evidence']['status'] not in ('PASS','NOT APPLICABLE'):blockers.append('Required business assertion evidence unresolved')
     if not scope_current:blockers.append('Release requirement scope stale')
     if issues:blockers.append('Attached evidence integrity issue')
     if not cycles:blockers.append('No planned cycle')

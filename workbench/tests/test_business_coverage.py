@@ -212,6 +212,108 @@ class Coverage(unittest.TestCase):
         self.assertIn(self.req,d["unrepresented_requirements"])
         self.assertEqual(d["metrics"]["obligations"]["design"]["covered"],0)
 
+    def make_release(self, **extra):
+        import qa_manager as qm
+        return qm.create(self.pid,{"project_version":core.get(self.pid)["version"],"name":"PRIVATE_RELEASE",
+            "owner":"QA","target_date":"2026-12-20","reviewer":"Fixture reviewer","confirm":True,"required_gates":[],**extra})
+
+    def bind_release(self,rid):
+        import qa_manager as qm
+        d=bc.status(self.pid);r=qm.get(self.pid,rid)
+        return qm.bind_coverage(self.pid,rid,{"version":r["version"],"revision":d["revision"],"fingerprint":d["fingerprint"],
+            "review_id":d["review_id"],"reviewer":"Fixture reviewer","note":"Synthetic scope review","confirm":True})
+
+    def add_release_cycle(self,rid,ids=None):
+        import qa_manager as qm
+        r=qm.get(self.pid,rid)
+        return qm.add_cycle(self.pid,rid,{"version":r["version"],"target_version":core.get(self.pid)["version"],
+            "name":"SIT","kind":"sit","owner":"QA","reviewer":"Fixture reviewer","confirm":True,
+            "case_ids":ids or [self.cid],"build":"B1","provenance":{"deployment_id":"DEP","artifact_sha256":"a"*64,
+            "source":"Synthetic manifest","observed_at":core.now(),"reviewer":"Fixture reviewer"}})
+
+    def attach_release_run(self,rid,cy,run):
+        import qa_manager as qm
+        return qm.attach(self.pid,rid,cy["id"],{"version":qm.get(self.pid,rid)["version"],"run_id":run,
+            "deployment_id":"DEP","artifact_sha256":"a"*64,"source":"Synthetic fixture","reviewer":"Fixture reviewer","confirm":True})
+
+    def test_release_requires_reviewed_scope_and_plan(self):
+        import qa_manager as qm
+        self.import_doc()
+        r=self.make_release();rid=r["id"]
+        self.assertTrue(r["business_coverage_required"])
+        self.assertRaises(core.CoreError,self.bind_release,rid)
+        self.review();self.bind_release(rid)
+        d=qm.report(self.pid,rid)
+        self.assertEqual(d["business_coverage"]["status"],"REVIEW REQUIRED")
+        self.add_release_cycle(rid)
+        d=qm.report(self.pid,rid)
+        self.assertEqual(d["business_coverage"]["status"],"PASS")
+        self.assertEqual(d["business_coverage"]["evidence"]["status"],"UNRESOLVED")
+        self.assertIn("Required business assertion evidence unresolved",d["blockers"])
+
+    def test_release_attached_assertions_and_stale_binding(self):
+        import qa_manager as qm
+        self.import_doc();self.review()
+        core.approve_cases(self.pid,{"version":core.get(self.pid)["version"],"ids":[self.cid],"reviewer":"Fixture reviewer","confirm":True})
+        rid=self.make_release()["id"];self.bind_release(rid);cy=self.add_release_cycle(rid)
+        first=self.seed_run(core.now(),steps=(3,))
+        self.attach_release_run(rid,cy,first)
+        self.assertEqual(qm.report(self.pid,rid)["business_coverage"]["evidence"]["status"],"UNRESOLVED")
+        # A later unattached pass cannot satisfy release evidence.
+        second=self.seed_run(core.now())
+        self.assertEqual(qm.report(self.pid,rid)["business_coverage"]["evidence"]["status"],"UNRESOLVED")
+        self.attach_release_run(rid,cy,second)
+        self.assertEqual(qm.report(self.pid,rid)["business_coverage"]["evidence"]["status"],"PASS")
+        self.assertEqual(qm.report(self.pid,rid)["assessment"],"READY FOR HUMAN REVIEW")
+        self.review()
+        self.assertEqual(qm.report(self.pid,rid)["business_coverage"]["status"],"REVIEW REQUIRED")
+        self.assertIn("Business coverage binding stale; re-review and bind",qm.report(self.pid,rid)["blockers"])
+
+    def test_release_legacy_opt_in_and_no_implicit_waiver(self):
+        import qa_manager as qm
+        old=self.make_release()
+        self.assertFalse(old["business_coverage_required"])
+        self.import_doc()
+        self.assertEqual(qm.report(self.pid,old["id"])["business_coverage"]["status"],"NOT ASSESSED")
+        new=self.make_release(business_coverage_required=False)
+        self.assertTrue(new["business_coverage_required"])
+        self.assertRaises(core.CoreError,self.bind_release,new["id"])
+        self.review();self.bind_release(old["id"])
+        self.assertTrue(qm.get(self.pid,old["id"])["business_coverage_required"])
+
+    def test_managed_cycle_gate_requires_scoped_diagnostic(self):
+        import qa_manager as qm
+        s=core.get(self.pid)
+        core.cases(self.pid,{"version":s["version"],"cases":[{**self.case,"id":"SECOND","title":"Second synthetic case"}]})
+        self.import_doc()
+        rid=self.make_release()["id"];cy=self.add_release_cycle(rid,[self.cid,"SECOND"])
+        r=qm.get(self.pid,rid)
+        binding={"anchor":self.pid,"release_id":rid,"cycle_id":cy["id"],"release_version":r["version"],
+                 "deployment_id":"DEP","artifact_sha256":"a"*64}
+        with core.db() as c:
+            state=core.load(c,self.pid)
+            self.assertRaises(core.CoreError,qm.validate_run_binding,c,self.pid,state,binding,[self.cid,"SECOND"],"B1")
+            self.assertRaises(core.CoreError,qm.validate_run_binding,c,self.pid,state,binding,[self.cid],"B1")
+            result=qm.validate_run_binding(c,self.pid,state,{**binding,"coverage_diagnostic":True,"diagnostic_reason":"Inspect one known case"},[self.cid],"B1")
+            self.assertTrue(result["coverage_diagnostic"])
+
+    def test_coverage_http_guard_and_report_privacy(self):
+        from fastapi.testclient import TestClient
+        import app as wb
+        self.import_doc();self.review()
+        route="/api/projects/"+self.pid+"/coverage"
+        with TestClient(wb.app) as client:
+            self.assertEqual(client.get(route).status_code,200)
+            self.assertEqual(client.post(route+"/action",json={"action":"snapshot","data":{"confirm":True}}).status_code,403)
+            self.assertEqual(client.get(route+"/report").status_code,422)
+            response=client.get(route+"/report?public=true")
+            self.assertEqual(response.status_code,200);self.assertNotIn("PRIVATE_MODULE",response.text)
+            response=client.get(route+"/report?confirm_private=true")
+            self.assertIn("PRIVATE_MODULE",response.text)
+            token={"x-testhero-token":wb.TOKEN}
+            self.assertEqual(client.post(route+"/action",json={"action":"snapshot","data":{"confirm":False}},headers=token).status_code,422)
+            self.assertEqual(client.post(route+"/action",json={"action":"snapshot","data":{"confirm":True}},headers=token).status_code,200)
+
     def test_privacy_and_isolation(self):
         self.import_doc();self.review()
         d=bc.status(self.pid)

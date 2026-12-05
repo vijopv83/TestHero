@@ -45,7 +45,7 @@ async function renderCoverage(c,pid){
    el.innerHTML='<h2>Risk-ranked coverage gaps</h2><p>Disposition does not waive a gap or change coverage credit.</p>'+table(['Risk','Type','ID','Detail','Owner / disposition','Action'],d.gaps.map(x=>[e(x.risk),e(x.type),e(x.id),e(x.detail),e((x.disposition?.owner||'Unassigned')+' / '+(x.disposition?.decision||'open')),'<button data-bc-gap="'+e(x.key)+'">Review</button>']));
    el.querySelectorAll('[data-bc-gap]').forEach(b=>b.onclick=()=>{const g=d.gaps.find(x=>x.key===b.dataset.bcGap);confirmModal('Review gap',{revision:d.revision,fingerprint:d.fingerprint,coverage_review_id:d.review_id,gap_key:g.key,previous_disposition_id:g.disposition?.id||null,reviewer:'',owner:'',decision:'planned',reason:''},x=>action('dispose-gap',{disposition:x,confirm:true}))});
  }else{
-   const v=await api(path+'/map');if(!current()||coverageView!=='review')return;
+   const v=await api(path+'/map');if(!current()||coverageView!=='review')return;if(v.map.revision!==d.revision||(v.review?.id||null)!==d.review_id){await renderCoverage(c,pid);return}
    const doc=v.map.document, prior=v.review||{};
    const obj=(rows,field,def)=>Object.fromEntries(rows.map(x=>[x.id,prior[field]?.[x.id]||dec(def)]));
    const draft={revision:d.revision,fingerprint:d.fingerprint,previous_review_id:d.review_id,reviewer:'',scope_confirmed:false,scope_reason:'',scenarios:obj(doc.scenarios,'scenarios','unknown'),rules:obj(doc.rules,'rules','unverified'),oracles:obj(doc.obligations,'oracles','unconfirmed'),mappings:obj(doc.mappings,'mappings','partial'),exclusions:Object.fromEntries(Object.keys(doc.requirement_exclusions).map(k=>[k,prior.exclusions?.[k]||dec('rejected')]))};
