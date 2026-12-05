@@ -123,3 +123,6 @@ Select **Business coverage** for the hierarchy, traceability, gaps, review and h
 
 ## Shadow & dual learning
 The new review view lists observation sessions, alias timelines, candidate checks, comparisons, reviewed cross-role journeys and private learning packets. Recording starts only via an explicitly authorized human terminal using the same private TESTHERO_DB; the Workbench has no capture-start or arbitrary event-ingestion API. See [operator guide](../references/core/observation-learning.md). The observer is bounded and synthetic-only; actual Python/browser acceptance is pending.
+
+## Dual QA copilot
+New menu: Conversation, Business knowledge, Next best tests, Draft tests. Select a Dual observation, start a private thread, record operator messages, prepare the latest private checkpoint, discuss it in the active TestHero/Codex conversation, and import its structured assistant reply. The Workbench is not an embedded model or automatic dispatch service. Review candidate statements and independent source, resolve possible conflicts, preview/save/export manual unapproved drafts. See [guide](../references/core/dual-copilot.md). The existing Test cases & review editor preserves and exposes manual procedure data for these drafts.

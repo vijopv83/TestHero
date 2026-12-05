@@ -150,3 +150,6 @@ Use the existing private project database and `python codex_cli.py coverage --he
 
 ## Shadow and Dual learning (P5–P8)
 Use `python codex_cli.py observe --help`. Read the [operator guide](../references/core/observation-learning.md). Preview plans, then have the human explicitly launch and arm the recorder in their terminal; never pipe ARM or pass confirmation for them. Use completed sessions for learn/compare/handoff; link cross-role journeys only after explicit synthetic correlation. Integrate via existing draft map/case commands, no automatic coverage credit or execution. Runtime acceptance remains pending.
+
+## Conversational Dual QA copilot (P9–P12)
+Read [Dual copilot](../references/core/dual-copilot.md) and `python codex_cli.py dual --help`. In the active Codex chat, act as the QA conversational partner. Use the human-authorized private session/thread, record actual operator statements, checkpoint, reason, reply naturally, and record grounded assistant drafts. Do not pass human consent/review flags without specific authorization or impersonate the reviewer. Present ranked review actions and independently sourced proposed designs, never approve/execute automatically. No model call from the local UI.

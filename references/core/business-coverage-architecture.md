@@ -83,3 +83,6 @@ Choose one business module with approved requirements and an existing suite; fre
 
 ## P5–P8 — Operator observation extension
 The [observation learning architecture](observation-learning.md) adds a separate as-is observation ledger to the same private database, deterministic contextual hypotheses, selected-session comparison and human-reviewed cross-role handoffs. Candidate links and private handoff packets feed the canonical business coverage service without mutating scope, approval or coverage evidence. Static JS checks and mock-event filter checks passed; native runtime, actual Chromium observer and independent agent acceptance remain pending.
+
+## P9–P12 — Conversational Dual intelligence
+The [Dual copilot](dual-copilot.md) adds project-scoped append-only discussion records, versioned checkpoints, scoped reviewed candidate rule memory, risk-first canonical-gap and observed-hypothesis ranking, and incremental manual design preview/export. It reads the same coverage engine and observation DB; does not mutate canonical maps/cases or authorize runs. The active TestHero/Codex conversation is the reasoning host; Workbench is the local transcript and explicit handoff/reply bridge. No external inference dependency. Full runtime/agent acceptance remains separate.
