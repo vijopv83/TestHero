@@ -74,19 +74,19 @@ def quality_readiness():
 
 @app.get('/api/projects/{pid}/intelligence')
 def intelligence_list(pid:str):
-    import test_intelligence as ti
+    import intelligence as ti
     return {"campaigns":ti.campaigns(pid),"batches":ti.batches(pid)}
 @app.get('/api/projects/{pid}/intelligence/campaign/{cid}')
 def intelligence_campaign(pid:str,cid:str):
-    from test_intelligence import campaign_show
+    from intelligence import campaign_show
     return campaign_show(pid,cid)
 @app.get('/api/projects/{pid}/intelligence/batch/{bid}')
 def intelligence_batch(pid:str,bid:str):
-    from test_intelligence import batch_show
+    from intelligence import batch_show
     return batch_show(pid,bid)
 @app.post('/api/projects/{pid}/intelligence/action')
 def intelligence_action(pid:str,b:dict):
-    import test_intelligence as ti
+    import intelligence as ti
     action=b.get('action');data=b.get('data')
     if not isinstance(data,dict):raise service.CoreError(422,'Intelligence input required')
     try:
