@@ -121,6 +121,39 @@ def coverage_gate(c,r,anchor):
             'revision':d['revision'],'review_id':d['review_id'],'metrics':d['metrics']['obligations'],'missing_plans':missing,
             'note':'Design and plan gate only. Existing attached run/deployment and requirement evidence gates remain mandatory.'}
 
+def coverage_evidence_gate(c,r,anchor,design):
+    """Use P1 assertion evaluation with only explicitly attached compatible cycle runs."""
+    if not design['required'] or design['status']!='PASS':
+        return {'status':'NOT ASSESSED','missing':[]}
+    import business_coverage as bc
+    snapshot=r['business_coverage_binding']['snapshot']
+    scope={x['id'] for x in r['requirements']}
+    needed={o['id'] for o in snapshot['obligations'] if o['applicability']=='applicable' and (o['risk'] in ('critical','high') or set(o['requirements']) & set(r['critical_requirements'])) and (not o['requirements'] or set(o['requirements']) & scope)}
+    cases=bc.cases_of(anchor);approved=set(core.valid_approvals(anchor))
+    missing=[];checked=0
+    for cy in r['cycles'].values():
+        if cy.get('superseded_by') or cy['target_project']!=r['project']:continue
+        rows,_,issues=latest(c,cy)
+        for link in snapshot['mappings']:
+            case=cases.get(link['case_id'])
+            if not link['adequate'] or link['obligation_id'] not in needed or not case or case['id'] not in cy['planned']:continue
+            datasets=[ds for ds in link['datasets'] if ds in cy['planned'][case['id']]['datasets']]
+            if not datasets:continue
+            checked+=len(datasets)
+            attempts={}
+            for ds in datasets:
+                obs=rows.get((case['id'],ds))
+                if not obs or issues or obs['status']!='PASS':continue
+                d=stored_run(c,r['project'],obs['run'])
+                results=[x for x in d.get('results',[]) if x.get('id')==case['id'] and x.get('dataset')==ds and x.get('revision')==case['revision']]
+                if len(results)==1:
+                    attempts[(case['id'],ds)]={'run':d['id'],'compatible':compatible(cy,d),'complete':d['status']=='completed','result':results[0]}
+            _,_,evidence=bc._evidence({**link,'datasets':datasets},case,attempts,case['id'] in approved and core.case_digest(anchor['project'],case)==cy['planned'][case['id']]['digest'])
+            for item in evidence:
+                if not item['verified']:missing.append({'cycle_id':cy['id'],'obligation_id':link['obligation_id'],'case_id':case['id'],'assertion':link['assertion'],'dataset':item['dataset'],'run':item['run']})
+    return {'status':'PASS' if checked and not missing else 'UNRESOLVED','checked_links':checked,'missing':missing,
+            'note':'Only attached compatible cycle evidence; no unbound build-wide pass reuse.'}
+
 def cycle_project(c,anchor,pid):
     a=core.load(c,anchor);s=core.load(c,pid)
     if pid!=anchor:
@@ -279,6 +312,8 @@ def collect(c,r):
     blockers=[]
     business=coverage_gate(c,r,anchor)
     if business['required'] and business['status']!='PASS':blockers.extend(business['issues'])
+    business['evidence']=coverage_evidence_gate(c,r,anchor,business)
+    if business['required'] and business['status']=='PASS' and business['evidence']['status']!='PASS':blockers.append('Required business assertion evidence unresolved')
     if not scope_current:blockers.append('Release requirement scope stale')
     if issues:blockers.append('Attached evidence integrity issue')
     if not cycles:blockers.append('No planned cycle')

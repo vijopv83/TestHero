@@ -180,7 +180,7 @@ def validate_doc(doc, s, old=None):
             require(assertion == "expected", "Manual assertion must reference expected outcome")
         else:
             require(type(assertion) is int and 1 <= assertion <= len(case["steps"]) and
-                    str(case["steps"][assertion-1].get("action", "")).startswith("assert_"), "Use a real 1-based test assertion step")
+                    (str(case["steps"][assertion-1].get("action", "")).startswith("assert_") or case["steps"][assertion-1].get("action")=="api_assert"), "Use a real 1-based test assertion step")
         ds = array(row["datasets"], "mapping datasets")
         require(bool(ds) and all(d is None or isinstance(d,str) for d in ds) and len(set(ds)) == len(ds) and
                 set(ds) <= {d for d,_ in variants(case)}, "Unknown or duplicate dataset")

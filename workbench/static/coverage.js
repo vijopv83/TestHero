@@ -11,7 +11,7 @@ async function renderCoverage(c,pid){
  const current=()=>tab==='coverage'&&s?.id===pid;
  const action=(name,data)=>api(path+'/action','POST',{action:name,data});
  const done=async msg=>{if(current()){await renderCoverage(c,pid);notice(msg)}};
- const fmt=m=>m?.percent==null?'Not assessed':m.covered+'/'+m.total+' ('+m.percent+'%)';
+ const fmt=m=>m?.covered==null?'Not assessed':m.total===0?'0 applicable':m.covered+'/'+m.total+' ('+m.percent+'%)';
  const bool=v=>v==null?'Not assessed':v?'Covered':'Unresolved';
  const dec=(decision,reason='')=>({decision,reason});
  const views=['map','traceability','gaps','review','history'];
