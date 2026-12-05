@@ -17,7 +17,7 @@ def project_config(pid,maker="http://127.0.0.1:18765",checker="http://127.0.0.1:
     s=core.get(pid);p=copy.deepcopy(s["project"])
     p["applications"]=[{"id":"staff","url":maker,"roles":["Maker"]},{"id":"review","url":checker,"roles":["Checker"]}]
     p["accounts"]=[{"id":"maker","application":"staff","role":"Maker","anonymous":True},{"id":"checker","application":"review","role":"Checker","anonymous":True}]
-    p["requirements"]=[{"id":"REQ-01","revision":1,"title":"Synthetic maker submits and checker approves"}]
+    # Preserve the demo requirement and revision; only portal/account fixtures change.
     return core.config(pid,{"version":s["version"],"project":p})
 
 class Explore(unittest.TestCase):
