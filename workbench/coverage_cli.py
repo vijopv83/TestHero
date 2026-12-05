@@ -9,13 +9,14 @@ from coverage_report import export,aggregate
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest="cmd",required=True)
-    for name in ("preview","import","review","status","gaps","impact","history","show","snapshot","report"):
+    for name in ("preview","import","review","status","gaps","impact","history","show","review-record","dispose-gap","snapshot","report"):
         a=sub.add_parser(name); a.add_argument("project")
-        if name in ("preview","import","review"): a.add_argument("file")
+        if name in ("preview","import","review","dispose-gap"): a.add_argument("file")
         if name=="import": a.add_argument("--token",required=True)
-        if name in ("import","review","snapshot"): a.add_argument("--confirm",action="store_true")
+        if name in ("import","review","dispose-gap","snapshot"): a.add_argument("--confirm",action="store_true")
         if name in ("status","gaps","impact","snapshot","report"): a.add_argument("--build")
         if name=="show": a.add_argument("--revision",type=int)
+        if name=="review-record": a.add_argument("review_id")
         if name=="status": a.add_argument("--public",action="store_true")
         if name=="report":
             a.add_argument("--out",required=True);a.add_argument("--format",choices=("html","json","csv"),default="html")
@@ -25,6 +26,8 @@ def main(argv=None):
     if a.cmd=="preview": result=bc.preview(a.project,read())
     elif a.cmd=="import": result=bc.import_map(a.project,read(),a.token,a.confirm)
     elif a.cmd=="review": result=bc.review(a.project,read(),a.confirm)
+    elif a.cmd=="dispose-gap": result=bc.dispose_gap(a.project,read(),a.confirm)
+    elif a.cmd=="review-record": result=bc.review_record(a.project,a.review_id)
     elif a.cmd=="history": result=bc.history(a.project)
     elif a.cmd=="show": result=bc.show(a.project,a.revision)
     elif a.cmd=="snapshot": result=bc.snapshot(a.project,a.build,a.confirm)

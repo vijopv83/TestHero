@@ -79,6 +79,7 @@ def tables(c):
     c.execute("CREATE TABLE IF NOT EXISTS bc_reviews(project TEXT NOT NULL, revision INTEGER NOT NULL, id TEXT NOT NULL, created TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(project,id))")
     c.execute("CREATE TABLE IF NOT EXISTS bc_snapshots(project TEXT NOT NULL, id TEXT NOT NULL, created TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(project,id))")
     c.execute("CREATE INDEX IF NOT EXISTS bc_review_scope ON bc_reviews(project,revision,created)")
+    c.execute("CREATE TABLE IF NOT EXISTS bc_gap_reviews(project TEXT NOT NULL, revision INTEGER NOT NULL, id TEXT NOT NULL, gap_key TEXT NOT NULL, created TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(project,id))")
 
 
 def current(c, pid, rev=None):
@@ -183,9 +184,10 @@ def validate_doc(doc, s, old=None):
         ds = array(row["datasets"], "mapping datasets")
         require(bool(ds) and all(d is None or isinstance(d,str) for d in ds) and len(set(ds)) == len(ds) and
                 set(ds) <= {d for d,_ in variants(case)}, "Unknown or duplicate dataset")
-        sig = (row["obligation_id"], row["component"], row["case_id"], assertion, tuple(sorted("" if x is None else x for x in ds)))
-        require(sig not in signatures, "Duplicate assertion mapping")
-        signatures.add(sig)
+        for dataset in ds:
+            sig = (row["obligation_id"], row["component"], row["case_id"], assertion, dataset)
+            require(sig not in signatures, "Duplicate assertion mapping/dataset")
+            signatures.add(sig)
         pinned[row["id"]] = core.case_digest(s["project"], case)
     for item in array(doc["unknown_scope"], "unknown scope"): words(item, "unresolved scope")
     ex = doc["requirement_exclusions"]
@@ -194,8 +196,6 @@ def validate_doc(doc, s, old=None):
         check_keys(v, ("revision","reason"))
         require(type(v["revision"]) is int and v["revision"] == req[k], "Stale excluded requirement")
         words(v["reason"], "exclusion reason")
-    linked = {k for ob in obligations.values() for k in ob["requirements"]}
-    require(not linked & set(ex), "Requirement cannot be mapped and excluded")
     if old:
         # Stable business identities are retained; supersede rather than silently remove.
         for field in ("sources","nodes","rules","scenarios","obligations"):
@@ -283,6 +283,10 @@ def review(pid, body, confirm=False):
                         all(rules[k]["decision"]=="verified" for k in ob["rule_ids"]) and
                         sc[ob["scenario_id"]]["decision"]=="applicable",
                         "Adequate mapping requires current case, confirmed oracle, verified rules and applicable scenario")
+        for k,v in ex.items():
+            if v["decision"]=="accepted":
+                require(not any(k in ob["requirements"] and sc[ob["scenario_id"]]["decision"]!="excluded" for ob in obligations.values()), "An applicable or unknown obligation cannot have its requirement excluded")
+                require(req.get(k)==d["requirement_exclusions"][k]["revision"], "Excluded requirement changed")
         record={**body,"id":core.uid(),"created":core.now()}
         c.execute("INSERT INTO bc_reviews VALUES(?,?,?,?,?)",(pid,m["revision"],record["id"],record["created"],core.dump(record)))
         return {"id":record["id"],"revision":m["revision"],"status":"REVIEWED","note":"Not executable case approval or run authorization"}
@@ -360,6 +364,10 @@ def calculate(c,pid,s,m,review_record,build=None):
     wanted={(x["case_id"],ds) for x in d["mappings"] if x["case_id"] in cat for ds in x["datasets"]}
     latest=_latest(c,pid,s,build,wanted)
     approved=set(core.valid_approvals(s)) if build else set()
+    if build and s.get("managed_environment"):
+        from environments import check as check_environment
+        try: check_environment(c,s)
+        except core.CoreError: approved=set()
     rows=[]; link_rows=[]; gaps=[]
     def gap(kind, oid, risk, detail):
         gaps.append({"type":kind,"id":oid,"risk":risk,"detail":detail})
@@ -421,7 +429,7 @@ def calculate(c,pid,s,m,review_record,build=None):
         if not children: gap("empty_use_case",k,"high","No scenarios defined")
         use_rows.append({"id":k,"title":n["title"],"applicability":app,**{metric:(None if metric in ("execution","verified") and not build else bool(active) and app=="applicable" and all(x[metric] is True for x in active)) for metric in ("design","automation","execution","verified")}})
     covered_requirements={k for o in rows if o["applicability"]=="applicable" for k,v in o["requirements"].items() if req.get(k)==v}
-    excluded_requirements={k for k,v in d["requirement_exclusions"].items() if req.get(k)==v["revision"] and decisions_of("exclusions",k,"rejected")=="accepted"}
+    excluded_requirements={k for k,v in d["requirement_exclusions"].items() if req.get(k)==v["revision"] and decisions_of("exclusions",k,"rejected")=="accepted" and k not in covered_requirements}
     unrepresented=sorted(set(req)-covered_requirements-excluded_requirements)
     for k in unrepresented: gap("unrepresented_requirement",k,"high","No current applicable obligation or reviewed exclusion")
     for x in d["unknown_scope"]: gap("unknown_scope",None,"high",x)
@@ -431,19 +439,42 @@ def calculate(c,pid,s,m,review_record,build=None):
     unknown_count=sum(x["applicability"]=="unknown" for x in scenario_rows)
     known_scope_complete=bool(scope_current and r.get("scope_confirmed") and not d["unknown_scope"] and not unknown_count and not unrepresented and use_rows and scenario_rows and applicable and not any(g["type"] in ("empty_scenario","empty_use_case") for g in gaps))
     critical=[x for x in applicable if x["risk"] in ("critical","high")]
+    # Process and module rollups use unique children, including unresolved children.
+    hierarchy={x["id"]:x for x in use_rows}
+    for kind in ("process","module"):
+        for n in nodes.values():
+            if n["type"]!=kind: continue
+            children=[hierarchy[k] for k,v in nodes.items() if v["parent_id"]==n["id"] and k in hierarchy]
+            active=[x for x in children if x["applicability"]!="excluded"]
+            app="excluded" if children and not active else "applicable" if any(x["applicability"]=="applicable" for x in active) else "unknown"
+            hierarchy[n["id"]]={"id":n["id"],"title":n["title"],"applicability":app,**{metric:(None if metric in ("execution","verified") and not build else bool(active) and app=="applicable" and all(x[metric] is True for x in active)) for metric in ("design","automation","execution","verified")}}
+            if not children: gap("empty_"+kind,n["id"],"high","No child business nodes")
+    if any(g["type"] in ("empty_process","empty_module") for g in gaps): known_scope_complete=False
     scope_metrics={"obligations":metrics(applicable,build),"scenarios":metrics([x for x in scenario_rows if x["applicability"]=="applicable"],build),"use_cases":metrics([x for x in use_rows if x["applicability"]=="applicable"],build)}
+    for kind in ("module","process"):
+        scope_metrics[kind+"s"]=metrics([v for k,v in hierarchy.items() if nodes[k]["type"]==kind and v["applicability"]=="applicable"],build)
     dimensions={"risk":{}}
     for risk in sorted(RISKS): dimensions["risk"][risk]=metrics([o for o in applicable if o["risk"]==risk],build)
     buckets=defaultdict(lambda:defaultdict(list))
     for o in applicable:
         for key,values in sc[o["scenario_id"]]["dimensions"].items():
             for value in values: buckets[key][value].append(o)
-    dimensions.update({k:{v:metrics(items,build) for v,items in vals.items()} for k,vals in buckets.items() if k!="risk"})
+    dimensions.update({k:{v:metrics(items,build) for v,items in vals.items()} for k,vals in buckets.items() if k not in ("risk","rule","requirement")})
+    dimensions["rule"]={k:metrics([o for o in applicable if k in o["rule_ids"]],build) for k in indexed(d["rules"],"rules")}
+    dimensions["requirement"]={k:metrics([o for o in applicable if k in o["requirements"]],build) for k in req}
+    fp=fingerprint(s,m)
+    records={}
+    for row in c.execute("SELECT data FROM bc_gap_reviews WHERE project=? AND revision=? ORDER BY rowid",(pid,m["revision"])):
+        g=json.loads(row["data"]);records[g["gap_key"]]=g
+    for g in gaps:
+        g["key"]=hash_obj(g)
+        previous=records.get(g["key"])
+        g["disposition"]=previous if previous and previous["fingerprint"]==fp and previous["coverage_review_id"]==r.get("id") else None
     return {"schema_version":SCHEMA,"project":pid,"revision":m["revision"],"review_id":r.get("id"),"fingerprint":fingerprint(s,m),
             "build":build,"environment":s["project"]["environment"],"profile":(s.get("managed_environment") or {}).get("profile"),
             "scope_current":scope_current,"scope_complete_within_inventory":known_scope_complete,
             "assessment":"READY FOR HUMAN REVIEW" if known_scope_complete and all(x["design"] for x in critical) else "INSUFFICIENT COVERAGE EVIDENCE",
-            "metrics":scope_metrics,"dimensions":dimensions,"nodes":d["nodes"],"scenarios":scenario_rows,"use_cases":use_rows,
+            "metrics":scope_metrics,"dimensions":dimensions,"nodes":d["nodes"],"hierarchy":list(hierarchy.values()),"scenarios":scenario_rows,"use_cases":use_rows,
             "obligations":rows,"mappings":link_rows,"gaps":sorted(gaps,key=lambda x:(["critical","high","medium","low"].index(x["risk"]),x["type"],x["id"] or "")),
             "unrepresented_requirements":unrepresented,"orphan_cases":orphan,
             "unknown_scenarios":unknown_count,"excluded_scenarios":sum(x["applicability"]=="excluded" for x in scenario_rows),
@@ -464,7 +495,8 @@ def history(pid):
         c.execute("BEGIN"); tables(c); core.load(c,pid)
         return {"maps":[{"revision":x["revision"],"created":x["created"]} for x in c.execute("SELECT revision,created FROM bc_maps WHERE project=? ORDER BY revision",(pid,))],
                 "reviews":[dict(x) for x in c.execute("SELECT id,revision,created FROM bc_reviews WHERE project=? ORDER BY rowid",(pid,))],
-                "snapshots":[dict(x) for x in c.execute("SELECT id,created FROM bc_snapshots WHERE project=? ORDER BY rowid",(pid,))]}
+                "snapshots":[dict(x) for x in c.execute("SELECT id,created FROM bc_snapshots WHERE project=? ORDER BY rowid",(pid,))],
+                "gap_reviews":[dict(x) for x in c.execute("SELECT id,revision,gap_key,created FROM bc_gap_reviews WHERE project=? ORDER BY rowid",(pid,))]}
 
 
 def show(pid,rev=None):
@@ -492,3 +524,30 @@ def stored_snapshot(pid,sid):
         row=c.execute("SELECT data FROM bc_snapshots WHERE project=? AND id=?",(pid,sid)).fetchone()
         require(row is not None,"Snapshot not found",404)
         return json.loads(row["data"])
+
+
+def review_record(pid,rid):
+    with core.db() as c:
+        c.execute("BEGIN"); tables(c); core.load(c,pid)
+        row=c.execute("SELECT data FROM bc_reviews WHERE project=? AND id=?",(pid,rid)).fetchone()
+        require(row is not None,"Review not found",404)
+        return json.loads(row["data"])
+
+
+def dispose_gap(pid,body,confirm=False):
+    """Review a current gap without changing coverage counts or waiving a gate."""
+    require(confirm is True,"Confirm gap disposition")
+    check_keys(body,("revision","fingerprint","coverage_review_id","gap_key","previous_disposition_id","reviewer","owner","decision","reason"))
+    for key in ("reviewer","owner","reason"): words(body[key],key)
+    require(body["decision"] in ("open","planned","accepted-risk"),"Invalid disposition; resolve through evidence and mapping revision")
+    with core.db() as c:
+        c.execute("BEGIN IMMEDIATE");tables(c);s=core.load(c,pid);m=current(c,pid)
+        require(m is not None and m["revision"]==body["revision"],"Map revision changed",409)
+        report=calculate(c,pid,s,m,last_review(c,pid,m["revision"]))
+        require(report["fingerprint"]==body["fingerprint"] and report["review_id"]==body["coverage_review_id"],"Review changed",409)
+        gap=next((g for g in report["gaps"] if g["key"]==body["gap_key"]),None)
+        require(gap is not None,"Gap no longer current",409)
+        require(body["previous_disposition_id"]==(gap["disposition"] or {}).get("id"),"Gap disposition changed",409)
+        record={**body,"id":core.uid(),"created":core.now()}
+        c.execute("INSERT INTO bc_gap_reviews VALUES(?,?,?,?,?,?)",(pid,m["revision"],record["id"],body["gap_key"],record["created"],core.dump(record)))
+        return record
