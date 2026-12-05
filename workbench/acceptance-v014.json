@@ -1,0 +1,125 @@
+{
+  "time": "2026-12-04T19:21:12.350483+00:00",
+  "scope": "synthetic acceptance only",
+  "gates": [
+    {
+      "gate": "structure",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "12 domain packs; 22 planned evaluations; 0 structural errors\n\n"
+    },
+    {
+      "gate": "standalone-audit",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "{\n  \"scope\": \"runtime modules and UI; excludes test fixtures, operator-only eval harness and historical reports\",\n  \"files_checked\": 25,\n  \"errors\": []\n}\n\n"
+    },
+    {
+      "gate": "ui-preservation",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "{\n  \"checks\": 100,\n  \"errors\": []\n}\n\n"
+    },
+    {
+      "gate": "financial-unit",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "\ntest_TC_001 (test_demo.TestCall.test_TC_001) ... ok\ntest_TC_002 (test_demo.TestCall.test_TC_002) ... ok\ntest_TC_003 (test_demo.TestCall.test_TC_003) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "gate": "backend-unit",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "{\n  \"name\": \"Project\",\n  \"configuration\": {\n    \"environment\": \"qa\",\n    \"applications\": [\n      {\n        \"id\": \"a\",\n        \"url\": \"https://qa.example.test/\",\n        \"roles\": [\n          \"Public\"\n        ]\n      }\n    ],\n    \"accounts\": [\n      {\n        \"id\": \"public\",\n        \"application\": \"a\",\n        \"role\": \"Public\",\n        \"anonymous\": true\n      }\n    ],\n    \"requirements\": []\n  }\n}\n{\n  \"name\": \"Project\",\n  \"configuration\": {\n    \"environment\": \"qa\",\n    \"applications\": [\n      {\n        \"id\": \"a\",\n        \"url\": \"https://qa.example.test/\",\n        \"roles\": [\n          \"Public\"\n        ]\n      }\n    ],\n    \"accounts\": [\n      {\n        \"id\": \"public\",\n        \"application\": \"a\",\n        \"role\": \"Public\",\n        \"anonymous\": true\n      }\n    ],\n    \"requirements\": []\n  }\n}\nUse synthetic accounts only. Never enter actual usernames, passwords, tokens or customer data here.\n\ntest_approval_separation_and_graph (test_codex_v08.CodexTests.test_approval_separation_and_graph) ... ok\ntest_atomic_batch_and_duplicate_ids (test_codex_v08.CodexTests.test_atomic_batch_and_duplicate_ids) ... ok\ntest_packet_permission_and_projection (test_codex_v08.CodexTests.test_packet_permission_and_projection) ... ok\ntest_preview_does_not_persist (test_codex_v08.CodexTests.test_preview_does_not_persist) ... ok\ntest_privileged_fields_and_stale_packet (test_codex_v08.CodexTests.test_privileged_fields_and_stale_packet) ... ok\ntest_requirement_change_preserves_id_and_invalidates (test_codex_v08.CodexTests.test_requirement_change_preserves_id_and_invalidates) ... ok\ntest_requires_decisions_and_exact_expected (test_codex_v08.CodexTests.test_requires_decisions_and_exact_expected) ... ok\ntest_unobserved_selector_route_account_rejected (test_codex_v08.CodexTests.test_unobserved_selector_route_account_rejected) ... ok\ntest_v06_example_catalog (test_demo_contract.DemoContract.test_v06_example_catalog) ... ok\ntest_blocked_discovery_is_persisted (test_discovery.DiscoveryIntegrationTests.test_blocked_discovery_is_persisted) ... ok\ntest_changed_scope_rejects_candidate (test_discovery.DiscoveryIntegrationTests.test_changed_scope_rejects_candidate) ... ok\ntest_url_only_review_approval_change (test_discovery.DiscoveryIntegrationTests.test_url_only_review_approval_change) ... ok\ntest_scope_and_redaction (test_discovery.DiscoveryUnitTests.test_scope_and_redaction) ... ok\ntest_stable_identity_diff_graph (test_discovery.DiscoveryUnitTests.test_stable_identity_diff_graph) ... ok\ntest_weak_assertion_rejected (test_discovery.DiscoveryUnitTests.test_weak_assertion_rejected) ... ok\ntest_cleanup_after_assertion_failure (test_execution_v6.ExecutionTests.test_cleanup_after_assertion_failure) ... ok\ntest_cleanup_continues_after_failure (test_execution_v6.ExecutionTests.test_cleanup_continues_after_failure) ... ok\ntest_cleanup_failure_cannot_report_pass (test_execution_v6.ExecutionTests.test_cleanup_failure_cannot_report_pass) ... ok\ntest_decimal_boundary_and_invalid_output (test_execution_v6.ExecutionTests.test_decimal_boundary_and_invalid_output) ... ok\ntest_guided_plan_scope (test_execution_v6.ExecutionTests.test_guided_plan_scope) ... ok\ntest_guided_state_identity (test_execution_v6.ExecutionTests.test_guided_state_identity) ... ok\ntest_manual_stays_not_run (test_execution_v6.ExecutionTests.test_manual_stays_not_run) ... ok\ntest_reject_missing_capture_and_weak_oracle (test_execution_v6.ExecutionTests.test_reject_missing_capture_and_weak_oracle) ... ok\ntest_reject_unisolated_setup (test_execution_v6.ExecutionTests.test_reject_unisolated_setup) ... ok\ntest_setup_failure_skips_main_and_still_cleans (test_execution_v6.ExecutionTests.test_setup_failure_skips_main_and_still_cleans) ... ok\ntest_variables_and_fixture_validation (test_execution_v6.ExecutionTests.test_variables_and_fixture_validation) ... ok\ntest_first_run_cancel_resume_no_browser_or_approval (test_guided_v11.Guided.test_first_run_cancel_resume_no_browser_or_approval) ... ok\ntest_frame_guided_scope_and_legacy (test_guided_v11.Guided.test_frame_guided_scope_and_legacy) ... ok\ntest_interactive_multiple_apps (test_guided_v11.Guided.test_interactive_multiple_apps) ... ok\ntest_next_stage (test_guided_v11.Guided.test_next_stage) ... ok\ntest_oracles (test_guided_v11.Guided.test_oracles) ... ok\ntest_readiness_never_reveals_secret (test_guided_v11.Guided.test_readiness_never_reveals_secret) ... ok\ntest_reject_bad_url (test_guided_v11.Guided.test_reject_bad_url) ... ok\ntest_cli_no_workbench_import (test_standalone_v12.Standalone.test_cli_no_workbench_import) ... ok\ntest_explicit_recovery (test_standalone_v12.Standalone.test_explicit_recovery) ... ok\ntest_installer_preserves_existing_data (test_standalone_v12.Standalone.test_installer_preserves_existing_data) ... ok\ntest_legacy_store_unchanged (test_standalone_v12.Standalone.test_legacy_store_unchanged) ... ok\ntest_native_graph_traceability_and_impact (test_standalone_v12.Standalone.test_native_graph_traceability_and_impact) ... ok\ntest_reject_retired_model_route (test_standalone_v12.Standalone.test_reject_retired_model_route) ... ok\ntest_runner_bundle_includes_components (test_standalone_v12.Standalone.test_runner_bundle_includes_components) ... ok\ntest_ui_and_cli_share_core (test_standalone_v12.Standalone.test_ui_and_cli_share_core) ... ok\ntest_aggregation (test_ui_audit_v13.UIAudit.test_aggregation) ... ok\ntest_baseline_integrity_and_diff (test_ui_audit_v13.UIAudit.test_baseline_integrity_and_diff) ... /mnt/data/v14/testhero/starter/webqa/ui_visual.py:32: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.\n  a=base.convert('L').resize((32,32));b=img.convert('L').resize((32,32));perceptual=round(sum(abs(x-y) for x,y in zip(a.getdata(),b.getdata()))/(32*32*255),6)\nok\ntest_catalog (test_ui_audit_v13.UIAudit.test_catalog) ... ok\ntest_exclusion_no_auto_approval (test_ui_audit_v13.UIAudit.test_exclusion_no_auto_approval) ... ok\ntest_full_expansion (test_ui_audit_v13.UIAudit.test_full_expansion) ... ok\ntest_generate_preserves_approvals (test_ui_audit_v13.UIAudit.test_generate_preserves_approvals) ... ok\ntest_review_and_scores (test_ui_audit_v13.UIAudit.test_review_and_scores) ... ok\ntest_stale_discovery (test_ui_audit_v13.UIAudit.test_stale_discovery) ... ok\ntest_visual_draft_and_approval (test_ui_audit_v13.UIAudit.test_visual_draft_and_approval) ... ok\ntest_approved_visual_masks_and_raw_difference (test_ui_v14.Extensions.test_approved_visual_masks_and_raw_difference) ... ok\ntest_component_draft (test_ui_v14.Extensions.test_component_draft) ... ok\ntest_component_manual_expansion (test_ui_v14.Extensions.test_component_manual_expansion) ... ok\ntest_confirmed_finding_retest_history (test_ui_v14.Extensions.test_confirmed_finding_retest_history) ... ok\ntest_exception_and_expiry (test_ui_v14.Extensions.test_exception_and_expiry) ... ok\ntest_feature_compare (test_ui_v14.Extensions.test_feature_compare) ... ok\ntest_lighthouse_import_and_scope (test_ui_v14.Extensions.test_lighthouse_import_and_scope) ... ok\ntest_lighthouse_missing_and_mocked_cli (test_ui_v14.Extensions.test_lighthouse_missing_and_mocked_cli) ... ok\ntest_measurement_rollup (test_ui_v14.Extensions.test_measurement_rollup) ... ok\ntest_privacy_safe_exports (test_ui_v14.Extensions.test_privacy_safe_exports) ... ok\ntest_workflow_draft_invalidation (test_ui_v14.Extensions.test_workflow_draft_invalidation) ... ok\ntest_auto_tab_filter (test_v07.AdvancedTests.test_auto_tab_filter) ... ok\ntest_dataset_variants (test_v07.AdvancedTests.test_dataset_variants) ... ok\ntest_external_model_adapter_removed (test_v07.AdvancedTests.test_external_model_adapter_removed) ... ok\ntest_hypotheses_stable_and_unapproved (test_v07.AdvancedTests.test_hypotheses_stable_and_unapproved) ... ok\ntest_junit_nonpass (test_v07.AdvancedTests.test_junit_nonpass) ... ok\ntest_normalize_evidence (test_v07.AdvancedTests.test_normalize_evidence) ... ok\ntest_oracles (test_v07.AdvancedTests.test_oracles) ... ok\ntest_repair_only_unique_label (test_v07.AdvancedTests.test_repair_only_unique_label) ... ok\ntest_triage_not_confirmed (test_v07.AdvancedTests.test_triage_not_confirmed) ... ok\ntest_ci_export_valid_and_evidence_requires_consent (test_v07.ApiTests.test_ci_export_valid_and_evidence_requires_consent) ... ok\ntest_evidence_access_scope (test_v07.ApiTests.test_evidence_access_scope) ... ok\ntest_individual_approval_and_selective_invalidation (test_v07.ApiTests.test_individual_approval_and_selective_invalidation) ... ok\ntest_manual_result_requires_review (test_v07.ApiTests.test_manual_result_requires_review) ... ok\ntest_selected_run_preserves_review_record (test_v07.ApiTests.test_selected_run_preserves_review_record) ... ok\ntest_semantic_to_candidate_and_duplicate_gate (test_v07.ApiTests.test_semantic_to_candidate_and_duplicate_gate) ... ok\ntest_workflow_draft_requires_observed_selector_and_independent_rule (test_v07.ApiTests.test_workflow_draft_requires_observed_selector_and_independent_rule) ... ok\ntest_account_binding_expiry_and_no_overwrite (test_v09.V09.test_account_binding_expiry_and_no_overwrite) ... ok\ntest_discovery_bounds_and_scope_digest (test_v09.V09.test_discovery_bounds_and_scope_digest) ... ok\ntest_invalid_identity_check_and_raw_state (test_v09.V09.test_invalid_identity_check_and_raw_state) ... ok\ntest_missing_session_is_blocked (test_v09.V09.test_missing_session_is_blocked) ... ok\ntest_oracle_fixture_variables_and_datasets (test_v09.V09.test_oracle_fixture_variables_and_datasets) ... ok\ntest_oracle_source_required (test_v09.V09.test_oracle_source_required) ... ok\ntest_oracles (test_v09.V09.test_oracles) ... ok\ntest_scope_and_permissions (test_v09.V09.test_scope_and_permissions) ... ok\ntest_session_config_and_login_action (test_v09.V09.test_session_config_and_login_action) ... ok\ntest_verify_mismatch_blocks (test_v09.V09.test_verify_mismatch_blocks) ... ok\ntest_codex_capture_mock_not_pass (test_v10.V10.test_codex_capture_mock_not_pass) ... ok\ntest_compiler_frame_provenance (test_v10.V10.test_compiler_frame_provenance) ... ok\ntest_financial_oracles (test_v10.V10.test_financial_oracles) ... ok\ntest_frame_path_validation (test_v10.V10.test_frame_path_validation) ... ok\ntest_oracle_invalid_policy (test_v10.V10.test_oracle_invalid_policy) ... ok\ntest_scope (test_v10.V10.test_scope) ... ok\ntest_approval_and_revision (test_workbench.WorkbenchTests.test_approval_and_revision) ... ok\ntest_automated_launch_failure_persisted (test_workbench.WorkbenchTests.test_automated_launch_failure_persisted) ... ok\ntest_guard_and_conflict (test_workbench.WorkbenchTests.test_guard_and_conflict) ... ok\ntest_home (test_workbench.WorkbenchTests.test_home) ... ok\ntest_manual_result_persisted (test_workbench.WorkbenchTests.test_manual_result_persisted) ... ok\ntest_requirement_change (test_workbench.WorkbenchTests.test_requirement_change) ... ok\ntest_retirement (test_workbench.WorkbenchTests.test_retirement) ... ok\n\n----------------------------------------------------------------------\nRan 100 tests in 7.615s\n\nOK\n"
+    },
+    {
+      "gate": "browser_dom",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "PASS: real Chromium DOM extraction, required-field detection and hidden/value exclusion\n\n"
+    },
+    {
+      "gate": "browser_execution_v6",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "PASS: real Chromium element actions, cross-context variable reuse, two reruns, decimal defect detection, cleanup and same-URL state identity (in-memory fixture)\n\n"
+    },
+    {
+      "gate": "browser_v07",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "PASS: real Chromium two datasets, seeded decimal defect, automatic tab candidate and PNG/trace creation (in-memory; no HTTP)\n\n"
+    },
+    {
+      "gate": "browser_v08",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "PASS: real DOM -> evidence-linked draft -> two reruns -> seeded amount defect detected; in-memory only\n\n"
+    },
+    {
+      "gate": "browser_v09",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "{\n  \"scope\": \"in-memory real Chromium DOM; synthetic route metadata; no HTTP\",\n  \"executions\": 12,\n  \"known_good_passes\": 8,\n  \"seeded_defects_detected\": 4,\n  \"nested_discovery_depth\": 3,\n  \"results\": [\n    {\n      \"scenario\": \"gold limit\",\n      \"expected\": \"PASS\",\n      \"actual\": \"PASS\"\n    },\n    {\n      \"scenario\": \"gold limit\",\n      \"expected\": \"PASS\",\n      \"actual\": \"PASS\"\n    },\n    {\n      \"scenario\": \"gold limit\",\n      \"expected\": \"FAIL\",\n      \"actual\": \"FAIL\"\n    },\n    {\n      \"scenario\": \"interest\",\n      \"expected\": \"PASS\",\n      \"actual\": \"PASS\"\n    },\n    {\n      \"scenario\": \"interest\",\n      \"expected\": \"PASS\",\n      \"actual\": \"PASS\"\n    },\n    {\n      \"scenario\": \"interest\",\n      \"expected\": \"FAIL\",\n      \"actual\": \"FAIL\"\n    },\n    {\n      \"scenario\": \"NAV\",\n      \"expected\": \"PASS\",\n      \"actual\": \"PASS\"\n    },\n    {\n      \"scenario\": \"NAV\",\n      \"expected\": \"PASS\",\n      \"actual\": \"PASS\"\n    },\n    {\n      \"scenario\": \"NAV\",\n      \"expected\": \"FAIL\",\n      \"actual\": \"FAIL\"\n    },\n    {\n      \"scenario\": \"reconciliation\",\n      \"expected\": \"PASS\",\n      \"actual\": \"PASS\"\n    },\n    {\n      \"scenario\": \"reconciliation\",\n      \"expected\": \"PASS\",\n      \"actual\": \"PASS\"\n    },\n    {\n      \"scenario\": \"reconciliation\",\n      \"expected\": \"FAIL\",\n      \"actual\": \"FAIL\"\n    }\n  ]\n}\n\n"
+    },
+    {
+      "gate": "browser_v10",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "{\n  \"component_checks\": \"PASS\",\n  \"known_good_reruns\": 12,\n  \"seeded_defects_detected\": 6,\n  \"scope\": \"in-memory DOM only\"\n}\n\n"
+    },
+    {
+      "gate": "browser_v11",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "{\"framed_interaction\": \"PASS\", \"known_good_reruns\": 8, \"seeded_ui_defects_detected\": 4, \"scope\": \"in-memory synthetic UI; no real tenant isolation claim\"}\n\n"
+    },
+    {
+      "gate": "browser_standalone_v12",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "PASS: real DOM -> evidence-linked draft -> two reruns -> seeded amount defect detected; in-memory only\nPASS: independent of UI framework and model SDK imports\n\n"
+    },
+    {
+      "gate": "browser_ui_audit_v13",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "{\"valid\": 12, \"seeded\": 6, \"unknown\": 2}\n\n"
+    },
+    {
+      "gate": "browser_ui_audit_v14",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "{\"valid\": 10, \"seeded_mismatch\": 3, \"unresolved\": 2}\n\n"
+    },
+    {
+      "gate": "browser_live_v08",
+      "status": "BLOCKED",
+      "exit_code": 2,
+      "log": "{\n  \"status\": \"BLOCKED\",\n  \"discovery_status\": \"blocked\",\n  \"issues\": [\n    {\n      \"account\": \"maker\",\n      \"reason\": \"Browser policy blocked navigation\"\n    },\n    {\n      \"account\": \"checker\",\n      \"reason\": \"Browser policy blocked navigation\"\n    }\n  ],\n  \"pending\": []\n}\n\n"
+    },
+    {
+      "gate": "browser_smoke",
+      "status": "BLOCKED",
+      "exit_code": 1,
+      "log": "\nTraceback (most recent call last):\n  File \"/mnt/data/v14/testhero/workbench/tests/browser_smoke.py\", line 18, in <module>\n    page.goto('http://127.0.0.1:8870/'); page.get_by_role('button',name='New project').click(); page.locator('#pname').fill('Synthetic regression');page.locator('#sample').check();page.get_by_role('button',name='Create project').click();expect(page.get_by_role('heading',name='Synthetic regression')).to_be_visible();page.get_by_role('button',name='Test cases & review').click();expect(page.get_by_text('TC-WEB-001',exact=True)).to_be_visible();expect(page.locator('#runAll')).to_be_disabled();page.locator('#approve').click();page.locator('#reviewer').fill('Local demo reviewer');page.locator('#confirm').check();page.locator('#dialogSave').click();expect(page.locator('#runAll')).to_be_enabled();page.locator('#runAll').click();page.locator('#build').fill('synthetic-v1');page.locator('#runconfirm').check();page.locator('#dialogSave').click();expect(page.get_by_role('heading',name='Execution history')).to_be_visible();expect(page.get_by_text('completed',exact=True)).to_be_visible(timeout=45000);page.get_by_role('button',name='View',exact=True).click();expect(page.get_by_text('PASS',exact=True)).to_be_visible();page.locator('#dialogSave').click();page.get_by_role('button',name='Requirements',exact=True).click();page.get_by_role('button',name='Edit revision').click();page.locator('#ctitle').fill('Changed approved rule for demo');page.locator('#dialogSave').click();expect(page.get_by_text('Stale cases: TC-WEB-001',exact=False)).to_be_visible();page.get_by_role('button',name='Test cases & review').click();expect(page.locator('#runAll')).to_be_disabled();assert not errors,errors;browser.close();print('PASS: real browser review, cross-portal maker/checker execution, result persistence and requirement-change invalidation')\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pyvenv/lib/python3.13/site-packages/playwright/sync_api/_generated.py\", line 9050, in goto\n    self._sync(\n    ~~~~~~~~~~^\n        self._impl_obj.goto(\n        ^^^^^^^^^^^^^^^^^^^^\n            url=url, timeout=timeout, waitUntil=wait_until, referer=referer\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        )\n        ^\n    )\n    ^\n  File \"/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_sync_base.py\", line 115, in _sync\n    return task.result()\n           ~~~~~~~~~~~^^\n  File \"/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_page.py\", line 552, in goto\n    return await self._main_frame.goto(**locals_to_params(locals()))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_frame.py\", line 153, in goto\n    await self._channel.send(\n        \"goto\", self._navigation_timeout, locals_to_params(locals())\n    )\n  File \"/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py\", line 69, in send\n    return await self._connection.wrap_api_call(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n    )\n    ^\n  File \"/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py\", line 559, in wrap_api_call\n    raise rewrite_error(error, f\"{parsed_st['apiName']}: {error}\") from None\nplaywright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8870/\nCall log:\n  - navigating to \"http://127.0.0.1:8870/\", waiting until \"load\"\n\n"
+    },
+    {
+      "gate": "lighthouse-live",
+      "status": "BLOCKED",
+      "exit_code": 1,
+      "log": "[\n  {\n    \"device\": \"mobile\",\n    \"status\": \"BLOCKED\",\n    \"reason\": \"Lighthouse executable unavailable; no scores measured\"\n  },\n  {\n    \"device\": \"desktop\",\n    \"status\": \"BLOCKED\",\n    \"reason\": \"Lighthouse executable unavailable; no scores measured\"\n  }\n]\n\n"
+    },
+    {
+      "gate": "real-codex-behaviour",
+      "status": "NOT RUN",
+      "reason": "Codex executable unavailable; actual agent evaluation not run"
+    },
+    {
+      "gate": "real-sso-mfa",
+      "status": "NOT RUN",
+      "reason": "Requires authorized identity provider and operator session capture"
+    }
+  ],
+  "release_ready": false
+}

@@ -1,0 +1,20 @@
+# TestHero private/runtime files
+.testhero/
+.testhero-private/
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+*.sqlite*
+*.db
+*.auth.json
+*.session.json
+evidence/
+runs/
+results/
+reports/
+ui-baselines/
+approval.json
+approval-history/
+review-history/

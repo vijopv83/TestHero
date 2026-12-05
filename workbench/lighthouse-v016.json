@@ -1,0 +1,15 @@
+{
+  "scope": "Synthetic local page only, no actual customer target or score substitution",
+  "results": [
+    {
+      "device": "mobile",
+      "status": "BLOCKED",
+      "reason": "Lighthouse executable unavailable; no scores measured"
+    },
+    {
+      "device": "desktop",
+      "status": "BLOCKED",
+      "reason": "Lighthouse executable unavailable; no scores measured"
+    }
+  ]
+}

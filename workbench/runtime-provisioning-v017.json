@@ -1,0 +1,5 @@
+{
+  "axe_registry_lookup": "npm error code EAI_AGAIN\nnpm error syscall getaddrinfo\nnpm error errno EAI_AGAIN\nnpm error request to https://registry.npmjs.org/axe-core failed, reason: getaddrinfo EAI_AGAIN registry.npmjs.org\nnpm error A complete log of this run can be found in: /home/oai/.npm/_logs/2026-12-04T22_01_25_901Z-debug-0.log\nexit:1\n",
+  "lighthouse_registry_lookup": "exit:124\n",
+  "note": "No runtime downloaded. No genuine scores or scanner results."
+}

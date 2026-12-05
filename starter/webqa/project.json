@@ -1,0 +1,6 @@
+{
+  "environment":"demo",
+  "applications":[{"id":"staff","url":"http://127.0.0.1:8765/","roles":["Maker"]},{"id":"review","url":"http://127.0.0.1:8766/","roles":["Checker"]}],
+  "accounts":[{"id":"maker","application":"staff","role":"Maker","username_env":"DEMO_MAKER_USER","password_env":"DEMO_MAKER_PASSWORD","login":{"path":"/","username_selector":"#username","password_selector":"#password","submit_selector":"#login","success_selector":"#welcome"}},{"id":"checker","application":"review","role":"Checker","username_env":"DEMO_CHECKER_USER","password_env":"DEMO_CHECKER_PASSWORD","login":{"path":"/","username_selector":"#username","password_selector":"#password","submit_selector":"#login","success_selector":"#welcome"}}],
+  "requirements":[{"id":"REQ-01","revision":1,"title":"Maker submits a request and checker approves it; maker sees approved status"}]
+}

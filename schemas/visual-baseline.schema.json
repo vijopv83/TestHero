@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Visual baseline metadata",
+  "type": "object",
+  "required": [
+    "application",
+    "environment",
+    "build",
+    "screen_id",
+    "role",
+    "profile",
+    "density",
+    "language",
+    "data_profile",
+    "state",
+    "capture_kind"
+  ],
+  "properties": {
+    "application": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "build": {
+      "type": "string",
+      "minLength": 1
+    },
+    "screen_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "density": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data_profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 240,
+          "maximum": 2560
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 240,
+          "maximum": 2560
+        },
+        "browser": {
+          "enum": [
+            "chromium",
+            "firefox",
+            "webkit"
+          ]
+        },
+        "theme": {
+          "enum": [
+            "default",
+            "light",
+            "dark"
+          ]
+        },
+        "density": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "capture_kind": {
+      "enum": [
+        "viewport",
+        "full-page",
+        "component"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,39 @@
+{
+  "previous_files": 172,
+  "retained": 172,
+  "unchanged": 158,
+  "changed": [
+    "README.md",
+    "SKILL.md",
+    "references/ui-ux-audit/preservation.json",
+    "scripts/acceptance.py",
+    "starter/webqa/ci_run.py",
+    "starter/webqa/run_report.py",
+    "starter/webqa/ui_probes.py",
+    "starter/webqa/webqa.py",
+    "workbench/core.py",
+    "workbench/static/app.js",
+    "workbench/ui_audit.py",
+    "workbench/ui_cli.py",
+    "workbench/ui_extensions.py",
+    "workbench/ui_measurements.py"
+  ],
+  "new": [
+    "references/ui-ux-audit/v017.md",
+    "starter/webqa/ui_privacy_capture.py",
+    "workbench/VERIFICATION-v017.md",
+    "workbench/acceptance-v017-checkpoint.json",
+    "workbench/acceptance-v017.json",
+    "workbench/backend-v017.log",
+    "workbench/browser-matrix-v017.json",
+    "workbench/browser-v017.json",
+    "workbench/changes-v017.json",
+    "workbench/lighthouse-v017.json",
+    "workbench/runtime-provisioning-v017.json",
+    "workbench/tests/browser_axe_v017.py",
+    "workbench/tests/browser_v017.py",
+    "workbench/tests/test_v017.py",
+    "workbench/ui_applicability.py"
+  ],
+  "total": 187
+}

@@ -1,0 +1,56 @@
+.................................................../mnt/data/v16/testhero/starter/webqa/ui_visual.py:32: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  a=base.convert('L').resize((32,32));b=img.convert('L').resize((32,32));perceptual=round(sum(abs(x-y) for x,y in zip(a.getdata(),b.getdata()))/(32*32*255),6)
+...................................................................
+----------------------------------------------------------------------
+Ran 118 tests in 7.483s
+
+OK
+{
+  "name": "Project",
+  "configuration": {
+    "environment": "qa",
+    "applications": [
+      {
+        "id": "a",
+        "url": "https://qa.example.test/",
+        "roles": [
+          "Public"
+        ]
+      }
+    ],
+    "accounts": [
+      {
+        "id": "public",
+        "application": "a",
+        "role": "Public",
+        "anonymous": true
+      }
+    ],
+    "requirements": []
+  }
+}
+{
+  "name": "Project",
+  "configuration": {
+    "environment": "qa",
+    "applications": [
+      {
+        "id": "a",
+        "url": "https://qa.example.test/",
+        "roles": [
+          "Public"
+        ]
+      }
+    ],
+    "accounts": [
+      {
+        "id": "public",
+        "application": "a",
+        "role": "Public",
+        "anonymous": true
+      }
+    ],
+    "requirements": []
+  }
+}
+Use synthetic accounts only. Never enter actual usernames, passwords, tokens or customer data here.

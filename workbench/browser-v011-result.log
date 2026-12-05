@@ -1,0 +1,1 @@
+{"framed_interaction": "PASS", "known_good_reruns": 8, "seeded_ui_defects_detected": 4, "scope": "in-memory synthetic UI; no real tenant isolation claim"}

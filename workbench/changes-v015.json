@@ -1,0 +1,32 @@
+{
+  "baseline": "v0.14",
+  "baseline_files": 152,
+  "missing": [],
+  "changed": [
+    "README.md",
+    "SKILL.md",
+    "references/ui-ux-audit/preservation.json",
+    "scripts/acceptance.py",
+    "starter/webqa/ui_probes.py",
+    "workbench/ui_audit.py",
+    "workbench/ui_cli.py",
+    "workbench/ui_extensions.py",
+    "workbench/ui_lighthouse.py",
+    "workbench/ui_measurements.py"
+  ],
+  "unchanged": 142,
+  "added": [
+    "references/ui-ux-audit/v015.md",
+    "workbench/VERIFICATION-v015.md",
+    "workbench/acceptance-v015.json",
+    "workbench/browser-matrix-v015.json",
+    "workbench/changes-v015.json",
+    "workbench/lighthouse-v015.json",
+    "workbench/tests/browser_ui_audit_v15.py",
+    "workbench/tests/test_ui_v15.py",
+    "workbench/ui_dashboard.py",
+    "workbench/ui_privacy.py"
+  ],
+  "package_files": 162,
+  "domain_reference_files_unchanged": 13
+}

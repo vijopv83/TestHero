@@ -1,0 +1,164 @@
+{
+  "good": {
+    "probe": "workflow_endurance",
+    "cycles_completed": 5,
+    "samples": [
+      {
+        "nodes": 18,
+        "listeners": 15,
+        "heap_bytes": 1506708
+      },
+      {
+        "nodes": 22,
+        "listeners": 28,
+        "heap_bytes": 2362404
+      },
+      {
+        "nodes": 23,
+        "listeners": 28,
+        "heap_bytes": 2559120
+      },
+      {
+        "nodes": 24,
+        "listeners": 28,
+        "heap_bytes": 2163476
+      },
+      {
+        "nodes": 25,
+        "listeners": 28,
+        "heap_bytes": 2338980
+      },
+      {
+        "nodes": 26,
+        "listeners": 28,
+        "heap_bytes": 2525928
+      }
+    ],
+    "method": "Same-page Chromium CDP renderer counters; no forced GC; growth is not proof of a memory leak",
+    "growth": {
+      "nodes": 8,
+      "listeners": 13,
+      "heap_bytes": 1052412
+    },
+    "budgets": {
+      "nodes": 1000,
+      "listeners": 25,
+      "heap_bytes": 50000000
+    },
+    "exceeded": [],
+    "elapsed_ms": 1170
+  },
+  "good_repeat": {
+    "probe": "workflow_endurance",
+    "cycles_completed": 5,
+    "samples": [
+      {
+        "nodes": 18,
+        "listeners": 15,
+        "heap_bytes": 1506708
+      },
+      {
+        "nodes": 22,
+        "listeners": 28,
+        "heap_bytes": 2362416
+      },
+      {
+        "nodes": 23,
+        "listeners": 28,
+        "heap_bytes": 2559124
+      },
+      {
+        "nodes": 24,
+        "listeners": 28,
+        "heap_bytes": 2174636
+      },
+      {
+        "nodes": 25,
+        "listeners": 28,
+        "heap_bytes": 2350144
+      },
+      {
+        "nodes": 26,
+        "listeners": 28,
+        "heap_bytes": 2537092
+      }
+    ],
+    "method": "Same-page Chromium CDP renderer counters; no forced GC; growth is not proof of a memory leak",
+    "growth": {
+      "nodes": 8,
+      "listeners": 13,
+      "heap_bytes": 1052416
+    },
+    "budgets": {
+      "nodes": 1000,
+      "listeners": 25,
+      "heap_bytes": 50000000
+    },
+    "exceeded": [],
+    "elapsed_ms": 740
+  },
+  "seeded_listener_growth": {
+    "probe": "workflow_endurance",
+    "cycles_completed": 5,
+    "samples": [
+      {
+        "nodes": 18,
+        "listeners": 15,
+        "heap_bytes": 1506840
+      },
+      {
+        "nodes": 22,
+        "listeners": 38,
+        "heap_bytes": 2368932
+      },
+      {
+        "nodes": 23,
+        "listeners": 48,
+        "heap_bytes": 2563308
+      },
+      {
+        "nodes": 24,
+        "listeners": 58,
+        "heap_bytes": 2175696
+      },
+      {
+        "nodes": 25,
+        "listeners": 68,
+        "heap_bytes": 2346824
+      },
+      {
+        "nodes": 26,
+        "listeners": 78,
+        "heap_bytes": 2539424
+      }
+    ],
+    "method": "Same-page Chromium CDP renderer counters; no forced GC; growth is not proof of a memory leak",
+    "growth": {
+      "nodes": 8,
+      "listeners": 63,
+      "heap_bytes": 1056468
+    },
+    "budgets": {
+      "nodes": 1000,
+      "listeners": 25,
+      "heap_bytes": 50000000
+    },
+    "exceeded": [
+      "listeners"
+    ],
+    "elapsed_ms": 706
+  },
+  "privacy": {
+    "masked_regions": 2,
+    "sensitive_fixture_pixels_black": true,
+    "public_fixture_pixel_preserved": true
+  },
+  "report": {
+    "reflow_320": true,
+    "keyboard_skip": true,
+    "form_labels": true,
+    "status_live_region": true,
+    "table_headers": true,
+    "scope": "bounded DOM/keyboard checks; not actual assistive technology or WCAG conformance"
+  }
+}

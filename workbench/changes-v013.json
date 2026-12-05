@@ -1,0 +1,40 @@
+{
+  "baseline_files": 119,
+  "preserved_paths": 119,
+  "unchanged_files": 107,
+  "modified_files": [
+    "README.md",
+    "SKILL.md",
+    "scripts/acceptance.py",
+    "scripts/audit_standalone.py",
+    "starter/webqa/ci_run.py",
+    "starter/webqa/discovery.py",
+    "starter/webqa/execution.py",
+    "starter/webqa/requirements.txt",
+    "starter/webqa/webqa.py",
+    "workbench/codex_cli.py",
+    "workbench/core.py",
+    "workbench/requirements.txt"
+  ],
+  "new_files": [
+    "references/ui-ux-audit/checks.json",
+    "references/ui-ux-audit/example-baseline.json",
+    "references/ui-ux-audit/example-config.json",
+    "references/ui-ux-audit/overview.md",
+    "references/ui-ux-audit/preservation.json",
+    "schemas/ui-audit-config.schema.json",
+    "schemas/ui-audit-result.schema.json",
+    "schemas/visual-baseline.schema.json",
+    "scripts/audit_ui_preservation.py",
+    "starter/webqa/ui_probes.py",
+    "starter/webqa/ui_visual.py",
+    "workbench/VERIFICATION-v013.md",
+    "workbench/acceptance-v013.json",
+    "workbench/tests/browser_ui_audit_v13.py",
+    "workbench/tests/test_ui_audit_v13.py",
+    "workbench/ui_audit.py",
+    "workbench/ui_baselines.py",
+    "workbench/ui_cli.py"
+  ],
+  "domains_unchanged": true
+}

@@ -1,0 +1,9 @@
+{
+  "mode": "comprehensive",
+  "profiles": [
+    {"width": 390, "height": 844, "browser": "chromium", "theme": "default"},
+    {"width": 1440, "height": 900, "browser": "chromium", "theme": "default"}
+  ],
+  "accessibility_target": "WCAG 2.2 AA",
+  "scope_note": "Synthetic QA accounts and non-destructive discovery only"
+}

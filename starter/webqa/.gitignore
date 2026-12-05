@@ -1,0 +1,12 @@
+.env
+.env.*
+*.auth.json
+runs/
+approval.json
+approval-history/
+review-history/
+__pycache__/
+
+evidence/
+results/
+testhero-ci.json

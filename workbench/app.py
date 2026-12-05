@@ -1,0 +1,65 @@
+"""Optional local UI adapter. All persistence and execution live in core.py."""
+import sys,os,secrets
+from fastapi import FastAPI,Request
+from fastapi.responses import HTMLResponse,JSONResponse,FileResponse
+from fastapi.staticfiles import StaticFiles
+import core as service
+HERE=service.HERE
+TOKEN=secrets.token_urlsafe(32)
+app=FastAPI(title='TestHero Workbench',docs_url=None,redoc_url=None,openapi_url=None)
+app.mount('/static',StaticFiles(directory=HERE/'static'),name='static')
+@app.exception_handler(service.CoreError)
+async def core_error(request,exc):
+    return JSONResponse({'detail':exc.detail},status_code=exc.status_code)
+@app.middleware('http')
+async def local_guard(request:Request,call_next):
+    if request.headers.get('host','').split(':')[0] not in ('127.0.0.1','localhost','testserver'): return JSONResponse({'detail':'Local host only'},403)
+    if request.method not in ('GET','HEAD') and request.headers.get('x-testhero-token')!=TOKEN: return JSONResponse({'detail':'Invalid local session token'},403)
+    response=await call_next(request); response.headers['Cache-Control']='no-store'; response.headers['X-Content-Type-Options']='nosniff'; response.headers['X-Frame-Options']='DENY'; response.headers['Referrer-Policy']='no-referrer'; response.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    return response
+@app.get('/',response_class=HTMLResponse)
+def home(): return (HERE/'static'/'index.html').read_text().replace('__TOKEN__',TOKEN)
+
+async def evidence_response(pid:str,rid:str,name:str):
+    return FileResponse(service.evidence_file(pid,rid,name),filename=name,media_type='application/octet-stream')
+app.add_api_route('/api/projects',service.projects,methods=['GET'])
+app.add_api_route('/api/projects',service.create,methods=['POST'])
+app.add_api_route('/api/projects/{pid}',service.get,methods=['GET'])
+app.add_api_route('/api/projects/{pid}/configuration',service.config,methods=['PUT'])
+app.add_api_route('/api/projects/{pid}/cases',service.cases,methods=['POST'])
+app.add_api_route('/api/projects/{pid}/retire',service.retire,methods=['POST'])
+app.add_api_route('/api/projects/{pid}/approve',service.approve,methods=['POST'])
+app.add_api_route('/api/projects/{pid}/history',service.history,methods=['GET'])
+app.add_api_route('/api/projects/{pid}/history/{hid}',service.historical,methods=['GET'])
+app.add_api_route('/api/projects/{pid}/runs',service.run,methods=['POST'])
+app.add_api_route('/api/projects/{pid}/runs',service.runs,methods=['GET'])
+app.add_api_route('/api/projects/{pid}/runs/{rid}',service.run_detail,methods=['GET'])
+app.add_api_route('/api/projects/{pid}/discovery',service.start_discovery,methods=['POST'])
+app.add_api_route('/api/projects/{pid}/discovery',service.discovery_list,methods=['GET'])
+app.add_api_route('/api/projects/{pid}/discovery/{rid}',service.discovery_detail,methods=['GET'])
+app.add_api_route('/api/projects/{pid}/discovery/{rid}/candidate',service.candidate,methods=['POST'])
+app.add_api_route('/api/projects/{pid}/discovery/{rid}/analyse',service.analyse_discovery,methods=['POST'])
+app.add_api_route('/api/projects/{pid}/discovery/{rid}/workflow-draft',service.workflow_draft,methods=['POST'])
+app.add_api_route('/api/projects/{pid}/approve-cases',service.approve_cases,methods=['POST'])
+app.add_api_route('/api/projects/{pid}/ci-export',service.ci_export,methods=['GET'])
+app.add_api_route('/api/projects/{pid}/manual-result',service.manual_result,methods=['POST'])
+def report_response(pid:str,rid:str):
+    return FileResponse(service.run_report_file(pid,rid),filename='testhero-run-'+rid+'.html',media_type='application/octet-stream')
+app.add_api_route('/api/projects/{pid}/runs/{rid}/report',report_response,methods=['GET'])
+app.add_api_route('/api/projects/{pid}/runs/{rid}/evidence/{name}',evidence_response,methods=['GET'])
+app.add_api_route('/api/oracle',service.calculate,methods=['POST'])
+app.add_api_route('/api/projects/{pid}/discovery/{rid}/codex-packet',service.codex_packet,methods=['POST'])
+app.add_api_route('/api/projects/{pid}/discovery/{rid}/codex-preview',service.codex_preview,methods=['POST'])
+app.add_api_route('/api/projects/{pid}/discovery/{rid}/codex-commit',service.codex_commit,methods=['POST'])
+app.add_api_route('/api/projects/{pid}/discovery/{rid}/business-graph',service.business_graph,methods=['GET'])
+
+# Compatibility for previous Python clients and tests that set app.DB or patch service functions.
+service.app=app
+service.TOKEN=TOKEN
+service.home=home
+if __name__=='__main__':
+    import uvicorn
+    # Never silently reset jobs that another terminal process may be executing.
+    uvicorn.run(app,host='127.0.0.1',port=int(os.environ.get('TESTHERO_PORT','8000')))
+else:
+    sys.modules[__name__]=service

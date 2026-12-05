@@ -1,0 +1,123 @@
+{
+  "cases": [
+    {
+      "id": "TC-WEB-002",
+      "revision": 1,
+      "status": "active",
+      "title": "Unique reference and fixed synthetic amount persist across role handoff; reset after execution",
+      "requirements": {
+        "REQ-01": 1
+      },
+      "oracle_source": "Synthetic fixture contract: submitted reference propagates, amount fixed at 100.25, maker resets fixture",
+      "expected": "Checker sees same unique reference and independent demo amount 100.25; both see Approved; cleanup resets state",
+      "automation": "automated",
+      "steps": [
+        {
+          "account": "maker",
+          "action": "fill",
+          "selector": "#referenceInput",
+          "value": "${reference}"
+        },
+        {
+          "account": "maker",
+          "action": "click",
+          "selector": "#submit"
+        },
+        {
+          "account": "maker",
+          "action": "assert_text",
+          "selector": "#status",
+          "expected": "Pending"
+        },
+        {
+          "account": "maker",
+          "action": "assert_text",
+          "selector": "#reference",
+          "expected": "${reference}"
+        },
+        {
+          "account": "maker",
+          "action": "capture_text",
+          "selector": "#reference",
+          "variable": "submittedReference"
+        },
+        {
+          "account": "checker",
+          "action": "login"
+        },
+        {
+          "account": "checker",
+          "action": "assert_text",
+          "selector": "#reference",
+          "expected": "${submittedReference}"
+        },
+        {
+          "account": "checker",
+          "action": "assert_decimal",
+          "selector": "#amount",
+          "expected": "${amount}"
+        },
+        {
+          "account": "checker",
+          "action": "click",
+          "selector": "#approve"
+        },
+        {
+          "account": "checker",
+          "action": "assert_text",
+          "selector": "#status",
+          "expected": "Approved"
+        },
+        {
+          "account": "maker",
+          "action": "goto",
+          "path": "/dashboard"
+        },
+        {
+          "account": "maker",
+          "action": "assert_text",
+          "selector": "#status",
+          "expected": "Approved"
+        }
+      ],
+      "variables": {
+        "reference": "QA-${RUN_ID}",
+        "amount": "100.25"
+      },
+      "setup_steps": [
+        {
+          "account": "maker",
+          "action": "login"
+        },
+        {
+          "account": "maker",
+          "action": "click",
+          "selector": "#reset"
+        },
+        {
+          "account": "maker",
+          "action": "assert_text",
+          "selector": "#status",
+          "expected": "New"
+        }
+      ],
+      "cleanup_steps": [
+        {
+          "account": "maker",
+          "action": "login"
+        },
+        {
+          "account": "maker",
+          "action": "click",
+          "selector": "#reset"
+        },
+        {
+          "account": "maker",
+          "action": "assert_text",
+          "selector": "#status",
+          "expected": "New"
+        }
+      ]
+    }
+  ]
+}

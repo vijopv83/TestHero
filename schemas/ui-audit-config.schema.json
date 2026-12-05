@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TestHero audit configuration",
+  "type": "object",
+  "properties": {
+    "mode": {
+      "enum": [
+        "quick",
+        "comprehensive",
+        "accessibility",
+        "responsive",
+        "design-system",
+        "workflow",
+        "visual",
+        "role",
+        "change",
+        "release",
+        "custom"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "pattern": "^(UI|UX|QA)-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "required": [
+          "width",
+          "height"
+        ],
+        "properties": {
+          "width": {
+            "type": "integer",
+            "minimum": 240,
+            "maximum": 2560
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 240,
+            "maximum": 2560
+          },
+          "browser": {
+            "enum": [
+              "chromium",
+              "firefox",
+              "webkit"
+            ]
+          },
+          "theme": {
+            "enum": [
+              "default",
+              "light",
+              "dark"
+            ]
+          },
+          "density": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "navigation_budget_ms": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "scope_note": {
+      "type": "string"
+    },
+    "accessibility_target": {
+      "type": "string"
+    }
+  }
+}

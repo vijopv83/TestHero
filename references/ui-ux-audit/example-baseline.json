@@ -1,0 +1,13 @@
+{
+  "application": "staff",
+  "environment": "qa",
+  "build": "build-001",
+  "screen_id": "replace-with-observed-screen-id",
+  "role": "Maker",
+  "profile": {"width": 1440, "height": 900, "browser": "chromium", "theme": "default"},
+  "density": "default",
+  "language": "en",
+  "data_profile": "synthetic-001",
+  "state": "listing",
+  "capture_kind": "viewport"
+}

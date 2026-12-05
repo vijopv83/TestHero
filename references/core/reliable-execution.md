@@ -1,0 +1,18 @@
+# Reliable execution and guided discovery (v0.6)
+
+## Discovery
+- Begin with authorized URL and test accounts; no source or requirements needed. Passive crawling is bounded and cannot prove completeness. Labels are opt-in and require synthetic data and review before external sharing.
+- For same-route states, propose explicit `discovery_plans` with `account`, `path`, and `selectors` (unique `#id` selectors, one to five). Obtain operator approval before running. Only tabs and explicit expand/dialog buttons outside forms are allowed. Query-free same-origin routes only; non-GET/HEAD/OPTIONS requests are blocked after login. GET can still mutate data: use disposable QA fixtures and do not assume read-only safety.
+- Record observations separately from intended business rules. Guided states need replay steps, not a URL-only assertion. Create a manual draft and edit its steps after SME review.
+- From the exported discovery report, propose domain, workflows, business entities, observed roles, candidate rules, contradictions and unknowns with screen IDs. Ask the SME to confirm independent expectations; never infer correctness from existing application behaviour. Research regulatory rules with jurisdiction, applicability and effective date. Import draft cases only. Do not approve on behalf of the user.
+
+## Deterministic execution
+- `variables`: string constants, with optional `${RUN_ID}` substitution. RUN_ID is unique per case execution. `capture_text` and `capture_value` capture bounded synthetic record references into unique case-local variables shared across isolated account contexts. Use `${name}` in `value`, `expected` or `path`. No substitution in selectors. Never capture passwords, tokens, sensitive customer data or credentials.
+- `setup_steps`, `steps`, `cleanup_steps`: use the same approved action schema. Setup failure blocks main execution. Cleanup is attempted even after setup/test failure, including remaining cleanup steps. A cleanup failure cannot yield PASS. Cleanup cannot capture new variables. Missing captured values block any dependent action. Design cleanup to be idempotent and tightly scoped to synthetic fixtures.
+- `assert_decimal`: compare unformatted decimal text to an independently established expected string and optional nonnegative tolerance string (default zero). Captured application output is not permitted as the decimal oracle. Derive expected values from approved business rules or independent calculation fixtures. Formatted currencies require an explicit normalization adapter, not silent stripping.
+- Use explicit business assertions after state-changing actions; do not weaken tests or mark cases passed by checking generic page visibility. A structural gate is not semantic proof. Always review test intent, negative cases and independent oracles.
+- Keep phase, step, account, action, status and duration in run manifests. Captured values and raw browser exception strings are not persisted by this runner. Screenshot/video/trace evidence is not implemented; use a reviewed secure evidence mechanism. Hard process termination can prevent cleanup: check and reset fixtures manually after interrupted execution.
+- User approval covers the complete catalog and project snapshot. Changes to setup/cleanup, variables and discovery plans invalidate approval. Rerun unchanged approved tests without AI.
+
+## Verification
+Run the existing and new workbench tests plus in-memory Chromium checks, then the live two-portal smoke test. The latter is required before declaring browser execution ready. Test with an independently inventoried application, not just synthetic fixtures. No runtime proof of autonomous AI business understanding is provided by a structural validator.

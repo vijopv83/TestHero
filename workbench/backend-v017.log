@@ -1,0 +1,179 @@
+test_approval_separation_and_graph (test_codex_v08.CodexTests.test_approval_separation_and_graph) ... ok
+test_atomic_batch_and_duplicate_ids (test_codex_v08.CodexTests.test_atomic_batch_and_duplicate_ids) ... ok
+test_packet_permission_and_projection (test_codex_v08.CodexTests.test_packet_permission_and_projection) ... ok
+test_preview_does_not_persist (test_codex_v08.CodexTests.test_preview_does_not_persist) ... ok
+test_privileged_fields_and_stale_packet (test_codex_v08.CodexTests.test_privileged_fields_and_stale_packet) ... ok
+test_requirement_change_preserves_id_and_invalidates (test_codex_v08.CodexTests.test_requirement_change_preserves_id_and_invalidates) ... ok
+test_requires_decisions_and_exact_expected (test_codex_v08.CodexTests.test_requires_decisions_and_exact_expected) ... ok
+test_unobserved_selector_route_account_rejected (test_codex_v08.CodexTests.test_unobserved_selector_route_account_rejected) ... ok
+test_v06_example_catalog (test_demo_contract.DemoContract.test_v06_example_catalog) ... ok
+test_blocked_discovery_is_persisted (test_discovery.DiscoveryIntegrationTests.test_blocked_discovery_is_persisted) ... ok
+test_changed_scope_rejects_candidate (test_discovery.DiscoveryIntegrationTests.test_changed_scope_rejects_candidate) ... ok
+test_url_only_review_approval_change (test_discovery.DiscoveryIntegrationTests.test_url_only_review_approval_change) ... ok
+test_scope_and_redaction (test_discovery.DiscoveryUnitTests.test_scope_and_redaction) ... ok
+test_stable_identity_diff_graph (test_discovery.DiscoveryUnitTests.test_stable_identity_diff_graph) ... ok
+test_weak_assertion_rejected (test_discovery.DiscoveryUnitTests.test_weak_assertion_rejected) ... ok
+test_cleanup_after_assertion_failure (test_execution_v6.ExecutionTests.test_cleanup_after_assertion_failure) ... ok
+test_cleanup_continues_after_failure (test_execution_v6.ExecutionTests.test_cleanup_continues_after_failure) ... ok
+test_cleanup_failure_cannot_report_pass (test_execution_v6.ExecutionTests.test_cleanup_failure_cannot_report_pass) ... ok
+test_decimal_boundary_and_invalid_output (test_execution_v6.ExecutionTests.test_decimal_boundary_and_invalid_output) ... ok
+test_guided_plan_scope (test_execution_v6.ExecutionTests.test_guided_plan_scope) ... ok
+test_guided_state_identity (test_execution_v6.ExecutionTests.test_guided_state_identity) ... ok
+test_manual_stays_not_run (test_execution_v6.ExecutionTests.test_manual_stays_not_run) ... ok
+test_reject_missing_capture_and_weak_oracle (test_execution_v6.ExecutionTests.test_reject_missing_capture_and_weak_oracle) ... ok
+test_reject_unisolated_setup (test_execution_v6.ExecutionTests.test_reject_unisolated_setup) ... ok
+test_setup_failure_skips_main_and_still_cleans (test_execution_v6.ExecutionTests.test_setup_failure_skips_main_and_still_cleans) ... ok
+test_variables_and_fixture_validation (test_execution_v6.ExecutionTests.test_variables_and_fixture_validation) ... ok
+test_first_run_cancel_resume_no_browser_or_approval (test_guided_v11.Guided.test_first_run_cancel_resume_no_browser_or_approval) ... ok
+test_frame_guided_scope_and_legacy (test_guided_v11.Guided.test_frame_guided_scope_and_legacy) ... ok
+test_interactive_multiple_apps (test_guided_v11.Guided.test_interactive_multiple_apps) ... ok
+test_next_stage (test_guided_v11.Guided.test_next_stage) ... ok
+test_oracles (test_guided_v11.Guided.test_oracles) ... ok
+test_readiness_never_reveals_secret (test_guided_v11.Guided.test_readiness_never_reveals_secret) ... ok
+test_reject_bad_url (test_guided_v11.Guided.test_reject_bad_url) ... ok
+test_axe_adapter_schema_without_real_scanner (test_run_report_v16.CoverageV16.test_axe_adapter_schema_without_real_scanner) ... ok
+test_preference_and_coverage_gaps (test_run_report_v16.CoverageV16.test_preference_and_coverage_gaps) ... ok
+test_auto_blocked_report (test_run_report_v16.RunReport.test_auto_blocked_report) ... ok
+test_auto_manual_report_and_download (test_run_report_v16.RunReport.test_auto_manual_report_and_download) ... ok
+test_axe_missing_and_invalid_hash (test_run_report_v16.RunReport.test_axe_missing_and_invalid_hash) ... ok
+test_missing_dataset_and_escaped_content (test_run_report_v16.RunReport.test_missing_dataset_and_escaped_content) ... ok
+test_public_report_no_private_payload (test_run_report_v16.RunReport.test_public_report_no_private_payload) ... ok
+test_recovery_keeps_prior_results (test_run_report_v16.RunReport.test_recovery_keeps_prior_results) ... ok
+test_report_failure_not_overwrite_result (test_run_report_v16.RunReport.test_report_failure_not_overwrite_result) ... ok
+test_cli_no_workbench_import (test_standalone_v12.Standalone.test_cli_no_workbench_import) ... ok
+test_explicit_recovery (test_standalone_v12.Standalone.test_explicit_recovery) ... ok
+test_installer_preserves_existing_data (test_standalone_v12.Standalone.test_installer_preserves_existing_data) ... ok
+test_legacy_store_unchanged (test_standalone_v12.Standalone.test_legacy_store_unchanged) ... ok
+test_native_graph_traceability_and_impact (test_standalone_v12.Standalone.test_native_graph_traceability_and_impact) ... ok
+test_reject_retired_model_route (test_standalone_v12.Standalone.test_reject_retired_model_route) ... ok
+test_runner_bundle_includes_components (test_standalone_v12.Standalone.test_runner_bundle_includes_components) ... ok
+test_ui_and_cli_share_core (test_standalone_v12.Standalone.test_ui_and_cli_share_core) ... ok
+test_aggregation (test_ui_audit_v13.UIAudit.test_aggregation) ... ok
+test_baseline_integrity_and_diff (test_ui_audit_v13.UIAudit.test_baseline_integrity_and_diff) ... /mnt/data/v17/testhero/starter/webqa/ui_visual.py:32: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  a=base.convert('L').resize((32,32));b=img.convert('L').resize((32,32));perceptual=round(sum(abs(x-y) for x,y in zip(a.getdata(),b.getdata()))/(32*32*255),6)
+ok
+test_catalog (test_ui_audit_v13.UIAudit.test_catalog) ... ok
+test_exclusion_no_auto_approval (test_ui_audit_v13.UIAudit.test_exclusion_no_auto_approval) ... ok
+test_full_expansion (test_ui_audit_v13.UIAudit.test_full_expansion) ... ok
+test_generate_preserves_approvals (test_ui_audit_v13.UIAudit.test_generate_preserves_approvals) ... ok
+test_review_and_scores (test_ui_audit_v13.UIAudit.test_review_and_scores) ... ok
+test_stale_discovery (test_ui_audit_v13.UIAudit.test_stale_discovery) ... ok
+test_visual_draft_and_approval (test_ui_audit_v13.UIAudit.test_visual_draft_and_approval) ... ok
+test_approved_visual_masks_and_raw_difference (test_ui_v14.Extensions.test_approved_visual_masks_and_raw_difference) ... ok
+test_component_draft (test_ui_v14.Extensions.test_component_draft) ... ok
+test_component_manual_expansion (test_ui_v14.Extensions.test_component_manual_expansion) ... ok
+test_confirmed_finding_retest_history (test_ui_v14.Extensions.test_confirmed_finding_retest_history) ... ok
+test_exception_and_expiry (test_ui_v14.Extensions.test_exception_and_expiry) ... ok
+test_feature_compare (test_ui_v14.Extensions.test_feature_compare) ... ok
+test_lighthouse_import_and_scope (test_ui_v14.Extensions.test_lighthouse_import_and_scope) ... ok
+test_lighthouse_missing_and_mocked_cli (test_ui_v14.Extensions.test_lighthouse_missing_and_mocked_cli) ... ok
+test_measurement_rollup (test_ui_v14.Extensions.test_measurement_rollup) ... ok
+test_privacy_safe_exports (test_ui_v14.Extensions.test_privacy_safe_exports) ... ok
+test_workflow_draft_invalidation (test_ui_v14.Extensions.test_workflow_draft_invalidation) ... ok
+test_authenticated_lighthouse_import_not_direct (test_ui_v15.V15.test_authenticated_lighthouse_import_not_direct) ... ok
+test_heatmap_and_state_matrix (test_ui_v15.V15.test_heatmap_and_state_matrix) ... ok
+test_keyboard_draft_and_validation (test_ui_v15.V15.test_keyboard_draft_and_validation) ... ok
+test_probes_contract (test_ui_v15.V15.test_probes_contract) ... ok
+test_required_state_idempotent_and_unapproved (test_ui_v15.V15.test_required_state_idempotent_and_unapproved) ... ok
+test_required_state_missing_screen_retained (test_ui_v15.V15.test_required_state_missing_screen_retained) ... ok
+test_safe_png_default_deny (test_ui_v15.V15.test_safe_png_default_deny) ... ok
+test_trace_counts_only (test_ui_v15.V15.test_trace_counts_only) ... ok
+test_workflow_preference_postcondition (test_ui_v15.V15.test_workflow_preference_postcondition) ... ok
+test_applicability_state_review_and_stale (test_v017.V17.test_applicability_state_review_and_stale) ... ok
+test_complete_matrix_still_no_pass (test_v017.V17.test_complete_matrix_still_no_pass) ... ok
+test_domain_workflow_reuses_source (test_v017.V17.test_domain_workflow_reuses_source) ... ok
+test_endurance_validation_and_draft (test_v017.V17.test_endurance_validation_and_draft) ... ok
+test_manual_platform_attestation (test_v017.V17.test_manual_platform_attestation) ... ok
+test_auto_tab_filter (test_v07.AdvancedTests.test_auto_tab_filter) ... ok
+test_dataset_variants (test_v07.AdvancedTests.test_dataset_variants) ... ok
+test_external_model_adapter_removed (test_v07.AdvancedTests.test_external_model_adapter_removed) ... ok
+test_hypotheses_stable_and_unapproved (test_v07.AdvancedTests.test_hypotheses_stable_and_unapproved) ... ok
+test_junit_nonpass (test_v07.AdvancedTests.test_junit_nonpass) ... ok
+test_normalize_evidence (test_v07.AdvancedTests.test_normalize_evidence) ... ok
+test_oracles (test_v07.AdvancedTests.test_oracles) ... ok
+test_repair_only_unique_label (test_v07.AdvancedTests.test_repair_only_unique_label) ... ok
+test_triage_not_confirmed (test_v07.AdvancedTests.test_triage_not_confirmed) ... ok
+test_ci_export_valid_and_evidence_requires_consent (test_v07.ApiTests.test_ci_export_valid_and_evidence_requires_consent) ... ok
+test_evidence_access_scope (test_v07.ApiTests.test_evidence_access_scope) ... ok
+test_individual_approval_and_selective_invalidation (test_v07.ApiTests.test_individual_approval_and_selective_invalidation) ... ok
+test_manual_result_requires_review (test_v07.ApiTests.test_manual_result_requires_review) ... ok
+test_selected_run_preserves_review_record (test_v07.ApiTests.test_selected_run_preserves_review_record) ... ok
+test_semantic_to_candidate_and_duplicate_gate (test_v07.ApiTests.test_semantic_to_candidate_and_duplicate_gate) ... ok
+test_workflow_draft_requires_observed_selector_and_independent_rule (test_v07.ApiTests.test_workflow_draft_requires_observed_selector_and_independent_rule) ... ok
+test_account_binding_expiry_and_no_overwrite (test_v09.V09.test_account_binding_expiry_and_no_overwrite) ... ok
+test_discovery_bounds_and_scope_digest (test_v09.V09.test_discovery_bounds_and_scope_digest) ... ok
+test_invalid_identity_check_and_raw_state (test_v09.V09.test_invalid_identity_check_and_raw_state) ... ok
+test_missing_session_is_blocked (test_v09.V09.test_missing_session_is_blocked) ... ok
+test_oracle_fixture_variables_and_datasets (test_v09.V09.test_oracle_fixture_variables_and_datasets) ... ok
+test_oracle_source_required (test_v09.V09.test_oracle_source_required) ... ok
+test_oracles (test_v09.V09.test_oracles) ... ok
+test_scope_and_permissions (test_v09.V09.test_scope_and_permissions) ... ok
+test_session_config_and_login_action (test_v09.V09.test_session_config_and_login_action) ... ok
+test_verify_mismatch_blocks (test_v09.V09.test_verify_mismatch_blocks) ... ok
+test_codex_capture_mock_not_pass (test_v10.V10.test_codex_capture_mock_not_pass) ... ok
+test_compiler_frame_provenance (test_v10.V10.test_compiler_frame_provenance) ... ok
+test_financial_oracles (test_v10.V10.test_financial_oracles) ... ok
+test_frame_path_validation (test_v10.V10.test_frame_path_validation) ... ok
+test_oracle_invalid_policy (test_v10.V10.test_oracle_invalid_policy) ... ok
+test_scope (test_v10.V10.test_scope) ... ok
+test_approval_and_revision (test_workbench.WorkbenchTests.test_approval_and_revision) ... ok
+test_automated_launch_failure_persisted (test_workbench.WorkbenchTests.test_automated_launch_failure_persisted) ... ok
+test_guard_and_conflict (test_workbench.WorkbenchTests.test_guard_and_conflict) ... ok
+test_home (test_workbench.WorkbenchTests.test_home) ... ok
+test_manual_result_persisted (test_workbench.WorkbenchTests.test_manual_result_persisted) ... ok
+test_requirement_change (test_workbench.WorkbenchTests.test_requirement_change) ... ok
+test_retirement (test_workbench.WorkbenchTests.test_retirement) ... ok
+
+----------------------------------------------------------------------
+Ran 123 tests in 13.244s
+
+OK
+{
+  "name": "Project",
+  "configuration": {
+    "environment": "qa",
+    "applications": [
+      {
+        "id": "a",
+        "url": "https://qa.example.test/",
+        "roles": [
+          "Public"
+        ]
+      }
+    ],
+    "accounts": [
+      {
+        "id": "public",
+        "application": "a",
+        "role": "Public",
+        "anonymous": true
+      }
+    ],
+    "requirements": []
+  }
+}
+{
+  "name": "Project",
+  "configuration": {
+    "environment": "qa",
+    "applications": [
+      {
+        "id": "a",
+        "url": "https://qa.example.test/",
+        "roles": [
+          "Public"
+        ]
+      }
+    ],
+    "accounts": [
+      {
+        "id": "public",
+        "application": "a",
+        "role": "Public",
+        "anonymous": true
+      }
+    ],
+    "requirements": []
+  }
+}
+Use synthetic accounts only. Never enter actual usernames, passwords, tokens or customer data here.

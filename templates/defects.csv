@@ -1,0 +1,1 @@
+DefectID,TestID,Classification,Severity,Priority,Build,Environment,Preconditions,Steps,Expected,Actual,OracleSource,Evidence,Reproducibility,Owner,Status,RetestID

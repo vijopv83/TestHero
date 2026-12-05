@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UI audit result",
+  "type": "object",
+  "required": [
+    "project",
+    "build",
+    "scope_revision",
+    "checks",
+    "instances",
+    "score",
+    "verification_coverage",
+    "verdict",
+    "gates",
+    "release_approved"
+  ],
+  "properties": {
+    "checks": {
+      "type": "array",
+      "minItems": 100,
+      "maxItems": 100
+    },
+    "instances": {
+      "type": "array"
+    },
+    "score": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "verification_coverage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "verdict": {
+      "enum": [
+        "Ready for release approval",
+        "Conditionally eligible",
+        "Release blocked",
+        "Audit incomplete",
+        "Not assessed"
+      ]
+    },
+    "release_approved": {
+      "const": false
+    },
+    "gates": {
+      "type": "object"
+    }
+  }
+}

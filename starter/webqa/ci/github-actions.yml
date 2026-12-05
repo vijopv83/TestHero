@@ -1,0 +1,27 @@
+# Copy to .github/workflows/testhero.yml in your private application QA repository.
+# Set environment-specific secrets in GitHub Actions; adapt path and names.
+name: TestHero reviewed regression
+on:
+  workflow_dispatch:
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    environment: qa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r testhero/starter/webqa/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python testhero/starter/webqa/ci_run.py qa/testhero-ci.json --build "$GITHUB_SHA" --out qa/results --confirm
+        env:
+          DEMO_MAKER_USER: ${{ secrets.DEMO_MAKER_USER }}
+          DEMO_MAKER_PASSWORD: ${{ secrets.DEMO_MAKER_PASSWORD }}
+          DEMO_CHECKER_USER: ${{ secrets.DEMO_CHECKER_USER }}
+          DEMO_CHECKER_PASSWORD: ${{ secrets.DEMO_CHECKER_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: testhero-results
+          path: qa/results/

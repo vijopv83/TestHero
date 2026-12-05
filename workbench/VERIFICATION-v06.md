@@ -1,0 +1,9 @@
+# v0.6 verification — 2026-12-04
+
+- Workbench unit/backend tests: 25/25 passed (13 previous + 12 added). New cases cover variables, invalid references, independent decimal expectations, setup failure, cleanup after failure, cleanup failure blocking pass, manual case status, guided plan scope, guided state identity and example catalog validation. Tests of orchestration use injected step functions; they do not prove live browser integration.
+- Original financial regression: 3/3 passed. Total unit/backend tests: 28/28.
+- Real Chromium in-memory DOM extraction: passed (previous check). New in-memory browser execution check: passed, including isolated account contexts, dynamic record reference reuse, two repeated executions, injected incorrect decimal output correctly failing, cleanup, and same-URL state identity. These use in-memory fixtures and do not prove website authentication, HTTP navigation or cross-portal persistence.
+- Live workbench browser smoke test reattempted: blocked at `http://127.0.0.1:8870/` with `net::ERR_BLOCKED_BY_ADMINISTRATOR`. Live browser execution remains unverified. Included `tests/browser_live_v6.py` for local two-portal acceptance; not executed here.
+- Static validation: 12 domain packs, 22 planned agent evaluations, zero structural errors. JavaScript syntax check passed. All 61 baseline package files retained; all 12 domain files plus index unchanged.
+- No actual customer data, websites or accounts used. No agent evaluations run. No GitHub publication.
+- Guided discovery needs explicit selectors and cannot guarantee safety or comprehensive coverage. Business understanding still relies on AI handoff and human confirmation. Assertions remain subject to human semantic review. No screenshot/video/trace capture, individual case approval or full CI orchestration added. Cleanup cannot be guaranteed if runner is forcibly interrupted. Use disposable QA data and verify cleanup manually after interruption.
