@@ -466,7 +466,7 @@ def calculate(c,pid,s,m,review_record,build=None):
     if any(g["type"] in ("empty_process","empty_module") for g in gaps): known_scope_complete=False
     scope_metrics={"obligations":metrics(applicable,build),"scenarios":metrics([x for x in scenario_rows if x["applicability"]=="applicable"],build),"use_cases":metrics([x for x in use_rows if x["applicability"]=="applicable"],build)}
     for kind in ("module","process"):
-        scope_metrics[kind+"s"]=metrics([v for k,v in hierarchy.items() if nodes[k]["type"]==kind and v["applicability"]=="applicable"],build)
+        scope_metrics[{"module":"modules","process":"processes"}[kind]]=metrics([v for k,v in hierarchy.items() if nodes[k]["type"]==kind and v["applicability"]=="applicable"],build)
     dimensions={"risk":{}}
     for risk in sorted(RISKS): dimensions["risk"][risk]=metrics([o for o in applicable if o["risk"]==risk],build)
     buckets=defaultdict(lambda:defaultdict(list))
