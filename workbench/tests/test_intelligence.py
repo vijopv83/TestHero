@@ -9,7 +9,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import core
 import business_coverage as bc
 import auto_explore as ex
-import test_intelligence as ti
+import intelligence as ti
 from test_auto_explore import plan_example,project_config
 
 ROOT=Path(__file__).resolve().parents[2]
