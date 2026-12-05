@@ -13,6 +13,9 @@ def output(data,path=None):
     else: print(json.dumps(data,indent=2))
 
 def main():
+    if len(sys.argv)>1 and sys.argv[1]=='coverage':
+        from coverage_cli import main as coverage_main
+        return coverage_main(sys.argv[2:])
     if len(sys.argv)>1 and sys.argv[1]=='manage':
         from manager_cli import main as manager_main
         return manager_main(sys.argv[2:])
