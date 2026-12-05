@@ -1,4 +1,7 @@
 # Core workflow
+
+For initial and changed business scope, use the mandatory scenario-first lifecycle in [Business coverage](business-coverage.md): learn, map, design, review, measure, improve, approve, then execute if authorized. Existing approved regression and focused diagnostic work retain their bounded paths. Keep coverage review separate from case approval and run permission.
+
 - Intake: product, goal, deployment stage (prototype/staging/production), scope, domain/jurisdiction, roles, tenant model, stack, integrations, test data, acceptance criteria, quality thresholds, authority and execution permissions.
 - Inventory: actors, screens, APIs, states, events, calculations, rules, controls, data stores, dependencies, reports. Assign stable IDs. Build a map from requirements to risks, tests and evidence. Do not mark unspecified behavior defective unless a violated invariant is evidenced.
 - Review: look for contradictions, missing transitions, unclear permissions, inconsistent terminology, rounding, dates, exception handling, accessibility, privacy and recovery. Prioritize business impact and ask for owner decisions.

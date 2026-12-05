@@ -8,7 +8,7 @@ TestHero helps you understand the application, discover its business rules, desi
 
 One standalone AI skill. Designed for Codex with local execution. No external AI skills, separate AI API keys, MCP servers or hosted reporting services required.
 
-**Discover → Understand → Design → Review → Approve → Execute → Report → Regress**
+**Discover → Learn → Map → Design → Review → Coverage → Improve → Approve → Execute → Report → Regress**
 
 [Get started](#get-started) · [Run without AI](#run-testhero-without-chatgpt-or-codex) · [Advanced quality execution](#advanced-local-quality-execution) · [Offline reports](#beautiful-offline-reports) · [QA Manager](#manage-the-qa-lifecycle-not-just-the-test-run) · [Multiple environments](#one-catalogue-multiple-environments) · [Follow the testing journey](#follow-one-application-from-first-test-to-release) · [Try the local demo](#try-the-local-demo) · [Choose a testing task](#choose-your-testing-task) · [Domain knowledge](#domain-knowledge) · [Technical guide](workbench/CODEX.md)
 
@@ -737,6 +737,12 @@ Want to learn the flow without using a customer application? The repository incl
 Follow the [synthetic two-portal demo instructions](workbench/README.md#first-test-synthetic-two-portal-demo). Start the fixture and optional Workbench in your private workspace, inspect the two configured roles, approve the prepared case yourself and run it. The fixture exercises submission and approval across two local sites and supports a reset. It is not a production authentication or security example.
 
 For the terminal-only journey, see the [Codex guide](workbench/CODEX.md). Actual browser access and installed dependencies are required; a blocked demo must be reported as blocked.
+
+## Business-first coverage: no special prompt required
+
+Invoke `$testhero` for a new project, or ask naturally to review existing tests, map a module or identify what is missing. The skill learns the business, maps use cases and required scenarios independently of the existing suite, maps actual assertions to scenario obligations, performs a separate review pass, reports coverage gaps and proposes improvements before execution. Unknown business rules and inaccessible areas are explicit. Reviewed scope and coverage are separate from executable-case approval and run authorization. Unchanged approved regression remains deterministic without AI.
+
+The [business coverage contract](references/core/business-coverage.md) defines the private project artifact and metrics. The [enhanced architecture](references/core/business-coverage-architecture.md) specifies the planned persistent native coverage engine, Workbench and CLI integration. The skill instructions are active; native schema, UI, execution gate integration and deterministic coverage calculator are **not implemented by this documentation change**.
 
 ## Choose your testing task
 
