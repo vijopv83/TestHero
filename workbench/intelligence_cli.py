@@ -3,7 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
-import test_intelligence as ti
+import intelligence as ti
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="cmd",required=True)

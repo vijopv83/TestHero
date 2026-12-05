@@ -12,7 +12,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from test_intelligence import reviewed_map,generation
 from test_auto_explore import project_config
 import core
-import test_intelligence as ti
+import intelligence as ti
 import webqa
 from discovery import discover
 from playwright.sync_api import sync_playwright,expect

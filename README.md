@@ -193,6 +193,14 @@ For state-aware exploration beyond ordinary URL discovery, ask TestHero to **AUT
 
 The **Intelligent auto explore** Workbench supports preview, history, state journey, reviewable findings and private draft handoff. Execution remains human-terminal only; read-only by default in a proposed plan, with separate explicit authorization for isolated synthetic form writes. No arbitrary agent action discovery, automatic retries, fixture reset, coverage credit, case approval or confirmed defect. See [Auto Explore guide](references/core/auto-explore.md) and [verification](workbench/VERIFICATION-auto-explore.md). This capability is separate from the existing bounded tab/URL discovery.
 
+## Explore-to-test intelligence
+
+The **Test intelligence** Workbench connects completed discovery, independently reviewed business scope, Auto Explore plans and draft tests. It classifies candidate controls, builds an evidence-tagged business/state graph, proposes risk-ranked branches, computes independent arithmetic expectations and generates finite constraint-aware singleton/pairwise matrices.
+
+Generate complete unapproved cases with explicit obligation/component assertions, source, synthetic data, preconditions, steps and cleanup. Exact observed read-only paths compile to native automated cases; mutation or unsupported paths remain manual drafts. Duplicate signatures and missing components are visible. The human reviews exact previews and batches, then imports accepted drafts through the existing catalogue; coverage mapping, case approval and run authorization remain separate. No second model or automatic target actions.
+
+See [Test intelligence guide](references/core/test-intelligence.md) and [verification](workbench/VERIFICATION-test-intelligence.md). For real-project measurement, the owner prepares a private independently labelled inventory and keeps its answer key separate from the agent.
+
 ## Choose a testing task
 
 Natural-language intent is sufficient. Optional mode labels are reasoning routes, not all native CLI commands.
@@ -202,6 +210,7 @@ Natural-language intent is sufficient. Optional mode labels are reasoning routes
 | Onboard a URL | $testhero GUIDED |
 | Review a specification | $testhero REVIEW |
 | Learn business rules | $testhero DOMAIN-LEARN |
+| Generate test drafts from reviewed business obligations and exploration | $testhero Generate tests from my reviewed business map and discovery using test intelligence. |
 | Explore reviewed business states autonomously | $testhero AUTO-EXPLORE |
 | Explore authorized screens | $testhero DISCOVER |
 | Map business coverage | $testhero Map this module independently and review coverage. |
@@ -333,7 +342,7 @@ For project-only installation, use the original --destination. The installer bac
 | Coverage benchmark scorer self-check | Passed |
 | 55 planned behavioural agent evaluations in the P1–P12 baseline | NOT RUN |
 
-P13–P18 extends that baseline with 13 focused Auto Explore tests and an additional Chromium fixture. An intermediate run passed 232 backend tests (11 new tests); the final callback fix and durable intent tests require a new CI result. The current total of planned behavioural evaluations is 62. See [Auto Explore verification](workbench/VERIFICATION-auto-explore.md).
+P13–P18 final [CI run 47565658943](https://github.com/vijopv83/TestHero/actions/runs/47565658943) passed before PR #5 merged. P19–P30 extends that baseline with the explore-to-test intelligence contracts, new backend and Chromium fixtures and an independent inventory scorer. The current total is 71 planned behavioural evaluations (not run). See [Test intelligence verification](workbench/VERIFICATION-test-intelligence.md) for actual new acceptance results; no real-project or agent score claimed.
 
 Synthetic acceptance is not live customer-application acceptance. Full headed operator sessions, actual conversational model effectiveness, independent real-project coverage accuracy, full authenticated application validation, real-device/AT acceptance and optional scanner execution are not established by these checks. The blinded benchmark scorer self-check is not an agent score.
 
