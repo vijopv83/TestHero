@@ -220,7 +220,7 @@ def _signatures(session,events):
     return actions,edges
 
 def candidate_id(session,control,kind):
-    return "OBS-"+hash_obj([session["vocabulary"],session["application"],session["role"],control["route"],control["id"],kind])[:24]
+    return "OBS-"+hash_obj([session["vocabulary"],session["application"],session["role"],session["plan"]["account"],session["environment"],session["profile"],session["configuration_digest"],control["route"],control["id"],kind])[:24]
 
 def suggestions(session,events):
     """Deterministic semantic prompts, not live AI, verified rules, tests or defects."""
@@ -254,7 +254,7 @@ def _learning(c,pid,session_ids):
         if session["status"]!="completed" or not session["event_count"]:
             excluded.append({"session":sid,"reason":"Not a completed nonempty session"});continue
         events=_events(c,pid,sid)
-        scope=(session["application"],session["role"],session["environment"],session["profile"],session["vocabulary"],session["configuration_digest"])
+        scope=(session["application"],session["role"],session["environment"],session["profile"],session["vocabulary"],session["configuration_digest"],session["plan"]["account"])
         groups[scope].append(sid)
         for item in suggestions(session,events):
             prior=by.get(item["id"])
@@ -268,13 +268,26 @@ def _learning(c,pid,session_ids):
         item["status"]="REVIEWED CANDIDATE" if item["review_current"] else "PROPOSED"
         item["evidence_digest"]=hash_obj(sorted(item["evidence"],key=lambda x:(x["session"],x["seq"])))
     return {"sessions":selected,"excluded_sessions":excluded,"map_revision":current_rev,
-            "groups":[{"application":k[0],"role":k[1],"environment":k[2],"profile":k[3],"vocabulary":k[4],"sessions":v} for k,v in groups.items()],
+            "groups":[{"application":k[0],"role":k[1],"environment":k[2],"profile":k[3],"vocabulary":k[4],"account":k[6],"sessions":v} for k,v in groups.items()],
             "candidates":sorted(by.values(),key=lambda x:(x["risk"]!="high",-x["session_count"],x["id"])),
             "note":"Observed hypotheses only; no coverage credit, automatic requirement confirmation or executable tests."}
 
 def learn(pid,session_ids):
     with core.db() as c:
         c.execute("BEGIN");tables(c);return _learning(c,pid,session_ids)
+
+def handoff(pid,session_ids):
+    """Private review packet for the existing LEARN/MAP/DESIGN workflow, not a new test catalogue."""
+    with core.db() as c:
+        c.execute("BEGIN");tables(c);result=_learning(c,pid,session_ids)
+        m=bc.current(c,pid)
+        scenarios=[{"id":x["id"],"revision":x["revision"],"title":x["title"],"risk":x["risk"]} for x in m["document"]["scenarios"]] if m else []
+        pending=[x for x in result["candidates"] if not x["review_current"] or x["review"]["decision"] in ("propose-new","defer")]
+        return {"learning":result,"existing_scenarios":scenarios,"candidate_gap_ids":[x["id"] for x in pending],
+                "instructions":["Treat observations as as-is only. Independently confirm intended behaviour and applicable source.",
+                    "Review candidate gaps and map to current scenarios; derive missing obligations and negative/boundary paths independently.",
+                    "Use existing coverage preview/import/review and canonical draft case workflow; never count this packet as coverage, approval or executed evidence."],
+                "note":"Private, unapproved proposal inputs; no coverage write or test generation."}
 
 def compare(pid,before,after):
     require(before!=after,"Choose two distinct sessions")

@@ -72,6 +72,34 @@ def quality_readiness():
     from quality_readiness import inspect
     return inspect(False)
 
+@app.get('/api/projects/{pid}/observations')
+def observation_sessions(pid:str):
+    from observation import sessions
+    return sessions(pid)
+@app.get('/api/projects/{pid}/observations/journeys')
+def observation_journeys(pid:str):
+    from observation import journeys
+    return journeys(pid)
+@app.get('/api/projects/{pid}/observations/{sid}')
+def observation_detail(pid:str,sid:str):
+    from observation import detail
+    return detail(pid,sid)
+@app.post('/api/projects/{pid}/observations/action')
+def observation_action(pid:str,b:dict):
+    import observation as ob
+    action=b.get('action');data=b.get('data')
+    if not isinstance(data,dict):raise service.CoreError(422,'Observation action input required')
+    try:
+        if action=='preview':return ob.preview(pid,data.get('plan'))
+        if action=='learn':return ob.learn(pid,data.get('session_ids'))
+        if action=='compare':return ob.compare(pid,data.get('before'),data.get('after'))
+        if action=='review':return ob.review(pid,data.get('review'),data.get('confirm'))
+        if action=='journey':return ob.journey(pid,data.get('journey'),data.get('confirm'))
+        if action=='handoff':
+            if data.get('confirm_private') is not True:raise service.CoreError(422,'Confirm private handoff')
+            return ob.handoff(pid,data.get('session_ids'))
+        raise service.CoreError(422,'Unknown observation action; recording is operator-terminal only')
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:raise service.CoreError(422,'Invalid observation input: '+type(exc).__name__)
 @app.get('/api/projects/{pid}/coverage')
 def coverage_status(pid:str,build:str=None):
     from business_coverage import status

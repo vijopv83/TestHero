@@ -36,10 +36,10 @@ def _origin(url):
 
 def capture(pid,plan,token,confirm=False):
     if not sys.stdin.isatty():raise core.CoreError(422,"Operator terminal required for interactive observation")
+    state=core.get(pid);_,account,app=ob.validate_plan(plan,state)
     session=ob.begin(pid,plan,token,confirm)
     sid=session["id"];counts=Counter();buffer=[];total=0;identity=None;status="blocked";reason="setup_failed"
     tabs={};last={};armed=False;closing=False
-    state=core.get(pid);_,account,app=ob.validate_plan(plan,state)
     target=origin(app["url"]);route_by_path={r["path"]:r["id"] for r in plan["routes"]}
     controls={r["id"]:r for r in plan["controls"]};endpoint={(r["method"],r["path"]):r["id"] for r in plan["endpoints"]}
     # Only the exact app origin is allowed, including resource requests.
@@ -126,8 +126,7 @@ def capture(pid,plan,token,confirm=False):
                     identity="anonymous" if auth_mode(account)=="anonymous" else "operator_attested"
                 print("Observation OFF. Complete authorized synthetic sign-in if needed. No login events are recorded.",flush=True)
                 if input("Confirm correct role, synthetic fixtures and start observation by typing ARM: ").strip()!="ARM":
-                    reason="operator_stop";status="interrupted"
-                    return ob.finish(pid,sid,status,reason,dict(counts),identity)
+                    raise KeyboardInterrupt
                 if _origin(page.url)!=target:raise ValueError("Page outside approved app")
                 # Validate project again before arming; no cross-profile equivalence.
                 if core.scope_digest(core.get(pid)["project"])!=session["configuration_digest"]:raise ValueError("Configuration changed")

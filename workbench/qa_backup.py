@@ -42,6 +42,7 @@ def backup(out,confirm=False):
     try:
         with closing(sqlite3.connect(core.DB.resolve().as_uri()+'?mode=ro',uri=True)) as src:
             if any(src.execute(f"SELECT 1 FROM {t} WHERE status='running'").fetchone() for t in ('runs','discoveries')):raise ValueError('Recover or complete active jobs before backup')
+            if src.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='obs_sessions'").fetchone() and src.execute("SELECT 1 FROM obs_sessions WHERE status='running'").fetchone():raise ValueError("Finish or explicitly recover active observation before backup")
             fd=os.open(dest/'workbench.sqlite3',os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600);os.close(fd)
             with closing(sqlite3.connect(dest/'workbench.sqlite3')) as target:src.backup(target)
         size=(dest/'workbench.sqlite3').stat().st_size
