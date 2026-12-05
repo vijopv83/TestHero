@@ -8,7 +8,7 @@ import core
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);s=p.add_subparsers(dest='cmd',required=True)
     a=s.add_parser('list');a.add_argument('project')
-    for name in ('show','history','summary','report','create','cycle','attach','run-cycle','defect','transition','risk','gate','assess','supersede','review-instability','effort'):
+    for name in ('show','history','summary','report','create','cycle','attach','run-cycle','defect','transition','risk','gate','assess','supersede','review-instability','effort','bind-coverage'):
         a=s.add_parser(name);a.add_argument('project')
         if name!='create':a.add_argument('release')
         if name in ('attach','run-cycle','supersede'):a.add_argument('cycle')
@@ -55,5 +55,6 @@ def main(argv=None):
         elif a.cmd=='supersede':result=m.supersede(a.project,a.release,a.cycle,b)
         elif a.cmd=='review-instability':result=m.review_instability(a.project,a.release,b)
         elif a.cmd=='effort':result=m.effort(a.project,a.release,b)
+        elif a.cmd=='bind-coverage':result=m.bind_coverage(a.project,a.release,b)
         else:result=m.assess(a.project,a.release,b)
     print(json.dumps(result,indent=2));return 0

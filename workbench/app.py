@@ -72,6 +72,42 @@ def quality_readiness():
     from quality_readiness import inspect
     return inspect(False)
 
+@app.get('/api/projects/{pid}/coverage')
+def coverage_status(pid:str,build:str=None):
+    from business_coverage import status
+    return status(pid,build)
+@app.get('/api/projects/{pid}/coverage/history')
+def coverage_history(pid:str):
+    from business_coverage import history
+    return history(pid)
+@app.get('/api/projects/{pid}/coverage/map')
+def coverage_map(pid:str,revision:int=None):
+    from business_coverage import show
+    return show(pid,revision)
+@app.get('/api/projects/{pid}/coverage/snapshot/{sid}')
+def coverage_snapshot(pid:str,sid:str):
+    from business_coverage import stored_snapshot
+    return stored_snapshot(pid,sid)
+@app.post('/api/projects/{pid}/coverage/action')
+def coverage_action(pid:str,b:dict):
+    import business_coverage as bc
+    action=b.get('action');data=b.get('data')
+    if not isinstance(data,dict):raise service.CoreError(422,'Coverage action input required')
+    try:
+        if action=='preview':return bc.preview(pid,data.get('document'))
+        if action=='import':return bc.import_map(pid,data.get('document'),data.get('token'),data.get('confirm'))
+        if action=='review':return bc.review(pid,data.get('review'),data.get('confirm'))
+        if action=='dispose-gap':return bc.dispose_gap(pid,data.get('disposition'),data.get('confirm'))
+        if action=='snapshot':return bc.snapshot(pid,data.get('build'),data.get('confirm'))
+        raise service.CoreError(422,'Unknown coverage action')
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:raise service.CoreError(422,'Invalid coverage input: '+type(exc).__name__)
+@app.get('/api/projects/{pid}/coverage/report')
+def coverage_report(pid:str,build:str=None,snapshot:str=None,public:bool=False,confirm_private:bool=False):
+    from business_coverage import status,stored_snapshot
+    from coverage_report import render
+    if not public and not confirm_private:raise service.CoreError(422,'Confirm private export')
+    if build and snapshot:raise service.CoreError(422,'Choose snapshot or current build')
+    return Response(render(stored_snapshot(pid,snapshot) if snapshot else status(pid,build),public),media_type='application/octet-stream',headers={'Content-Disposition':'attachment; filename="testhero-business-coverage.html"'})
 @app.get('/api/projects/{pid}/releases')
 def releases(pid:str):
     from qa_manager import list_releases
@@ -106,6 +142,7 @@ def release_action(pid:str,rid:str,b:dict):
         if action=='supersede':return m.supersede(pid,rid,data.get('cycle_id'),data)
         if action=='review-instability':return m.review_instability(pid,rid,data)
         if action=='effort':return m.effort(pid,rid,data)
+        if action=='bind-coverage':return m.bind_coverage(pid,rid,data)
         raise service.CoreError(422,'Unknown action')
     except (ValueError,TypeError,KeyError) as exc:raise service.CoreError(422,'Invalid action input: '+str(exc))
 @app.get('/api/projects/{pid}/environment-groups')
