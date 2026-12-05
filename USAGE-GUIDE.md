@@ -844,3 +844,42 @@ Shadow is passive. Dual prints deterministic contextual candidate checks during 
 ## Conversational Dual QA copilot (P9–P12)
 
 A persistent session-linked discussion in the active TestHero/Codex conversation, with a local Workbench transcript/checkpoint bridge, human-reviewed rule candidates, deterministic risk-first recommendations and incremental manual draft test preview/export. The Workbench does not invoke a model. A human starts the observation and authorizes private context handoff; the active model reasons at explicit checkpoints and records assistant drafts. Candidate review is not canonical rule confirmation, test approval or execution authority. See the [Dual copilot guide](references/core/dual-copilot.md). P9–P12 focused tests and synthetic Chromium Dual UI acceptance passed in final CI; actual model reasoning and real-project acceptance remain pending. See [verification](workbench/VERIFICATION-dual-copilot.md).
+
+## Intelligent Auto Explore and test intelligence (P13–P30)
+
+The root [README business journey](README.md#follow-one-application-from-first-test-to-release) extends Aurelia Studio through P30. The retailer is a teaching example, not an executed integration. Reproduce actual repository behavior using [the synthetic fixtures](README.md#try-the-executable-synthetic-fixtures).
+
+Continue the same private project, current discovery, independently reviewed business map and authorized fixture. Prepare exact private JSON contracts from [Auto Explore](references/core/auto-explore.md) and [Test intelligence](references/core/test-intelligence.md); use actual returned IDs/tokens and new output files. The active skill proposes contracts; native logic validates them. Human confirmation flags must reflect explicit decisions.
+
+~~~bash
+python "$TH/workbench/codex_cli.py" intelligence inspect "$PID" "$RID" --confirm-private --out inventory.json
+python "$TH/workbench/codex_cli.py" intelligence campaign-preview "$PID" campaign.json
+python "$TH/workbench/codex_cli.py" intelligence campaign-save "$PID" campaign.json --token "$CAMPAIGN_TOKEN" --confirm
+python "$TH/workbench/codex_cli.py" intelligence campaign-show "$PID" "$CAMPAIGN"
+python "$TH/workbench/codex_cli.py" intelligence reserve-branch "$PID" "$CAMPAIGN" reservation.json --confirm
+~~~
+
+Independently provision/reset the actual fixture (not merely rename it), save the returned exact plan privately, and launch from a human terminal. Supported synthetic writes require separate --confirm-writes authorization and must comply with the exact explorer write policy; no live payments or refund transfers. After actual fixture disposition, attach the exact stopped run.
+
+~~~bash
+python "$TH/workbench/codex_cli.py" explore run "$PID" branch-plan.json --token "$BRANCH_TOKEN" --confirm
+python "$TH/workbench/codex_cli.py" intelligence resolve-branch "$PID" "$CAMPAIGN" "$FIXTURE" disposition.json --confirm
+~~~
+
+Prepare reviewed data levels, independent source-linked expectations and explicit scenario assertion contracts. Preview, review and export complete unapproved drafts:
+
+~~~bash
+python "$TH/workbench/codex_cli.py" intelligence matrix matrix.json --out matrix-result.json
+python "$TH/workbench/codex_cli.py" intelligence oracle oracle.json
+python "$TH/workbench/codex_cli.py" intelligence generate-preview "$PID" generation.json --out generation-preview.json
+python "$TH/workbench/codex_cli.py" intelligence generate-save "$PID" generation.json --token "$GENERATION_TOKEN" --confirm
+python "$TH/workbench/codex_cli.py" intelligence batch-show "$PID" "$BATCH"
+python "$TH/workbench/codex_cli.py" intelligence batch-review "$PID" "$BATCH" batch-review.json --confirm
+python "$TH/workbench/codex_cli.py" intelligence export "$PID" "$BATCH" --confirm-private --out reviewed-drafts.json
+python "$TH/workbench/codex_cli.py" cases "$PID" reviewed-drafts.json --confirm
+~~~
+
+Review source correctness, preconditions, synthetic data, manual steps and cleanup independently. Import persists unapproved cases, not coverage or execution approval. Update and review the canonical business map with exact imported case revisions, assertions and datasets. Approve executable snapshots separately and authorize each run. Mutation/interactive generation stays manual; only supported observed read-only paths compile automatically.
+
+For P30, keep the owner key separate from the tested agent context. See [benchmark contract](references/core/test-intelligence.md#4-validate-effectiveness-independently) and [measured verification](workbench/VERIFICATION-test-intelligence.md). The 71 planned behavioral evaluations remain NOT RUN. Runtime fixture acceptance is not measured AI reasoning or real-project test quality.
+
