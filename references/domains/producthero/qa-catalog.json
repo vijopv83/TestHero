@@ -1,0 +1,1772 @@
+{
+  "schema": 1,
+  "source": {
+    "repository": "vijopv83/ProductHero",
+    "commit": "6f71f48eff6780d15f8b2cfaee1f6b657940cbbe",
+    "license": "Apache-2.0",
+    "license_blob_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+  },
+  "scope": "Local reference data and proposed QA focus only; no runtime ProductHero dependency.",
+  "counts": {
+    "domain": 28,
+    "bfsi": 12,
+    "fund": 20,
+    "business": 16
+  },
+  "source_files": [
+    {
+      "path": "domains/bfsi.md",
+      "sha": "6fd31e24fc136a450624ef014d8440c38ad9912d",
+      "size": 2896
+    },
+    {
+      "path": "domains/private-equity.md",
+      "sha": "16cf82b30ea750de34e6bab1f0f12fcdca050b10",
+      "size": 2485
+    },
+    {
+      "path": "domains/hedge-funds.md",
+      "sha": "53a1c43cbee129cdeccd2ea911ca289869706b96",
+      "size": 2498
+    },
+    {
+      "path": "domains/vision-ai.md",
+      "sha": "a1457e3865e8eeb924e4a4d9472bceb58d58030d",
+      "size": 2706
+    },
+    {
+      "path": "domains/general.md",
+      "sha": "7f8a85f110658feb8ab1bf1f3a12a8bd54298cfd",
+      "size": 1516
+    },
+    {
+      "path": "domains/insurance.md",
+      "sha": "bc1395f36a13ec006b3b01a010907b482b5a7ddd",
+      "size": 2908
+    },
+    {
+      "path": "domains/retail-ecommerce.md",
+      "sha": "36077c532bfab64d3c84b3c96eb339b0963e6f54",
+      "size": 2830
+    },
+    {
+      "path": "domains/education-edtech.md",
+      "sha": "65dd006caa93a0c9dda5e6e04b3dee3e2d82be91",
+      "size": 2851
+    },
+    {
+      "path": "domains/manufacturing.md",
+      "sha": "e0c971ed5a4071cba159f71ee219f52289f76f4c",
+      "size": 2762
+    },
+    {
+      "path": "domains/logistics-supply-chain.md",
+      "sha": "195c025d26a47fae836fb92fa17979ce4b86dd2a",
+      "size": 2796
+    },
+    {
+      "path": "domains/healthcare.md",
+      "sha": "957fd8d8fde813e5e032259b98e0a5154242f8cb",
+      "size": 2921
+    },
+    {
+      "path": "domains/real-estate-construction.md",
+      "sha": "7cbb309376041fcd2d48bd7d5c08774db3de91f4",
+      "size": 2865
+    },
+    {
+      "path": "domains/agriculture-agritech.md",
+      "sha": "596a6e79a8b96a8ed35bea19359a2d73df8b6370",
+      "size": 2843
+    },
+    {
+      "path": "domains/government-public-services.md",
+      "sha": "b37ae9c6fb12e0ea68c74474f8875f583bd7f3a1",
+      "size": 2874
+    },
+    {
+      "path": "domains/hospitality-travel.md",
+      "sha": "929a346880f2553fdd4d7cd2c8bb867c5afb0ca2",
+      "size": 2790
+    },
+    {
+      "path": "business-modules/crm-sales.md",
+      "sha": "bd1648a34f23bed7da18fa97f9160e2304d91370",
+      "size": 2615
+    },
+    {
+      "path": "business-modules/hrms.md",
+      "sha": "183eb2f1329cdb3bc2df531d21e97b19e2217b3a",
+      "size": 2636
+    },
+    {
+      "path": "business-modules/erp-accounting.md",
+      "sha": "6131308cbd40e26e59bd793aea641266bf82153e",
+      "size": 2684
+    },
+    {
+      "path": "business-modules/procurement.md",
+      "sha": "47c795860fdc0aa2d335b6b3aee3d59ef832468d",
+      "size": 2659
+    },
+    {
+      "path": "business-modules/inventory.md",
+      "sha": "2df97cf995355c5e844a89d0ce8dc43e83123cda",
+      "size": 2653
+    },
+    {
+      "path": "business-modules/project-management.md",
+      "sha": "6a70f356e2608d1d3965adea9815eddb0875aae6",
+      "size": 2645
+    },
+    {
+      "path": "business-modules/audit-compliance.md",
+      "sha": "3317fc999a280c71654dbaca47d91d6bf57ab9e0",
+      "size": 2714
+    },
+    {
+      "path": "business-modules/service-management.md",
+      "sha": "3fc134c256f35ec9900d1013fa56b4a384d7a1fa",
+      "size": 2635
+    },
+    {
+      "path": "business-modules/document-management.md",
+      "sha": "aefeb049f1522e2417d66c6a5ded07e81e2ca7c5",
+      "size": 2655
+    },
+    {
+      "path": "business-modules/identity-access.md",
+      "sha": "c2f2bfe87081ae9b2a95cb5c8420d5af8ca67f3d",
+      "size": 2723
+    },
+    {
+      "path": "business-modules/analytics-bi.md",
+      "sha": "cc220467b2a4afe1f652d9a425a6ae54014e0f3d",
+      "size": 2650
+    },
+    {
+      "path": "business-modules/asset-management.md",
+      "sha": "818389308aa5d11f5cfcfc814969f5eb58ff5fa4",
+      "size": 2661
+    },
+    {
+      "path": "business-modules/learning-management.md",
+      "sha": "05e162b037fd458acc701c03aaae3c027fe2f57c",
+      "size": 2653
+    },
+    {
+      "path": "business-modules/customer-engagement.md",
+      "sha": "2a6d32d16e392bdebfc5c5a9aa7fdf376a668ba6",
+      "size": 2631
+    },
+    {
+      "path": "business-modules/booking-scheduling.md",
+      "sha": "173c99bc68d794258f8687b3c71f6bb9534db22d",
+      "size": 2660
+    },
+    {
+      "path": "business-modules/workflow-automation.md",
+      "sha": "b354535aeaa3a2f8b5c690c6e7aa230ea6725062",
+      "size": 2671
+    },
+    {
+      "path": "domains/bfsi/retail-banking.md",
+      "sha": "36377fdcbaee89ece3e7ec3d73572ef28012b1d4",
+      "size": 2722
+    },
+    {
+      "path": "domains/bfsi/nbfc-lending.md",
+      "sha": "44759327a8fa2cb3b96022411e3cf6e73c1c3a63",
+      "size": 2840
+    },
+    {
+      "path": "domains/bfsi/gold-loans.md",
+      "sha": "ca60397b0ed0a04e4b097556e42a24fa6d78d51c",
+      "size": 2843
+    },
+    {
+      "path": "domains/bfsi/microfinance.md",
+      "sha": "b04a0f9e0ea03f59aa49aa35c306836baeeb418d",
+      "size": 2797
+    },
+    {
+      "path": "domains/bfsi/cooperative-institutions.md",
+      "sha": "31f8d71097d10fe2083ab8e5a37573ddde7e7443",
+      "size": 2847
+    },
+    {
+      "path": "domains/bfsi/digital-payments.md",
+      "sha": "e6cafceca679d7301ad700daac4b5619c72afbf5",
+      "size": 2800
+    },
+    {
+      "path": "domains/bfsi/wealth-management.md",
+      "sha": "c98104af8a5966544609774da24a47dfc51bb88c",
+      "size": 2798
+    },
+    {
+      "path": "domains/bfsi/trade-finance.md",
+      "sha": "97fa1c72c3b032dc6ffb5b8953a295db4ac5c024",
+      "size": 2842
+    },
+    {
+      "path": "domains/bfsi/regulatory-technology.md",
+      "sha": "ac989942e49cb3f5f1fe4a9d6b363a2be52a1383",
+      "size": 2894
+    },
+    {
+      "path": "domains/bfsi/risk-management.md",
+      "sha": "6fdaed070c270bb4a345f477f80e5e11f411f0ff",
+      "size": 2777
+    },
+    {
+      "path": "domains/bfsi/financial-audit.md",
+      "sha": "2119d6c967730f93b0b1472a51f3c88502de1c19",
+      "size": 2901
+    },
+    {
+      "path": "domains/bfsi/treasury.md",
+      "sha": "c0c16b58a115d6cdd8b4e256dfd2213fbb515fb6",
+      "size": 2772
+    },
+    {
+      "path": "domains/fund-administration.md",
+      "sha": "125ddfdbed152be82b49f757e09b73c88727f082",
+      "size": 2075
+    },
+    {
+      "path": "domains/fund-administration/fund-setup.md",
+      "sha": "a5c34587d771a0340708a29773f0afb5307eb2fb",
+      "size": 1617
+    },
+    {
+      "path": "domains/fund-administration/investor-relations.md",
+      "sha": "ddc2f6d96911bf19917d26610488d97bfde350b5",
+      "size": 1619
+    },
+    {
+      "path": "domains/fund-administration/investor-onboarding.md",
+      "sha": "98e109c503f3fd1177eeb5a790db47ead119c633",
+      "size": 1635
+    },
+    {
+      "path": "domains/fund-administration/transfer-agency.md",
+      "sha": "bd46e236e65382947cb70273b3b0f097be789035",
+      "size": 1627
+    },
+    {
+      "path": "domains/fund-administration/commitments-closings.md",
+      "sha": "d1b5855e9f30a642393106dc79c1c9752b03715f",
+      "size": 1667
+    },
+    {
+      "path": "domains/fund-administration/capital-calls.md",
+      "sha": "0cb5c317cc68e7e6bc99aa7ddbfae44b0d4108ce",
+      "size": 1637
+    },
+    {
+      "path": "domains/fund-administration/equalization-rebalancing.md",
+      "sha": "a3c841a5062279f4213fe8836a992a15b7e331f7",
+      "size": 1759
+    },
+    {
+      "path": "domains/fund-administration/distributions.md",
+      "sha": "da610ad9c04219df9aa44fbcfbde14657342ff6e",
+      "size": 1653
+    },
+    {
+      "path": "domains/fund-administration/subscriptions-redemptions.md",
+      "sha": "2ffb6164f3d6cc729dc21356bc9a4417645d99b8",
+      "size": 1625
+    },
+    {
+      "path": "domains/fund-administration/fund-accounting.md",
+      "sha": "9cf440dbbae254ed53c9a2f09236913fa17bd6dd",
+      "size": 1607
+    },
+    {
+      "path": "domains/fund-administration/nav-valuation.md",
+      "sha": "e70e09c18cf1a4bbea082047da3c26026ba54650",
+      "size": 1640
+    },
+    {
+      "path": "domains/fund-administration/fees-expenses.md",
+      "sha": "8058e7cbc641d8def1bbbc54d891331d565f65c7",
+      "size": 1619
+    },
+    {
+      "path": "domains/fund-administration/treasury-cash.md",
+      "sha": "7fac1196318a6bed4907e6086277846e53fa729a",
+      "size": 1623
+    },
+    {
+      "path": "domains/fund-administration/portfolio-administration.md",
+      "sha": "24523f5677e2a8cdf5bef65bb735de07ef40bfde",
+      "size": 1655
+    },
+    {
+      "path": "domains/fund-administration/reconciliation.md",
+      "sha": "1ea88340a441b5b55a650456963e976486b3019c",
+      "size": 1601
+    },
+    {
+      "path": "domains/fund-administration/regulatory-compliance.md",
+      "sha": "4dc506f0d501e894d4389cd9b9f4c2914b526eb7",
+      "size": 1662
+    },
+    {
+      "path": "domains/fund-administration/reporting.md",
+      "sha": "a398526157c6a22dd6f1e37059fef420de6fa90c",
+      "size": 1599
+    },
+    {
+      "path": "domains/fund-administration/document-management.md",
+      "sha": "9b96983e208faccb2fe370363e727ff131e99b6c",
+      "size": 1571
+    },
+    {
+      "path": "domains/fund-administration/integration.md",
+      "sha": "09b276a35903b5ccd3792bd648df52494890f2e8",
+      "size": 1735
+    },
+    {
+      "path": "domains/fund-administration/operations-oversight.md",
+      "sha": "a56e95690be4ffe84750cf2f3ca27162ef6c507c",
+      "size": 1613
+    },
+    {
+      "path": "domains/cybersecurity.md",
+      "sha": "847e253862d5bf117ab2f7d141b22d23520dd7a2",
+      "size": 3335
+    },
+    {
+      "path": "domains/telecommunications.md",
+      "sha": "317ddddc49597398924bdc33aa2a78d015a4f13e",
+      "size": 3195
+    },
+    {
+      "path": "domains/energy-utilities.md",
+      "sha": "32279158f22d0a6d9ab45e29d1eae0733ef7fef1",
+      "size": 3216
+    },
+    {
+      "path": "domains/legaltech.md",
+      "sha": "127e61659293f738bf63f2e78398d61f3c8f7af5",
+      "size": 3194
+    },
+    {
+      "path": "domains/pharma-life-sciences.md",
+      "sha": "de12a50fbad73e45a5660dc51b685dac35c01b73",
+      "size": 3351
+    },
+    {
+      "path": "domains/automotive.md",
+      "sha": "76ec5e643b08c5a4178c2b0f2fff1abf263b7e71",
+      "size": 3209
+    },
+    {
+      "path": "domains/media-entertainment.md",
+      "sha": "99576cdf094aa55a96056dd1759a52eb4832fcc6",
+      "size": 3177
+    },
+    {
+      "path": "domains/it-operations.md",
+      "sha": "c45ed82c1c9002f31f0da90ff59661b715147aa7",
+      "size": 3112
+    },
+    {
+      "path": "domains/environmental-esg.md",
+      "sha": "e8761ed7d59df45f577c3a9bf1662951a6f5e94b",
+      "size": 3258
+    },
+    {
+      "path": "domains/nonprofit-ngo.md",
+      "sha": "6b5afe1743bf5db76c9cefac0a3e51d4155dd7cc",
+      "size": 3221
+    },
+    {
+      "path": "domains/professional-services.md",
+      "sha": "0a014aea1f6bd6f93b8147f280b2d8f52c6c2d61",
+      "size": 3144
+    },
+    {
+      "path": "domains/food-beverage.md",
+      "sha": "71a08797e2aaad82f3561a48576ee9e53e9920cb",
+      "size": 3258
+    },
+    {
+      "path": "domains/catalog.json",
+      "sha": "13cb0907306345d192a97375854f8799520f596d",
+      "size": 23279
+    },
+    {
+      "path": "domains/README.md",
+      "sha": "536651a5d05c8d6624328ba2abdaf07b33ca0a3a",
+      "size": 7272
+    },
+    {
+      "path": "ATTRIBUTION.md",
+      "sha": "eab0beca6665dc5ab28ec729ebcc1e375d31d36e",
+      "size": 3833
+    }
+  ],
+  "packs": [
+    {
+      "id": "DOM-01",
+      "kind": "domain",
+      "name": "BFSI",
+      "path": "domains/bfsi.md",
+      "source_blob_sha": "6fd31e24fc136a450624ef014d8440c38ad9912d",
+      "parent": null,
+      "core_packs": [
+        "banking-lending.md",
+        "kyc-aml-privacy.md",
+        "audit-grc.md",
+        "payments.md"
+      ],
+      "qa_focus": [
+        "Invalid identity/duplicate application",
+        "independent balance and interest checks",
+        "maker-checker and branch restriction",
+        "overdue and ATR states"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-02",
+      "kind": "domain",
+      "name": "Private Equity & VC",
+      "path": "domains/private-equity.md",
+      "source_blob_sha": "16cf82b30ea750de34e6bab1f0f12fcdca050b10",
+      "parent": null,
+      "core_packs": [
+        "fund-administration.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Initial/subsequent closing and late investor",
+        "catch-up waiver vs charged interest",
+        "remaining commitment, rounding and investor ledger"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-03",
+      "kind": "domain",
+      "name": "Hedge Funds",
+      "path": "domains/hedge-funds.md",
+      "source_blob_sha": "53a1c43cbee129cdeccd2ea911ca289869706b96",
+      "parent": null,
+      "core_packs": [
+        "fund-administration.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Dealing cutoff and partial redemption",
+        "stale valuation and NAV restatement",
+        "high-water mark, fees and share-class separation"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-04",
+      "kind": "domain",
+      "name": "Vision AI",
+      "path": "domains/vision-ai.md",
+      "source_blob_sha": "a1457e3865e8eeb924e4a4d9472bceb58d58030d",
+      "parent": null,
+      "core_packs": [
+        "vision-ai.md",
+        "ai-agents.md"
+      ],
+      "qa_focus": [
+        "Disconnect/occlusion/recovery",
+        "event identity, time skew and evidence retention",
+        "measured false alarms, missed events and review latency using approved labelled data"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-05",
+      "kind": "domain",
+      "name": "General",
+      "path": "domains/general.md",
+      "source_blob_sha": "7f8a85f110658feb8ab1bf1f3a12a8bd54298cfd",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Role/state permissions, main and exception paths, retry, persistence and recovery",
+        "define project-specific oracles"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-06",
+      "kind": "domain",
+      "name": "Insurance",
+      "path": "domains/insurance.md",
+      "source_blob_sha": "bc1395f36a13ec006b3b01a010907b482b5a7ddd",
+      "parent": null,
+      "core_packs": [
+        "insurance.md"
+      ],
+      "qa_focus": [
+        "Coverage/eligibility dates",
+        "endorsements and premium/claim reconciliation",
+        "denied claim and reopen authority"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-07",
+      "kind": "domain",
+      "name": "Retail & E-commerce",
+      "path": "domains/retail-ecommerce.md",
+      "source_blob_sha": "36077c532bfab64d3c84b3c96eb339b0963e6f54",
+      "parent": null,
+      "core_packs": [
+        "commerce.md",
+        "payments.md"
+      ],
+      "qa_focus": [
+        "Concurrent stock reservation",
+        "promotion and tax/price snapshot",
+        "partial shipment and refund reconciliation"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-08",
+      "kind": "domain",
+      "name": "Education & EdTech",
+      "path": "domains/education-edtech.md",
+      "source_blob_sha": "65dd006caa93a0c9dda5e6e04b3dee3e2d82be91",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Prerequisite/enrollment restrictions",
+        "score and retake boundaries",
+        "completion and certificate entitlement"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-09",
+      "kind": "domain",
+      "name": "Manufacturing",
+      "path": "domains/manufacturing.md",
+      "source_blob_sha": "e0c971ed5a4071cba159f71ee219f52289f76f4c",
+      "parent": null,
+      "core_packs": [
+        "accounting-erp.md",
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "BOM version and material quantities",
+        "lot traceability",
+        "inspection fail, rework and scrap approval"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-10",
+      "kind": "domain",
+      "name": "Logistics & Supply Chain",
+      "path": "domains/logistics-supply-chain.md",
+      "source_blob_sha": "195c025d26a47fae836fb92fa17979ce4b86dd2a",
+      "parent": null,
+      "core_packs": [
+        "commerce.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Duplicate scans and custody transitions",
+        "unit conversion/stock reconciliation",
+        "failed delivery and proof ownership"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-11",
+      "kind": "domain",
+      "name": "Healthcare",
+      "path": "domains/healthcare.md",
+      "source_blob_sha": "957fd8d8fde813e5e032259b98e0a5154242f8cb",
+      "parent": null,
+      "core_packs": [
+        "healthcare.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Wrong-patient selection and restricted records",
+        "clinician sign-off",
+        "urgency and billing workflow",
+        "never invent clinical policy"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-12",
+      "kind": "domain",
+      "name": "Real Estate & Construction",
+      "path": "domains/real-estate-construction.md",
+      "source_blob_sha": "7cbb309376041fcd2d48bd7d5c08774db3de91f4",
+      "parent": null,
+      "core_packs": [
+        "accounting-erp.md",
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Lease dates/deposits and rent",
+        "variation approval",
+        "milestone/measurement evidence and retainage"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-13",
+      "kind": "domain",
+      "name": "Agriculture & AgriTech",
+      "path": "domains/agriculture-agritech.md",
+      "source_blob_sha": "596a6e79a8b96a8ed35bea19359a2d73df8b6370",
+      "parent": null,
+      "core_packs": [
+        "accounting-erp.md",
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Grade, tare and moisture policy boundaries",
+        "lot/member identity",
+        "independently calculated produce settlement"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-14",
+      "kind": "domain",
+      "name": "Government & Public Services",
+      "path": "domains/government-public-services.md",
+      "source_blob_sha": "b37ae9c6fb12e0ea68c74474f8875f583bd7f3a1",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Eligibility source and authority",
+        "deadline/fee waiver",
+        "appeal and protected evidence access"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-15",
+      "kind": "domain",
+      "name": "Hospitality & Travel",
+      "path": "domains/hospitality-travel.md",
+      "source_blob_sha": "929a346880f2553fdd4d7cd2c8bb867c5afb0ca2",
+      "parent": null,
+      "core_packs": [
+        "commerce.md",
+        "payments.md"
+      ],
+      "qa_focus": [
+        "Concurrent reservation and expired hold",
+        "no-show/cancellation",
+        "rate snapshot and deposit/refund"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-01",
+      "kind": "business",
+      "name": "CRM & Sales",
+      "path": "business-modules/crm-sales.md",
+      "source_blob_sha": "bd1648a34f23bed7da18fa97f9160e2304d91370",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md",
+        "commerce.md"
+      ],
+      "qa_focus": [
+        "Duplicate lead, owner reassignment and stage guard",
+        "quote version and discount approval",
+        "pipeline forecast reconciles"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-02",
+      "kind": "business",
+      "name": "HRMS",
+      "path": "business-modules/hrms.md",
+      "source_blob_sha": "183eb2f1329cdb3bc2df531d21e97b19e2217b3a",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Employment and pay period, leave balance and approval",
+        "access after exit",
+        "privacy and payroll handoff"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-03",
+      "kind": "business",
+      "name": "ERP & Accounting",
+      "path": "business-modules/erp-accounting.md",
+      "source_blob_sha": "6131308cbd40e26e59bd793aea641266bf82153e",
+      "parent": null,
+      "core_packs": [
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Independent balanced postings",
+        "entity/currency/period lock",
+        "reversals and duplicate import"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-04",
+      "kind": "business",
+      "name": "Procurement",
+      "path": "business-modules/procurement.md",
+      "source_blob_sha": "47c795860fdc0aa2d335b6b3aee3d59ef832468d",
+      "parent": null,
+      "core_packs": [
+        "accounting-erp.md",
+        "commerce.md"
+      ],
+      "qa_focus": [
+        "Vendor eligibility and approval",
+        "PO amendment/quantity units",
+        "receipt/invoice match within approved tolerance"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-05",
+      "kind": "business",
+      "name": "Inventory",
+      "path": "business-modules/inventory.md",
+      "source_blob_sha": "2df97cf995355c5e844a89d0ce8dc43e83123cda",
+      "parent": null,
+      "core_packs": [
+        "commerce.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Lot/serial, units and reserved vs available quantity",
+        "concurrent issue/transfer, negative stock and adjustment authorization"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-06",
+      "kind": "business",
+      "name": "Project Management",
+      "path": "business-modules/project-management.md",
+      "source_blob_sha": "6a70f356e2608d1d3965adea9815eddb0875aae6",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Dependency and milestone gates",
+        "baseline revision and change approval",
+        "ownership and actual vs planned"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-07",
+      "kind": "business",
+      "name": "Audit & Compliance",
+      "path": "business-modules/audit-compliance.md",
+      "source_blob_sha": "3317fc999a280c71654dbaca47d91d6bf57ab9e0",
+      "parent": null,
+      "core_packs": [
+        "audit-grc.md"
+      ],
+      "qa_focus": [
+        "Scope/control applicability",
+        "evidence and priority",
+        "response deadline, retest and independent closure"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-08",
+      "kind": "business",
+      "name": "Service Management",
+      "path": "business-modules/service-management.md",
+      "source_blob_sha": "3fc134c256f35ec9900d1013fa56b4a384d7a1fa",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Priority/SLA calendar and paused time",
+        "assignment/escalation",
+        "resolution, customer confirmation and reopen"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-09",
+      "kind": "business",
+      "name": "Document Management",
+      "path": "business-modules/document-management.md",
+      "source_blob_sha": "aefeb049f1522e2417d66c6a5ded07e81e2ca7c5",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Version uniqueness, review and publication",
+        "access/revocation",
+        "legal hold and retention"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-10",
+      "kind": "business",
+      "name": "Identity & Access",
+      "path": "business-modules/identity-access.md",
+      "source_blob_sha": "c2f2bfe87081ae9b2a95cb5c8420d5af8ca67f3d",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Role/tenant scope and separation of duties",
+        "grant expiry/revocation and stale session",
+        "consent purpose distinct"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-11",
+      "kind": "business",
+      "name": "Analytics & BI",
+      "path": "business-modules/analytics-bi.md",
+      "source_blob_sha": "cc220467b2a4afe1f652d9a425a6ae54014e0f3d",
+      "parent": null,
+      "core_packs": [
+        "accounting-erp.md",
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Approved denominator, grain and time/currency filters",
+        "drill-down and export tie-out",
+        "missing/stale data and row access"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-12",
+      "kind": "business",
+      "name": "Asset Management",
+      "path": "business-modules/asset-management.md",
+      "source_blob_sha": "818389308aa5d11f5cfcfc814969f5eb58ff5fa4",
+      "parent": null,
+      "core_packs": [
+        "accounting-erp.md",
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Asset identity and ownership/location",
+        "maintenance status",
+        "authorized transfer/disposal and depreciation if approved"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-13",
+      "kind": "business",
+      "name": "Learning Management",
+      "path": "business-modules/learning-management.md",
+      "source_blob_sha": "05e162b037fd458acc701c03aaae3c027fe2f57c",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Course version, enrollment/prerequisite and attempt limit",
+        "independent score and completion/certificate"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-14",
+      "kind": "business",
+      "name": "Customer Engagement",
+      "path": "business-modules/customer-engagement.md",
+      "source_blob_sha": "2a6d32d16e392bdebfc5c5a9aa7fdf376a668ba6",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Invite/session visibility and consent/anonymity",
+        "duplicate voting, moderation and publication/retention"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-15",
+      "kind": "business",
+      "name": "Booking & Scheduling",
+      "path": "business-modules/booking-scheduling.md",
+      "source_blob_sha": "173c99bc68d794258f8687b3c71f6bb9534db22d",
+      "parent": null,
+      "core_packs": [
+        "commerce.md",
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Slot capacity and concurrent hold",
+        "timezone/expiry",
+        "reschedule/cancel and waitlist consistency"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BIZ-16",
+      "kind": "business",
+      "name": "Workflow Automation",
+      "path": "business-modules/workflow-automation.md",
+      "source_blob_sha": "b354535aeaa3a2f8b5c690c6e7aa230ea6725062",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md",
+        "audit-grc.md"
+      ],
+      "qa_focus": [
+        "Trigger and guard, assignment and role",
+        "idempotent retries, escalation and complete transition history"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BFSI-01",
+      "kind": "bfsi",
+      "name": "Retail banking",
+      "path": "domains/bfsi/retail-banking.md",
+      "source_blob_sha": "36377fdcbaee89ece3e7ec3d73572ef28012b1d4",
+      "parent": "DOM-01",
+      "core_packs": [
+        "banking-lending.md",
+        "payments.md"
+      ],
+      "qa_focus": [
+        "Account eligibility and closure guards",
+        "holds/available balance, value dates, limits",
+        "reversal and ledger"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BFSI-02",
+      "kind": "bfsi",
+      "name": "NBFC lending",
+      "path": "domains/bfsi/nbfc-lending.md",
+      "source_blob_sha": "44759327a8fa2cb3b96022411e3cf6e73c1c3a63",
+      "parent": "DOM-01",
+      "core_packs": [
+        "banking-lending.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Eligibility and sanction authority",
+        "independently computed interest/schedule/DPD",
+        "prepayment, arrears and restructuring"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BFSI-03",
+      "kind": "bfsi",
+      "name": "Gold loans",
+      "path": "domains/bfsi/gold-loans.md",
+      "source_blob_sha": "ca60397b0ed0a04e4b097556e42a24fa6d78d51c",
+      "parent": "DOM-01",
+      "core_packs": [
+        "banking-lending.md",
+        "audit-grc.md"
+      ],
+      "qa_focus": [
+        "Gross/net weight, stone deduction, purity, approved rate and LTV",
+        "sealed packet identity/weight vs opened purity check",
+        "dual custody, release/auction authority"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BFSI-04",
+      "kind": "bfsi",
+      "name": "Microfinance",
+      "path": "domains/bfsi/microfinance.md",
+      "source_blob_sha": "b04a0f9e0ea03f59aa49aa35c306836baeeb418d",
+      "parent": "DOM-01",
+      "core_packs": [
+        "banking-lending.md",
+        "payments.md"
+      ],
+      "qa_focus": [
+        "Approved household/affordability and group vs individual policy",
+        "receipt uniqueness and meeting/date boundaries",
+        "hardship and conduct"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BFSI-05",
+      "kind": "bfsi",
+      "name": "Co-operative institutions",
+      "path": "domains/bfsi/cooperative-institutions.md",
+      "source_blob_sha": "31f8d71097d10fe2083ab8e5a37573ddde7e7443",
+      "parent": "DOM-01",
+      "core_packs": [
+        "banking-lending.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Membership/bylaw eligibility",
+        "share/savings ledger",
+        "authorized voting/loan/service and exit settlement"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BFSI-06",
+      "kind": "bfsi",
+      "name": "Digital payments",
+      "path": "domains/bfsi/digital-payments.md",
+      "source_blob_sha": "e6cafceca679d7301ad700daac4b5619c72afbf5",
+      "parent": "DOM-01",
+      "core_packs": [
+        "payments.md"
+      ],
+      "qa_focus": [
+        "Unique rail reference and idempotency",
+        "pending/failed/reversed states",
+        "cutoff, settlement/dispute reconciliation"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BFSI-07",
+      "kind": "bfsi",
+      "name": "Wealth management",
+      "path": "domains/bfsi/wealth-management.md",
+      "source_blob_sha": "c98104af8a5966544609774da24a47dfc51bb88c",
+      "parent": "DOM-01",
+      "core_packs": [
+        "accounting-erp.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Mandate and product eligibility/suitability",
+        "fee/valuation checks",
+        "approval, conflicts and portfolio visibility"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BFSI-08",
+      "kind": "bfsi",
+      "name": "Trade finance",
+      "path": "domains/bfsi/trade-finance.md",
+      "source_blob_sha": "97fa1c72c3b032dc6ffb5b8953a295db4ac5c024",
+      "parent": "DOM-01",
+      "core_packs": [
+        "banking-lending.md",
+        "payments.md"
+      ],
+      "qa_focus": [
+        "Instrument limit and expiry",
+        "document discrepancy and amendment authority",
+        "currency settlement and duplicate presentation"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BFSI-09",
+      "kind": "bfsi",
+      "name": "Regulatory technology",
+      "path": "domains/bfsi/regulatory-technology.md",
+      "source_blob_sha": "ac989942e49cb3f5f1fe4a9d6b363a2be52a1383",
+      "parent": "DOM-01",
+      "core_packs": [
+        "kyc-aml-privacy.md",
+        "audit-grc.md"
+      ],
+      "qa_focus": [
+        "KYC/AML/consent lifecycle, screening case ownership and evidence",
+        "expiry/withdrawal and reporting only per approved applicability"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BFSI-10",
+      "kind": "bfsi",
+      "name": "Risk management",
+      "path": "domains/bfsi/risk-management.md",
+      "source_blob_sha": "6fdaed070c270bb4a345f477f80e5e11f411f0ff",
+      "parent": "DOM-01",
+      "core_packs": [
+        "audit-grc.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Approved risk taxonomy/impact matrix",
+        "exposure and threshold boundaries",
+        "mitigation, ownership and escalation"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BFSI-11",
+      "kind": "bfsi",
+      "name": "Financial audit",
+      "path": "domains/bfsi/financial-audit.md",
+      "source_blob_sha": "2119d6c967730f93b0b1472a51f3c88502de1c19",
+      "parent": "DOM-01",
+      "core_packs": [
+        "audit-grc.md",
+        "banking-lending.md"
+      ],
+      "qa_focus": [
+        "RBIA applicability vs conventional",
+        "evidence-backed priority/SLA",
+        "spot rectification, ATR, independent retest/closure and prior findings"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "BFSI-12",
+      "kind": "bfsi",
+      "name": "Treasury",
+      "path": "domains/bfsi/treasury.md",
+      "source_blob_sha": "c0c16b58a115d6cdd8b4e256dfd2213fbb515fb6",
+      "parent": "DOM-01",
+      "core_packs": [
+        "accounting-erp.md",
+        "payments.md"
+      ],
+      "qa_focus": [
+        "Available cash and currency/value date",
+        "deal limit and authorization",
+        "duplicate settlement and reconciliation"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-16",
+      "kind": "domain",
+      "name": "Fund Administration",
+      "path": "domains/fund-administration.md",
+      "source_blob_sha": "125ddfdbed152be82b49f757e09b73c88727f082",
+      "parent": null,
+      "core_packs": [
+        "fund-administration.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Fund/entity/class/investor isolation",
+        "approved task routing",
+        "accounting source and reconciliation",
+        "compose only applicable FA overlays"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-01",
+      "kind": "fund",
+      "name": "Fund setup",
+      "path": "domains/fund-administration/fund-setup.md",
+      "source_blob_sha": "a5c34587d771a0340708a29773f0afb5307eb2fb",
+      "parent": "DOM-16",
+      "core_packs": [
+        "fund-administration.md",
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Duplicate fund/class identity",
+        "approved legal structure/currency",
+        "deny unauthorized activation and cross-fund switching"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-02",
+      "kind": "fund",
+      "name": "Investor relations",
+      "path": "domains/fund-administration/investor-relations.md",
+      "source_blob_sha": "ddc2f6d96911bf19917d26610488d97bfde350b5",
+      "parent": "DOM-16",
+      "core_packs": [
+        "fund-administration.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Prospect duplicate and ownership",
+        "consent/invitation",
+        "restricted fund and unapproved disclosure"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-03",
+      "kind": "fund",
+      "name": "Investor onboarding",
+      "path": "domains/fund-administration/investor-onboarding.md",
+      "source_blob_sha": "98e109c503f3fd1177eeb5a790db47ead119c633",
+      "parent": "DOM-16",
+      "core_packs": [
+        "fund-administration.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Document version and KYC completeness",
+        "reject/resubmit vs admit",
+        "isolation and duplicate investor"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-04",
+      "kind": "fund",
+      "name": "Transfer agency",
+      "path": "domains/fund-administration/transfer-agency.md",
+      "source_blob_sha": "bd46e236e65382947cb70273b3b0f097be789035",
+      "parent": "DOM-16",
+      "core_packs": [
+        "fund-administration.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Holdings cap and transfer effective date",
+        "class restriction",
+        "duplicate posting and register reconciliation"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-05",
+      "kind": "fund",
+      "name": "Commitments & closings",
+      "path": "domains/fund-administration/commitments-closings.md",
+      "source_blob_sha": "d1b5855e9f30a642393106dc79c1c9752b03715f",
+      "parent": "DOM-16",
+      "core_packs": [
+        "fund-administration.md"
+      ],
+      "qa_focus": [
+        "Original/additional/adjusted commitment",
+        "initial/subsequent/rolling admission basis",
+        "late admission, effective dates and cap",
+        "closing is not automatically funding"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-06",
+      "kind": "fund",
+      "name": "Capital calls",
+      "path": "domains/fund-administration/capital-calls.md",
+      "source_blob_sha": "0cb5c317cc68e7e6bc99aa7ddbfae44b0d4108ce",
+      "parent": "DOM-16",
+      "core_packs": [
+        "fund-administration.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Allocation eligibility/exclusion, cap and rounding residual",
+        "separate approved call, notice and receipts",
+        "duplicate notice, partial funding and past due"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-07",
+      "kind": "fund",
+      "name": "Equalization & rebalancing",
+      "path": "domains/fund-administration/equalization-rebalancing.md",
+      "source_blob_sha": "a3c841a5062279f4213fe8836a992a15b7e331f7",
+      "parent": "DOM-16",
+      "core_packs": [
+        "fund-administration.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Deemed/rolling catch-up vs prior-investor reallocation",
+        "approved principal, interest, waiver and offset",
+        "compare before/after investor ledger and residual"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-08",
+      "kind": "fund",
+      "name": "Distributions",
+      "path": "domains/fund-administration/distributions.md",
+      "source_blob_sha": "da610ad9c04219df9aa44fbcfbde14657342ff6e",
+      "parent": "DOM-16",
+      "core_packs": [
+        "fund-administration.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Approved waterfall tiers, available cash and recallability",
+        "withholding/rounding",
+        "rejected notice, settlement mismatch"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-09",
+      "kind": "fund",
+      "name": "Subscriptions & redemptions",
+      "path": "domains/fund-administration/subscriptions-redemptions.md",
+      "source_blob_sha": "2ffb6164f3d6cc729dc21356bc9a4417645d99b8",
+      "parent": "DOM-16",
+      "core_packs": [
+        "fund-administration.md"
+      ],
+      "qa_focus": [
+        "Cutoff/timezone and stale NAV",
+        "class/series, gates and lockup",
+        "partial redemption and units/settlement"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-10",
+      "kind": "fund",
+      "name": "Fund accounting",
+      "path": "domains/fund-administration/fund-accounting.md",
+      "source_blob_sha": "9cf440dbbae254ed53c9a2f09236913fa17bd6dd",
+      "parent": "DOM-16",
+      "core_packs": [
+        "accounting-erp.md",
+        "fund-administration.md"
+      ],
+      "qa_focus": [
+        "Balanced journal and source IDs",
+        "period lock and reversal",
+        "duplicate postings and currency reconciliation"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-11",
+      "kind": "fund",
+      "name": "NAV & valuation",
+      "path": "domains/fund-administration/nav-valuation.md",
+      "source_blob_sha": "e70e09c18cf1a4bbea082047da3c26026ba54650",
+      "parent": "DOM-16",
+      "core_packs": [
+        "fund-administration.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Price source/effectivity and FX/accrual",
+        "class NAV independently recalculated",
+        "unapproved override, missing positions and restatement"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-12",
+      "kind": "fund",
+      "name": "Fees & expenses",
+      "path": "domains/fund-administration/fees-expenses.md",
+      "source_blob_sha": "8058e7cbc641d8def1bbbc54d891331d565f65c7",
+      "parent": "DOM-16",
+      "core_packs": [
+        "fund-administration.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Fee basis, period, approved hurdles/high-water mark where relevant",
+        "change/waiver/duplicate and accrual/ledger tie"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-13",
+      "kind": "fund",
+      "name": "Treasury & cash",
+      "path": "domains/fund-administration/treasury-cash.md",
+      "source_blob_sha": "7fac1196318a6bed4907e6086277846e53fa729a",
+      "parent": "DOM-16",
+      "core_packs": [
+        "payments.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Cash availability, currency/cutoff/beneficiary",
+        "independent approval",
+        "failed/duplicate payment and bank match"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-14",
+      "kind": "fund",
+      "name": "Portfolio administration",
+      "path": "domains/fund-administration/portfolio-administration.md",
+      "source_blob_sha": "24523f5677e2a8cdf5bef65bb735de07ef40bfde",
+      "parent": "DOM-16",
+      "core_packs": [
+        "fund-administration.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Instrument/position identity",
+        "transaction granularity and corporate action",
+        "stale price, missing/duplicate trade and position reconciliation"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-15",
+      "kind": "fund",
+      "name": "Reconciliation",
+      "path": "domains/fund-administration/reconciliation.md",
+      "source_blob_sha": "1ea88340a441b5b55a650456963e976486b3019c",
+      "parent": "DOM-16",
+      "core_packs": [
+        "accounting-erp.md",
+        "payments.md"
+      ],
+      "qa_focus": [
+        "Matching keys, tolerance and period",
+        "duplicate/unmatched/stale inputs",
+        "authorized adjustment and reproducible break resolution"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-16",
+      "kind": "fund",
+      "name": "Regulatory compliance",
+      "path": "domains/fund-administration/regulatory-compliance.md",
+      "source_blob_sha": "4dc506f0d501e894d4389cd9b9f4c2914b526eb7",
+      "parent": "DOM-16",
+      "core_packs": [
+        "audit-grc.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Jurisdiction/entity applicability",
+        "obligation deadline and evidence",
+        "no unapproved report or overdue remediation closure"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-17",
+      "kind": "fund",
+      "name": "Reporting",
+      "path": "domains/fund-administration/reporting.md",
+      "source_blob_sha": "a398526157c6a22dd6f1e37059fef420de6fa90c",
+      "parent": "DOM-16",
+      "core_packs": [
+        "accounting-erp.md",
+        "fund-administration.md"
+      ],
+      "qa_focus": [
+        "Fund/class/period/currency context",
+        "source totals and lineage",
+        "unauthorized publication and restatement"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-18",
+      "kind": "fund",
+      "name": "Document management",
+      "path": "domains/fund-administration/document-management.md",
+      "source_blob_sha": "9b96983e208faccb2fe370363e727ff131e99b6c",
+      "parent": "DOM-16",
+      "core_packs": [
+        "enterprise-saas.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Recipient/fund scope, version and approval",
+        "revoked access, duplicate issue, retention and supersession"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-19",
+      "kind": "fund",
+      "name": "Integration",
+      "path": "domains/fund-administration/integration.md",
+      "source_blob_sha": "09b276a35903b5ccd3792bd648df52494890f2e8",
+      "parent": "DOM-16",
+      "core_packs": [
+        "fund-administration.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Fund-specific source-of-truth mapping and transaction vs report grain",
+        "schema drift, stale/duplicate imports, retry and reconciliation"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "FA-20",
+      "kind": "fund",
+      "name": "Fund operations oversight",
+      "path": "domains/fund-administration/operations-oversight.md",
+      "source_blob_sha": "a56e95690be4ffe84750cf2f3ca27162ef6c507c",
+      "parent": "DOM-16",
+      "core_packs": [
+        "audit-grc.md",
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Fund-scoped assignment and checklist completeness",
+        "SLA and independent review",
+        "unauthorized close/reopen"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-17",
+      "kind": "domain",
+      "name": "Cybersecurity",
+      "path": "domains/cybersecurity.md",
+      "source_blob_sha": "847e253862d5bf117ab2f7d141b22d23520dd7a2",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md",
+        "ai-agents.md"
+      ],
+      "qa_focus": [
+        "Synthetic duplicate alerts, severity and evidence lineage",
+        "incident routing and role restrictions",
+        "no live containment or attacks"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-18",
+      "kind": "domain",
+      "name": "Telecommunications",
+      "path": "domains/telecommunications.md",
+      "source_blob_sha": "317ddddc49597398924bdc33aa2a78d015a4f13e",
+      "parent": null,
+      "core_packs": [
+        "accounting-erp.md",
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Plan effectivity and usage/proration",
+        "retry without duplicate activation",
+        "billing reconciliation and suspension authority"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-19",
+      "kind": "domain",
+      "name": "Energy & Utilities",
+      "path": "domains/energy-utilities.md",
+      "source_blob_sha": "32279158f22d0a6d9ab45e29d1eae0733ef7fef1",
+      "parent": null,
+      "core_packs": [
+        "accounting-erp.md",
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Meter multiplier/rollover and approved tariff bands",
+        "estimates vs readings",
+        "billing correction and authorized service exceptions"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-20",
+      "kind": "domain",
+      "name": "LegalTech",
+      "path": "domains/legaltech.md",
+      "source_blob_sha": "127e61659293f738bf63f2e78398d61f3c8f7af5",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Matter conflict review, legal hold and document versions",
+        "deadline and restricted access",
+        "no live filing or legal conclusion"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-21",
+      "kind": "domain",
+      "name": "Pharma & Life Sciences",
+      "path": "domains/pharma-life-sciences.md",
+      "source_blob_sha": "de12a50fbad73e45a5660dc51b685dac35c01b73",
+      "parent": null,
+      "core_packs": [
+        "healthcare.md",
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Sample/batch traceability, SOP version and deviation",
+        "quality disposition and correction audit",
+        "no clinical or quality certification"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-22",
+      "kind": "domain",
+      "name": "Automotive",
+      "path": "domains/automotive.md",
+      "source_blob_sha": "76ec5e643b08c5a4178c2b0f2fff1abf263b7e71",
+      "parent": null,
+      "core_packs": [
+        "commerce.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "VIN identity",
+        "revised estimate authorization",
+        "parts availability/issue and warranty exceptions",
+        "no vehicle actuation"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-23",
+      "kind": "domain",
+      "name": "Media & Entertainment",
+      "path": "domains/media-entertainment.md",
+      "source_blob_sha": "99576cdf094aa55a96056dd1759a52eb4832fcc6",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md",
+        "commerce.md"
+      ],
+      "qa_focus": [
+        "Rights territory/expiry and entitlement",
+        "editorial review",
+        "scheduled publication and takedown",
+        "accessibility"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-24",
+      "kind": "domain",
+      "name": "IT Operations",
+      "path": "domains/it-operations.md",
+      "source_blob_sha": "c45ed82c1c9002f31f0da90ff59661b715147aa7",
+      "parent": null,
+      "core_packs": [
+        "enterprise-saas.md",
+        "audit-grc.md"
+      ],
+      "qa_focus": [
+        "Incident/change separation",
+        "SLA pause and approved window",
+        "rollback/recovery evidence",
+        "no actual deployment"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-25",
+      "kind": "domain",
+      "name": "Environmental & ESG",
+      "path": "domains/environmental-esg.md",
+      "source_blob_sha": "e8761ed7d59df45f577c3a9bf1662951a6f5e94b",
+      "parent": null,
+      "core_packs": [
+        "accounting-erp.md",
+        "audit-grc.md"
+      ],
+      "qa_focus": [
+        "Metric boundary and factor version",
+        "unit conversion and missing data",
+        "independent totals, review and restatement"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-26",
+      "kind": "domain",
+      "name": "Nonprofit & NGO",
+      "path": "domains/nonprofit-ngo.md",
+      "source_blob_sha": "6b5afe1743bf5db76c9cefac0a3e51d4155dd7cc",
+      "parent": null,
+      "core_packs": [
+        "accounting-erp.md",
+        "kyc-aml-privacy.md"
+      ],
+      "qa_focus": [
+        "Restricted grant and eligible expenditure",
+        "duplicate donations",
+        "beneficiary confidentiality and reconciliation"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-27",
+      "kind": "domain",
+      "name": "Professional Services",
+      "path": "domains/professional-services.md",
+      "source_blob_sha": "0a014aea1f6bd6f93b8147f280b2d8f52c6c2d61",
+      "parent": null,
+      "core_packs": [
+        "accounting-erp.md",
+        "enterprise-saas.md"
+      ],
+      "qa_focus": [
+        "Rate effectivity and nonbillable time",
+        "duplicate/overlap and scope changes",
+        "invoice and utilization reconciliation"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "DOM-28",
+      "kind": "domain",
+      "name": "Food & Beverage",
+      "path": "domains/food-beverage.md",
+      "source_blob_sha": "71a08797e2aaad82f3561a48576ee9e53e9920cb",
+      "parent": null,
+      "core_packs": [
+        "commerce.md",
+        "accounting-erp.md"
+      ],
+      "qa_focus": [
+        "Modifiers and availability",
+        "allergen uncertainty and held/expired lot",
+        "cancellation/refund and shift totals"
+      ],
+      "status": "PROPOSED"
+    }
+  ]
+}

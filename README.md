@@ -1,6 +1,10 @@
 # TestHero v0.17 — Standalone Guided Tester & Test Reports
 A standalone, selectively loaded agent skill for requirements review, risk-based test design, execution, automation, domain modelling and release assessment. No other agent skill is required. Actual test execution depends on available tools and authorization.
 
+## Extended domain knowledge
+
+The original 12 QA domain packs remain intact. TestHero also includes **76 local ProductHero-derived domain references**: 28 industries, 12 BFSI specializations, 20 Fund Administration specializations and 16 cross-domain business modules. See [domain routing](references/domains/index.md) and [QA-focused extended catalogue](references/domains/producthero/QA-GUIDE.md). The reference snapshot is pinned to an upstream commit and checked by the local validator. Select relevant packs only, turn their business rules and workflows into proposed positive/negative/boundary and role/state cases, verify independent expectations and obtain human approval before execution. These are knowledge references, not 76 pre-executed automation suites or regulatory certification. No ProductHero dependency, external skill, API token or runtime network lookup is introduced.
+
 ## Quick start — first-time Guided Tester
 
 1. From the cloned repository root run `python3 scripts/install.py` (or from an extracted ZIP parent run `python3 testhero/scripts/install.py`) (use `--upgrade` only for an existing installation; backup is automatic, but move any legacy DB/evidence outside the skill first). The installer copies files only; it does not install libraries or invoke models.

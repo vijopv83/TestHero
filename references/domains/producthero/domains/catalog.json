@@ -1,0 +1,1038 @@
+{
+  "schema": 1,
+  "packs": [
+    {
+      "id": "DOM-01",
+      "kind": "domain",
+      "name": "BFSI",
+      "path": "domains/bfsi.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "DOM-02",
+      "kind": "domain",
+      "name": "Private Equity & VC",
+      "path": "domains/private-equity.md",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-110",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "DOM-03",
+      "kind": "domain",
+      "name": "Hedge Funds",
+      "path": "domains/hedge-funds.md",
+      "mode": "Operate",
+      "direction": "Portfolio lens",
+      "components": [
+        "PH-104",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "DOM-04",
+      "kind": "domain",
+      "name": "Vision AI",
+      "path": "domains/vision-ai.md",
+      "mode": "Operate",
+      "direction": "Signal room",
+      "components": [
+        "PH-112",
+        "PH-113"
+      ]
+    },
+    {
+      "id": "DOM-05",
+      "kind": "domain",
+      "name": "General",
+      "path": "domains/general.md",
+      "mode": "Operate",
+      "direction": "Guided setup",
+      "components": [
+        "PH-104",
+        "PH-105"
+      ]
+    },
+    {
+      "id": "DOM-06",
+      "kind": "domain",
+      "name": "Insurance",
+      "path": "domains/insurance.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "DOM-07",
+      "kind": "domain",
+      "name": "Retail & E-commerce",
+      "path": "domains/retail-ecommerce.md",
+      "mode": "Operate",
+      "direction": "Local commerce",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-105"
+      ]
+    },
+    {
+      "id": "DOM-08",
+      "kind": "domain",
+      "name": "Education & EdTech",
+      "path": "domains/education-edtech.md",
+      "mode": "Read",
+      "direction": "Editorial field guide",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-105",
+        "PH-107"
+      ]
+    },
+    {
+      "id": "DOM-09",
+      "kind": "domain",
+      "name": "Manufacturing",
+      "path": "domains/manufacturing.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-105",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "DOM-10",
+      "kind": "domain",
+      "name": "Logistics & Supply Chain",
+      "path": "domains/logistics-supply-chain.md",
+      "mode": "Operate",
+      "direction": "Signal room",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-105",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "DOM-11",
+      "kind": "domain",
+      "name": "Healthcare",
+      "path": "domains/healthcare.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "DOM-12",
+      "kind": "domain",
+      "name": "Real Estate & Construction",
+      "path": "domains/real-estate-construction.md",
+      "mode": "Operate",
+      "direction": "Portfolio lens",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-105",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "DOM-13",
+      "kind": "domain",
+      "name": "Agriculture & AgriTech",
+      "path": "domains/agriculture-agritech.md",
+      "mode": "Operate",
+      "direction": "Branch desk",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "DOM-14",
+      "kind": "domain",
+      "name": "Government & Public Services",
+      "path": "domains/government-public-services.md",
+      "mode": "Operate",
+      "direction": "Guided setup",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "DOM-15",
+      "kind": "domain",
+      "name": "Hospitality & Travel",
+      "path": "domains/hospitality-travel.md",
+      "mode": "Operate",
+      "direction": "Guided setup",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-106"
+      ]
+    },
+    {
+      "id": "BIZ-01",
+      "kind": "business",
+      "name": "CRM & Sales",
+      "path": "business-modules/crm-sales.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "BIZ-02",
+      "kind": "business",
+      "name": "HRMS",
+      "path": "business-modules/hrms.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "BIZ-03",
+      "kind": "business",
+      "name": "ERP & Accounting",
+      "path": "business-modules/erp-accounting.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-111",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "BIZ-04",
+      "kind": "business",
+      "name": "Procurement",
+      "path": "business-modules/procurement.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "BIZ-05",
+      "kind": "business",
+      "name": "Inventory",
+      "path": "business-modules/inventory.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "BIZ-06",
+      "kind": "business",
+      "name": "Project Management",
+      "path": "business-modules/project-management.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "BIZ-07",
+      "kind": "business",
+      "name": "Audit & Compliance",
+      "path": "business-modules/audit-compliance.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "BIZ-08",
+      "kind": "business",
+      "name": "Service Management",
+      "path": "business-modules/service-management.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-107"
+      ]
+    },
+    {
+      "id": "BIZ-09",
+      "kind": "business",
+      "name": "Document Management",
+      "path": "business-modules/document-management.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "BIZ-10",
+      "kind": "business",
+      "name": "Identity & Access",
+      "path": "business-modules/identity-access.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "BIZ-11",
+      "kind": "business",
+      "name": "Analytics & BI",
+      "path": "business-modules/analytics-bi.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "BIZ-12",
+      "kind": "business",
+      "name": "Asset Management",
+      "path": "business-modules/asset-management.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "BIZ-13",
+      "kind": "business",
+      "name": "Learning Management",
+      "path": "business-modules/learning-management.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-103",
+        "PH-105",
+        "PH-107"
+      ]
+    },
+    {
+      "id": "BIZ-14",
+      "kind": "business",
+      "name": "Customer Engagement",
+      "path": "business-modules/customer-engagement.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-103",
+        "PH-105",
+        "PH-107"
+      ]
+    },
+    {
+      "id": "BIZ-15",
+      "kind": "business",
+      "name": "Booking & Scheduling",
+      "path": "business-modules/booking-scheduling.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-106"
+      ]
+    },
+    {
+      "id": "BIZ-16",
+      "kind": "business",
+      "name": "Workflow Automation",
+      "path": "business-modules/workflow-automation.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-108",
+        "PH-107"
+      ]
+    },
+    {
+      "id": "BFSI-01",
+      "kind": "bfsi",
+      "name": "Retail banking",
+      "path": "domains/bfsi/retail-banking.md",
+      "parent": "DOM-01",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "BFSI-02",
+      "kind": "bfsi",
+      "name": "NBFC lending",
+      "path": "domains/bfsi/nbfc-lending.md",
+      "parent": "DOM-01",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "BFSI-03",
+      "kind": "bfsi",
+      "name": "Gold loans",
+      "path": "domains/bfsi/gold-loans.md",
+      "parent": "DOM-01",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-105",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "BFSI-04",
+      "kind": "bfsi",
+      "name": "Microfinance",
+      "path": "domains/bfsi/microfinance.md",
+      "parent": "DOM-01",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "BFSI-05",
+      "kind": "bfsi",
+      "name": "Co-operative institutions",
+      "path": "domains/bfsi/cooperative-institutions.md",
+      "parent": "DOM-01",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "BFSI-06",
+      "kind": "bfsi",
+      "name": "Digital payments",
+      "path": "domains/bfsi/digital-payments.md",
+      "parent": "DOM-01",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-107",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "BFSI-07",
+      "kind": "bfsi",
+      "name": "Wealth management",
+      "path": "domains/bfsi/wealth-management.md",
+      "parent": "DOM-01",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "BFSI-08",
+      "kind": "bfsi",
+      "name": "Trade finance",
+      "path": "domains/bfsi/trade-finance.md",
+      "parent": "DOM-01",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-108",
+        "PH-109",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "BFSI-09",
+      "kind": "bfsi",
+      "name": "Regulatory technology",
+      "path": "domains/bfsi/regulatory-technology.md",
+      "parent": "DOM-01",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "BFSI-10",
+      "kind": "bfsi",
+      "name": "Risk management",
+      "path": "domains/bfsi/risk-management.md",
+      "parent": "DOM-01",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "BFSI-11",
+      "kind": "bfsi",
+      "name": "Financial audit",
+      "path": "domains/bfsi/financial-audit.md",
+      "parent": "DOM-01",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "BFSI-12",
+      "kind": "bfsi",
+      "name": "Treasury",
+      "path": "domains/bfsi/treasury.md",
+      "parent": "DOM-01",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-103",
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "DOM-16",
+      "kind": "domain",
+      "name": "Fund Administration",
+      "path": "domains/fund-administration.md",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-104",
+        "PH-108",
+        "PH-110",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "FA-01",
+      "kind": "fund",
+      "name": "Fund setup",
+      "path": "domains/fund-administration/fund-setup.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-105",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "FA-02",
+      "kind": "fund",
+      "name": "Investor relations",
+      "path": "domains/fund-administration/investor-relations.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-104",
+        "PH-105"
+      ]
+    },
+    {
+      "id": "FA-03",
+      "kind": "fund",
+      "name": "Investor onboarding",
+      "path": "domains/fund-administration/investor-onboarding.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-105",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "FA-04",
+      "kind": "fund",
+      "name": "Transfer agency",
+      "path": "domains/fund-administration/transfer-agency.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-104",
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "FA-05",
+      "kind": "fund",
+      "name": "Commitments & closings",
+      "path": "domains/fund-administration/commitments-closings.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-105",
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "FA-06",
+      "kind": "fund",
+      "name": "Capital calls",
+      "path": "domains/fund-administration/capital-calls.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-110",
+        "PH-111",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "FA-07",
+      "kind": "fund",
+      "name": "Equalization & rebalancing",
+      "path": "domains/fund-administration/equalization-rebalancing.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-110",
+        "PH-111",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "FA-08",
+      "kind": "fund",
+      "name": "Distributions",
+      "path": "domains/fund-administration/distributions.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "FA-09",
+      "kind": "fund",
+      "name": "Subscriptions & redemptions",
+      "path": "domains/fund-administration/subscriptions-redemptions.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-104",
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "FA-10",
+      "kind": "fund",
+      "name": "Fund accounting",
+      "path": "domains/fund-administration/fund-accounting.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "FA-11",
+      "kind": "fund",
+      "name": "NAV & valuation",
+      "path": "domains/fund-administration/nav-valuation.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "FA-12",
+      "kind": "fund",
+      "name": "Fees & expenses",
+      "path": "domains/fund-administration/fees-expenses.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "FA-13",
+      "kind": "fund",
+      "name": "Treasury & cash",
+      "path": "domains/fund-administration/treasury-cash.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-103",
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "FA-14",
+      "kind": "fund",
+      "name": "Portfolio administration",
+      "path": "domains/fund-administration/portfolio-administration.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "FA-15",
+      "kind": "fund",
+      "name": "Reconciliation",
+      "path": "domains/fund-administration/reconciliation.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-104",
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "FA-16",
+      "kind": "fund",
+      "name": "Regulatory compliance",
+      "path": "domains/fund-administration/regulatory-compliance.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-104",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "FA-17",
+      "kind": "fund",
+      "name": "Reporting",
+      "path": "domains/fund-administration/reporting.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "FA-18",
+      "kind": "fund",
+      "name": "Document management",
+      "path": "domains/fund-administration/document-management.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-104",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "FA-19",
+      "kind": "fund",
+      "name": "Integration",
+      "path": "domains/fund-administration/integration.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-104",
+        "PH-107",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "FA-20",
+      "kind": "fund",
+      "name": "Fund operations oversight",
+      "path": "domains/fund-administration/operations-oversight.md",
+      "parent": "DOM-16",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "DOM-17",
+      "kind": "domain",
+      "name": "Cybersecurity",
+      "path": "domains/cybersecurity.md",
+      "mode": "Operate",
+      "direction": "Signal room",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "DOM-18",
+      "kind": "domain",
+      "name": "Telecommunications",
+      "path": "domains/telecommunications.md",
+      "mode": "Operate",
+      "direction": "Signal room",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-105",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "DOM-19",
+      "kind": "domain",
+      "name": "Energy & Utilities",
+      "path": "domains/energy-utilities.md",
+      "mode": "Operate",
+      "direction": "Signal room",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-105",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "DOM-20",
+      "kind": "domain",
+      "name": "LegalTech",
+      "path": "domains/legaltech.md",
+      "mode": "Operate",
+      "direction": "Evidence notebook",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "DOM-21",
+      "kind": "domain",
+      "name": "Pharma & Life Sciences",
+      "path": "domains/pharma-life-sciences.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108",
+        "PH-109"
+      ]
+    },
+    {
+      "id": "DOM-22",
+      "kind": "domain",
+      "name": "Automotive",
+      "path": "domains/automotive.md",
+      "mode": "Operate",
+      "direction": "Branch desk",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "DOM-23",
+      "kind": "domain",
+      "name": "Media & Entertainment",
+      "path": "domains/media-entertainment.md",
+      "mode": "Operate",
+      "direction": "Editorial spotlight",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-105",
+        "PH-108"
+      ]
+    },
+    {
+      "id": "DOM-24",
+      "kind": "domain",
+      "name": "IT Operations",
+      "path": "domains/it-operations.md",
+      "mode": "Operate",
+      "direction": "Signal room",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-108",
+        "PH-112"
+      ]
+    },
+    {
+      "id": "DOM-25",
+      "kind": "domain",
+      "name": "Environmental & ESG",
+      "path": "domains/environmental-esg.md",
+      "mode": "Operate",
+      "direction": "Portfolio lens",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-108",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "DOM-26",
+      "kind": "domain",
+      "name": "Nonprofit & NGO",
+      "path": "domains/nonprofit-ngo.md",
+      "mode": "Operate",
+      "direction": "Controlled workflow",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-105",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "DOM-27",
+      "kind": "domain",
+      "name": "Professional Services",
+      "path": "domains/professional-services.md",
+      "mode": "Operate",
+      "direction": "Ledger clarity",
+      "components": [
+        "PH-103",
+        "PH-104",
+        "PH-105",
+        "PH-111"
+      ]
+    },
+    {
+      "id": "DOM-28",
+      "kind": "domain",
+      "name": "Food & Beverage",
+      "path": "domains/food-beverage.md",
+      "mode": "Operate",
+      "direction": "Local commerce",
+      "components": [
+        "PH-104",
+        "PH-105",
+        "PH-108",
+        "PH-111"
+      ]
+    }
+  ]
+}
