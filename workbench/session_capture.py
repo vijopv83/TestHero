@@ -9,7 +9,9 @@ from playwright.sync_api import sync_playwright, expect
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('project');p.add_argument('account');p.add_argument('--out',required=True);p.add_argument('--hours',type=float,default=4);p.add_argument('--confirm',action='store_true');a=p.parse_args()
     if not a.confirm: p.error('Operator must explicitly authorize login')
-    config=m.get(a.project)['project'];m.safe_project(config)
+    state=m.get(a.project)
+    if state.get('environment_issues'):p.error('Current environment profile approval and synchronization required')
+    config=state['project'];m.safe_project(config)
     ac=next(x for x in config['accounts'] if x['id']==a.account);app=next(x for x in config['applications'] if x['id']==ac['application'])
     if auth_mode(ac)!='session': p.error('Configure session authentication first')
     if Path(a.out).expanduser().exists(): p.error('Choose a new private file; existing state never overwritten')

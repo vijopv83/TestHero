@@ -13,6 +13,9 @@ def output(data,path=None):
     else: print(json.dumps(data,indent=2))
 
 def main():
+    if len(sys.argv)>1 and sys.argv[1]=='env':
+        from env_cli import main as env_main
+        return env_main(sys.argv[2:])
     if len(sys.argv)>1 and sys.argv[1]=='audit':
         from ui_cli import main as audit_main
         return audit_main(sys.argv[2:])

@@ -10,7 +10,7 @@ One standalone AI skill. Designed for Codex with local execution. No external AI
 
 **Discover → Understand → Design → Review → Approve → Execute → Report → Regress**
 
-[Get started](#get-started) · [Run without AI](#run-testhero-without-chatgpt-or-codex) · [Follow the testing journey](#follow-one-application-from-first-test-to-release) · [Try the local demo](#try-the-local-demo) · [Choose a testing task](#choose-your-testing-task) · [Domain knowledge](#domain-knowledge) · [Technical guide](workbench/CODEX.md)
+[Get started](#get-started) · [Run without AI](#run-testhero-without-chatgpt-or-codex) · [Multiple environments](#one-catalogue-multiple-environments) · [Follow the testing journey](#follow-one-application-from-first-test-to-release) · [Try the local demo](#try-the-local-demo) · [Choose a testing task](#choose-your-testing-task) · [Domain knowledge](#domain-knowledge) · [Technical guide](workbench/CODEX.md)
 
 ## Design once. Test repeatedly. No AI required for reruns.
 
@@ -546,6 +546,59 @@ Return for AI-assisted discovery of a new module, changed requirements, complex 
 Routine regression remains a local execution task. No ChatGPT session, Codex session, secondary AI API key or AI inference call is required for rerunning eligible approved automated cases.
 
 [Standalone contract](references/core/standalone.md) · [Persistent regression](references/core/persistent-regression.md) · [Acceptance evidence](references/core/evidence-review.md)
+
+## One catalogue, multiple environments
+
+> **Tester:** Our QA build passed. Can I reuse those same tests in UAT and staging?
+>
+> **TestHero:** Yes. Keep one functional master catalogue, and configure a named execution profile for each authorized non-production environment. Review the environment and its resolved cases independently before running.
+
+```mermaid
+flowchart TD
+    A[Master requirements and functional test cases] --> B[Named environment profiles]
+    B --> C[Development]
+    B --> D[QA]
+    B --> E[UAT]
+    B --> F[Staging]
+    C --> G[Local deterministic runner]
+    D --> G
+    E --> G
+    F --> G
+    G --> H[Environment-specific runs and HTML evidence]
+    H --> I[Compare selected historical runs]
+```
+
+| Shared across profiles | Reviewed independently per profile |
+|---|---|
+| Logical applications, roles and account aliases | Actual URLs and authentication references |
+| Master case IDs, revisions and test intent | Declared dataset and policy overrides |
+| Approved business rules and parameterized assertions | Environment and resolved-case approvals |
+| Local deterministic execution engine | Discovery, audit cases, visual baselines and run history |
+
+The original Workbench project acts as the master. Managed execution projects retain exact resolved snapshots with the same functional case IDs. Master changes require synchronization; profile changes require separate profile review. Neither operation automatically approves changed tests. Production remains unsupported.
+
+Once your master project has reviewed requirements and cases, use its actual project ID (`MASTER`) to create an environment group. Prepare a reviewed profile JSON file as described in the [multi-environment guide](references/core/environment-management.md). Set `GROUP` to the returned group ID, and `QA_PID` to the returned QA execution project ID.
+
+```bash
+python "$TH/workbench/codex_cli.py" env create "$MASTER" --reviewer "Human QA" --confirm
+python "$TH/workbench/codex_cli.py" env set "$GROUP" qa qa-profile.json --reviewer "Environment owner" --confirm
+python "$TH/workbench/codex_cli.py" env approve-profile "$GROUP" qa --reviewer "Environment owner" --confirm
+python "$TH/workbench/codex_cli.py" project "$QA_PID"
+```
+
+After the human reviews and approves the exact resolved cases in that project, execute the selected profile without an AI session:
+
+```bash
+python "$TH/workbench/codex_cli.py" env run "$GROUP" qa --build QA-002 --confirm
+```
+
+Repeat configuration and approval for UAT using distinct URLs, account references and fixtures. Use `env status` to see synchronization and approval gaps, `env sync` to update the resolved catalogue, `env compare-profiles` to inspect differing configuration sections, `env compare-runs` to align exact historical case/dataset results, and `env campaign` to execute a reviewed list of environments sequentially. Specify actual build IDs and authorized selections. CI can use the same local commands.
+
+The optional Workbench lists managed projects as `Master name [profile]`, displays environment readiness, and shows the target profile and URLs before execution. The environment manager is CLI-first; there is not a separate graphical profile editor. Baselines and audit cases stay in the individual environment projects. A stale master or profile blocks execution and review through both the existing core paths and the environment CLI.
+
+**Isolation boundary:** profiles in a group must have distinct application/allowed origins and distinct credential/session reference names. Shared-origin deployments are not supported by this version. Actual infrastructure and data isolation require operator verification. Environment-specific business policy differences must use reviewed declared variables/datasets and an independent source, or a revised master case. No arbitrary new assertion code is injected by an override.
+
+[Complete environment setup, approval, cloning, drift detection, CI and campaign guide](references/core/environment-management.md) · [Implementation verification](workbench/VERIFICATION-environments.md)
 
 ## Try the local demo
 

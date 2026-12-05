@@ -127,8 +127,13 @@ def create(b:dict):
 
 
 def get(pid:str):
-    with db() as c: s=load(c,pid)
-    return {**s,'approved':approved(s),'approved_ids':valid_approvals(s),'impact':impact(s)}
+    with db() as c:
+        s=load(c,pid); errors=[]
+        if s.get('managed_environment'):
+            from environments import check as check_environment
+            try: check_environment(c,s)
+            except CoreError as exc: errors.append(str(exc.detail))
+    return {**s,'approved':approved(s) and not errors,'approved_ids':valid_approvals(s) if not errors else [],'impact':impact(s),**({'environment_issues':errors} if s.get('managed_environment') else {})}
 
 
 def config(pid:str,b:dict):
@@ -180,6 +185,7 @@ def validate_visual_cases(s,selected):
             r=s.get('ui_baselines',{}).get(st.get('baseline_id'))
             if not r or r.get('status')!='approved' or r.get('sha256')!=st.get('baseline_sha256') or case.get('visual_synthetic_confirm') is not True:raise CoreError(422,'Visual assertion requires approved private baseline and synthetic/sanitized capture confirmation')
             meta=r['metadata']
+            if s.get('managed_environment') and r.get('environment_profile_digest')!=s['managed_environment']['profile_digest']:raise CoreError(422,'Visual baseline belongs to a different environment profile revision; import and review new baseline')
             if any(st.get(k)!=meta.get(k) for k in ('masks','mask_justification','mask_noncritical_confirm')):raise CoreError(422,'Visual mask must match approved baseline policy')
             ac=next((a for a in s['project']['accounts'] if a['id']==st.get('account')),None)
             if not ac or ac['application']!=meta['application'] or ac['role']!=meta['role'] or case.get('ui_profile')!=meta['profile'] or s['project']['environment']!=meta['environment'] or st.get('capture_kind')!=meta['capture_kind'] or case.get('audit',{}).get('screen_id')!=meta['screen_id']:raise CoreError(422,'Visual baseline scope mismatch')
@@ -189,6 +195,8 @@ def approve(pid:str,b:dict):
     if not reviewer or b.get('confirm') is not True: raise HTTPException(422,'Reviewer and explicit confirmation required')
     with db() as c:
         c.execute('BEGIN IMMEDIATE'); s=load(c,pid); require_version(s,b); checked(validate,s['project'],s['catalog'])
+        from environments import check as check_environment
+        check_environment(c,s)
         ids=[x['id'] for x in s['catalog']['cases'] if x['status']=='active']
         if not ids: raise HTTPException(422,'No active tests')
         validate_visual_cases(s,[x for x in s['catalog']['cases'] if x['id'] in ids])
@@ -295,6 +303,8 @@ def start_run(pid,b,synchronous=False):
     if not build or b.get('confirm') is not True: raise HTTPException(422,'Build and execution confirmation required')
     with db() as c:
         c.execute('BEGIN IMMEDIATE'); s=load(c,pid); require_version(s,b)
+        from environments import check as check_environment
+        check_environment(c,s,session_check=True)
         eligible=valid_approvals(s)
         if not eligible: raise HTTPException(409,'Approve current snapshot first')
         if c.execute("SELECT 1 FROM discoveries WHERE status='running'").fetchone() or c.execute("SELECT 1 FROM runs WHERE status='running'").fetchone(): raise HTTPException(409,'Another local run is active')
@@ -309,7 +319,7 @@ def start_run(pid,b,synchronous=False):
         if any(st.get('probe')=='workflow_endurance' for x in s['catalog']['cases'] for st in x.get('setup_steps',[])+x['steps']+x.get('cleanup_steps',[])) and b.get('synthetic_confirm') is not True:raise HTTPException(422,'Confirm isolated synthetic fixture for repeated UI interactions')
         if b.get('evidence') is True and b.get('synthetic_confirm') is not True: raise HTTPException(422,'Confirm synthetic data for sensitive local evidence')
         s['capture_evidence']=b.get('evidence') is True
-        rid=uid(); data={'id':rid,'time':now(),'build':build,'environment':s['project']['environment'],'snapshot':original,'execution_snapshot':s,'selected':ids,'results':[]} 
+        rid=uid(); data={'id':rid,'time':now(),'build':build,'environment':s['project']['environment'],**({'environment_profile':s['managed_environment']['profile']} if s.get('managed_environment') else {}),'snapshot':original,'execution_snapshot':s,'selected':ids,'results':[]} 
         c.execute('INSERT INTO runs VALUES(?,?,?,?,?)',(rid,pid,now(),'running',dump(data)))
     if synchronous: execute(pid,rid,s,ids,build)
     else: threading.Thread(target=execute,args=(pid,rid,s,ids,build),daemon=True).start()
@@ -320,7 +330,7 @@ def runs(pid:str):
     with db() as c:
         load(c,pid); out=[]
         for r in c.execute('SELECT * FROM runs WHERE project=? ORDER BY time DESC',(pid,)):
-            d=json.loads(r['data']); out.append({'id':r['id'],'time':r['time'],'status':r['status'],'build':d['build'],'selected':d['selected'],'results':d['results']})
+            d=json.loads(r['data']); out.append({'id':r['id'],'time':r['time'],'status':r['status'],'build':d['build'],**({'environment_profile':d['environment_profile']} if 'environment_profile' in d else {}),'selected':d['selected'],'results':d['results']})
         return out
 
 
@@ -347,6 +357,8 @@ def begin_discovery(pid,b,synchronous=False):
     if type(limit) is not int or not 1<=limit<=20: raise HTTPException(422,'Page limit must be 1–20 per account')
     with db() as c:
         c.execute('BEGIN IMMEDIATE'); s=load(c,pid); require_version(s,b); checked(safe_project,s['project'])
+        from environments import check as check_environment
+        check_environment(c,s,session_check=True)
         if not s['project']['applications']: raise HTTPException(422,'Configure website URLs first')
         if c.execute("SELECT 1 FROM discoveries WHERE status='running'").fetchone() or c.execute("SELECT 1 FROM runs WHERE status='running'").fetchone(): raise HTTPException(409,'Another local browser job is active')
         p=s['project']; changed=False
@@ -354,7 +366,9 @@ def begin_discovery(pid,b,synchronous=False):
             if not any(ac['application']==a['id'] for ac in p['accounts']):
                 if 'Public' not in a['roles']: a['roles'].append('Public')
                 p['accounts'].append({'id':'public:'+a['id'],'application':a['id'],'role':'Public','anonymous':True}); changed=True
-        if changed: checked(safe_project,p); save(c,pid,s,'public account mapping created')
+        if changed:
+            if s.get('managed_environment'): raise CoreError(422,'Declare explicit public account aliases in master and profile before discovery')
+            checked(safe_project,p); save(c,pid,s,'public account mapping created')
         rid=uid(); data={'id':rid,'configuration_version':s['version'],'configuration_digest':scope_digest(s['project']),'screens':[],'issues':[],'pending':[]}
         c.execute('INSERT INTO discoveries VALUES(?,?,?,?,?)',(rid,pid,now(),'running',dump(data)))
     args=(pid,rid,s['project'],limit,b.get('labels') is True)
@@ -482,6 +496,8 @@ def approve_cases(pid:str,b:dict):
     if not reviewer or b.get('confirm') is not True or not isinstance(ids,list) or not ids or not all(isinstance(i,str) for i in ids) or len(set(ids))!=len(ids): raise HTTPException(422,'Select cases and confirm human review')
     with db() as c:
         c.execute('BEGIN IMMEDIATE'); s=load(c,pid); require_version(s,b)
+        from environments import check as check_environment
+        check_environment(c,s)
         selected=[x for x in s['catalog']['cases'] if x['id'] in ids and x['status']=='active']
         if len(selected)!=len(ids): raise HTTPException(422,'Unknown or retired cases')
         checked(validate,s['project'],{'cases':selected})
@@ -492,7 +508,10 @@ def approve_cases(pid:str,b:dict):
 
 
 def ci_export(pid:str):
-    with db() as c: s=load(c,pid)
+    with db() as c:
+        s=load(c,pid)
+        from environments import check as check_environment
+        check_environment(c,s)
     ids=valid_approvals(s); active=[x for x in s['catalog']['cases'] if x['status']=='active']
     if not ids or set(ids)!={x['id'] for x in active} or impact(s)['uncovered']: raise HTTPException(409,'Approve all current cases and cover all requirements before full CI export')
     cat={'cases':active}; checked(validate,s['project'],cat)
@@ -504,12 +523,14 @@ def manual_result(pid:str,b:dict):
     if status not in ('PASS','FAIL','BLOCKED','PARTIAL','INCONCLUSIVE','REVIEW REQUIRED') or not note or not reviewer or not build or b.get('confirm') is not True: raise HTTPException(422,'Status, evidence note, tester, build and confirmation required')
     with db() as c:
         c.execute('BEGIN IMMEDIATE'); s=load(c,pid); require_version(s,b)
+        from environments import check as check_environment
+        check_environment(c,s)
         x=next((x for x in s['catalog']['cases'] if x['id']==b.get('id') and x['automation']=='manual' and x['id'] in valid_approvals(s)),None)
         if not x: raise HTTPException(409,'Approved manual case required')
         if status not in ('PASS','FAIL','BLOCKED') and not x.get('audit'): raise HTTPException(422,'Extended statuses are only available for UI audit manual cases')
         context=x.get('audit',{}).get('verification_context')
         if context and status in ('PASS','FAIL','PARTIAL') and (b.get('actual_context')!=context or b.get('human_execution_confirm') is not True):raise HTTPException(422,'Confirm actual human execution and matching device/AT context; otherwise record blocked or revise case')
-        rid=uid(); data={'id':rid,'time':now(),'build':build,'environment':s['project']['environment'],'snapshot':s,'selected':[x['id']],'completed':now(),'results':[{'id':x['id'],'revision':x['revision'],'status':status,'method':'manual','reviewer':reviewer,'evidence_note':note,**({'actual_context':context,'human_execution_confirm':True} if context and status in ('PASS','FAIL','PARTIAL') else {})}]}
+        rid=uid(); data={'id':rid,'time':now(),'build':build,'environment':s['project']['environment'],**({'environment_profile':s['managed_environment']['profile']} if s.get('managed_environment') else {}),'snapshot':s,'selected':[x['id']],'completed':now(),'results':[{'id':x['id'],'revision':x['revision'],'status':status,'method':'manual','reviewer':reviewer,'evidence_note':note,**({'actual_context':context,'human_execution_confirm':True} if context and status in ('PASS','FAIL','PARTIAL') else {})}]}
         attach_run_report(pid,rid,data,'completed',c)
         c.execute('INSERT INTO runs VALUES(?,?,?,?,?)',(rid,pid,now(),'completed',dump(data)))
     return {'id':rid}

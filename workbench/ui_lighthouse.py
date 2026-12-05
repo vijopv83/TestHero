@@ -31,6 +31,7 @@ def summarize(raw,url,device):
 def scope(pid,screen_id,operator_import=False):
     import ui_audit
     s=core.get(pid);a=ui_audit.conf(s);plan=a.get('plan')
+    if s.get('environment_issues'):raise ValueError('Current environment profile approval and synchronization required')
     if not plan or plan['scope_digest']!=core.scope_digest(s['project']):raise ValueError('Current audit discovery plan required')
     report=core.discovery_detail(pid,plan['discovery']);screen=next((x for x in report['screens'] if x['id']==screen_id),None)
     if not screen or screen.get('state_path'):raise ValueError('Observed base route required')

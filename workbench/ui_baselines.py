@@ -34,14 +34,19 @@ def candidate(pid,path,meta,confirm=False):
         validate_masks(meta['masks'],img.size)
     with core.db() as c:
         c.execute('BEGIN IMMEDIATE');s=core.load(c,pid)
+        from environments import check as check_environment
+        check_environment(c,s)
         if meta['application'] not in {x['id'] for x in s['project']['applications']} or meta['environment']!=s['project']['environment']:raise ValueError('Baseline application/environment mismatch')
-        put(folder(pid)/(bid+'.png'),b);rec={'id':bid,'metadata':meta,'sha256':sha(b),'size':list(img.size),'status':'candidate','time':core.now()}
+        put(folder(pid)/(bid+'.png'),b);rec={'id':bid,'metadata':meta,'sha256':sha(b),'size':list(img.size),'status':'candidate','time':core.now(),**({'environment_profile_digest':s['managed_environment']['profile_digest']} if s.get('managed_environment') else {})}
         s.setdefault('ui_baselines',{})[bid]=rec;core.save(c,pid,s,'UI baseline candidate imported');return rec
 
 def approve(pid,bid,reviewer,reason,confirm=False):
     if not confirm or not reviewer.strip() or not reason.strip():raise ValueError('Human baseline review and justification required')
     with core.db() as c:
         c.execute('BEGIN IMMEDIATE');s=core.load(c,pid);rec=s.get('ui_baselines',{}).get(bid)
+        from environments import check as check_environment
+        check_environment(c,s)
+        if s.get('managed_environment') and rec and rec.get('environment_profile_digest')!=s['managed_environment']['profile_digest']:raise ValueError('Baseline profile revision changed')
         if not rec or rec['status']!='candidate':raise ValueError('Candidate required')
         if sha((folder(pid)/(bid+'.png')).read_bytes())!=rec['sha256']:raise ValueError('Baseline changed')
         rec.update(status='approved',reviewer=reviewer,reason=reason,approved=core.now());core.save(c,pid,s,'UI baseline approved');return rec
@@ -51,6 +56,7 @@ def compare(pid,bid,path,metadata,tolerance=0.0,confirm=False):
     if not confirm:raise ValueError('Confirm actual screenshot is synthetic or sanitized')
     if type(tolerance) not in (float,int) or not 0<=tolerance<=1:raise ValueError('Tolerance is a changed pixel fraction between 0 and 1')
     s=core.get(pid);rec=s.get('ui_baselines',{}).get(bid)
+    if s.get('environment_issues') or (s.get('managed_environment') and rec and rec.get('environment_profile_digest')!=s['managed_environment']['profile_digest']):raise ValueError('Current environment profile approval and baseline revision required')
     if not rec or rec['status']!='approved':raise ValueError('Approved baseline required')
     if set(metadata)!=set(rec['metadata']) or any(metadata[k]!=rec['metadata'][k] for k in metadata if k!='build') or not str(metadata['build']).strip():raise ValueError('Actual profile differs from baseline')
     root=folder(pid);bp=root/(bid+'.png');raw=bp.read_bytes()
