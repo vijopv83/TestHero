@@ -417,7 +417,7 @@ def mutation_probe(kind,value,tolerance):
 
 def _signature(case):
     # Exact behavioural signature. Retired cases never resurrected; no semantic deduplication.
-    return bc.hash_obj({k:case.get(k) for k in ("automation","requirements","expected","oracle_source","steps","setup_steps","cleanup_steps","variables","datasets","oracle_variables","manual_procedure","intelligence_read_only","ui_profile","network_rules","fixture_isolation_reason","audit","generation_obligations")})
+    return bc.hash_obj({k:case.get(k) for k in ("automation","requirements","expected","oracle_source","steps","setup_steps","cleanup_steps","variables","datasets","oracle_variables","manual_procedure","intelligence_read_only","ui_profile","network_rules","fixture_isolation_reason","audit","generation_data","generation_obligations")})
 
 def _generation(c,pid,b):
     ob.keys(b,("discovery","plan","fields","constraints","max_datasets","scenarios"))
@@ -454,6 +454,10 @@ def _generation(c,pid,b):
         for stid in order:
             st=states[stid];ac=actors[st["actor"]]["account"]
             if (ac,st["path"]) not in screens:auto=False
+            for probe in st["probes"]:
+                key=(ac,st["path"],probe["selector"])
+                if key not in observed:auto=False
+                else:screen_ids.update(observed[key])
         for stid in order:
             a=actors[states[stid]["actor"]];key=(a["account"],a["identity_path"],a["identity_selector"])
             if key not in observed:auto=False
@@ -488,8 +492,8 @@ def _generation(c,pid,b):
             require(cid not in existing and cid not in seen,"Generated stable case ID already exists; use canonical change review",409);seen.add(cid)
             case={"id":cid,"revision":1,"status":"active","title":title+" ["+ds["id"]+"]","priority":priority.title(),"requirements":req,
                   "expected":expected_text,"oracle_source":source_text,"automation":"automated" if auto else "manual","steps":[],
-                  "screen_ids":sorted(screen_ids),"generation_obligations":[list(v) for v in sorted(bindings)]}
-            proposed_links=[];procedure={"preconditions":sc["preconditions"],"steps":[],"cleanup":sc["cleanup"]}
+                  "screen_ids":sorted(screen_ids),"generation_data":vals,"generation_obligations":[list(v) for v in sorted(bindings)]}
+            proposed_links=[];procedure={"preconditions":sc["preconditions"]+["Independently provision the isolated synthetic fixture for data "+core.dump(vals)],"steps":[],"cleanup":sc["cleanup"]}
             if auto:
                 case["intelligence_read_only"]=True
                 # Store procedure as manual guidance alongside automated read-only steps.
@@ -499,7 +503,12 @@ def _generation(c,pid,b):
                     if ac not in checked_actors:
                         case["steps"]+=[{"account":ac,"action":"goto","path":act["identity_path"]},{"account":ac,"action":"assert_text","selector":act["identity_selector"],"expected":act["identity_text"]}]
                         checked_actors.add(ac)
-                    case["steps"].append({"account":ac,"action":"goto","path":st["path"]})
+                    case["steps"]+=[{"account":ac,"action":"goto","path":st["path"]},{"account":ac,"action":"assert_url","path":st["path"]}]
+                    for probe in st["probes"]:
+                        step={"account":ac,"selector":probe["selector"],"action":"assert_text" if probe["kind"] in ("text","reference") else "assert_"+probe["kind"]}
+                        if probe["kind"]=="text":step["expected"]=probe["expected"]
+                        elif probe["kind"]=="reference":step["expected"]=vals[probe["expected"]]
+                        case["steps"].append(step)
                     procedure["steps"].append("Navigate as "+ac+" to "+st["path"])
                     for x,value in exp:
                         if x["state"]!=stid:continue
@@ -515,8 +524,11 @@ def _generation(c,pid,b):
                     if i==0:procedure["steps"].append("Establish reviewed state "+stid+" as "+ac+" at "+st["path"])
                     else:
                         a=actions[path[i-1]]
-                        procedure["steps"].append("As "+actors[states[a["from"]]["actor"]]["account"]+", perform reviewed "+a["kind"]+" "+a["id"]+"; expect "+stid)
                         for f in a["fills"]:procedure["steps"].append("Set "+f["selector"]+" to synthetic "+vals[f["field"]])
+                        procedure["steps"].append("As "+actors[states[a["from"]]["actor"]]["account"]+", perform reviewed "+a["kind"]+" "+a["id"]+"; expect "+stid)
+                    for probe in st["probes"]:
+                        want=vals[probe["expected"]] if probe["kind"]=="reference" else probe["expected"]
+                        procedure["steps"].append("Check reviewed state predicate "+probe["selector"]+" "+probe["kind"]+" "+str(want))
                     for x,value in exp:
                         if x["state"]!=stid:continue
                         procedure["steps"].append("Verify "+x["selector"]+" "+x["kind"]+" = "+str(value)+" using "+x["expected"]["source"])
@@ -577,6 +589,7 @@ def batch_review(pid,bid,b,confirm=False):
     with core.db() as c:
         c.execute("BEGIN IMMEDIATE");tables(c);s=core.load(c,pid);p=_batch(c,pid,bid);_,_,ctx=ex.coverage_context(c,pid,s)
         require(ctx==p["context"],"Batch stale",409)
+        require(bc.hash_obj(_discovery(c,pid,s,p["discovery"])["screens"])==p["snapshot"],"Discovery evidence changed",409)
         row=c.execute("SELECT data FROM intelligence_reviews WHERE project=? AND batch=? ORDER BY rowid DESC LIMIT 1",(pid,bid)).fetchone()
         previous=json.loads(row["data"]) if row else None
         require(b["previous_review_id"]==(previous["id"] if previous else None),"Review changed",409)
@@ -591,7 +604,7 @@ def export_batch(pid,bid,confirm_private=False):
     with core.db() as c:
         c.execute("BEGIN");tables(c);s=core.load(c,pid);b=_batch(c,pid,bid);_,_,ctx=ex.coverage_context(c,pid,s)
         require(ctx==b["context"],"Batch stale; regenerate in current context",409)
-        _discovery(c,pid,s,b["discovery"])
+        require(bc.hash_obj(_discovery(c,pid,s,b["discovery"])["screens"])==b["snapshot"],"Discovery evidence changed",409)
         row=c.execute("SELECT data FROM intelligence_reviews WHERE project=? AND batch=? ORDER BY rowid DESC LIMIT 1",(pid,bid)).fetchone()
         require(row is not None,"Review batch before exporting")
         r=json.loads(row["data"]);require(r["token"]==b["token"],"Review mismatch",409)
