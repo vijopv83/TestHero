@@ -168,7 +168,7 @@ def begin(pid,plan,token,confirm=False,confirm_writes=False):
             for row in c.execute("SELECT data FROM explore_runs WHERE project=?",(pid,)):
                 prior=json.loads(row["data"])
                 require(not (prior["plan"]["allow_writes"] and prior["plan"]["fixture"]==plan["fixture"]),"Write fixture alias already used; operator must independently reset/provision and assign new fixture alias",409)
-        run={**p,"id":core.uid(),"created":core.now(),"status":"running","event_count":0,"current_state":None,
+        run={**p,"id":core.uid(),"created":core.now(),"status":"running","event_count":0,"current_state":None,"in_flight":None,
              "cleanup":"operator-reset-required" if plan["allow_writes"] else "operator-verify-fixture"}
         c.execute("INSERT INTO explore_runs VALUES(?,?,?,?)",(pid,run["id"],"running",core.dump(run)));return run
 
@@ -197,10 +197,24 @@ def pick(run,history,state):
         return (score["risk"],not bool(score["uncovered"]),x["to"] in visited,x["kind"]=="submit",x["id"])
     return min(options,key=key) if options else None
 
+def start_transition(pid,rid,action_id):
+    """Durable intent before touching a reviewed target. Never resume/retry an uncertain attempt."""
+    with core.db() as c:
+        c.execute("BEGIN IMMEDIATE");tables(c);r=load(c,pid,rid)
+        require(r["status"]=="running" and r["current_state"] is not None and r["in_flight"] is None,"No eligible active transition or uncertain in-flight action",409)
+        check_current(c,r)
+        history=events(c,pid,rid);a=pick(r,history,r["current_state"])
+        require(a and a["id"]==action_id and len(history)<=r["plan"]["max_steps"],"Transition outside reviewed scheduler or budget")
+        r["in_flight"]={"action":action_id,"from":a["from"],"to":a["to"],"kind":a["kind"],"started":core.now()}
+        save(c,r);return r["in_flight"]
+
 def record(pid,rid,event):
     """Internal runner ledger only; no arbitrary event ingestion API."""
     with core.db() as c:
-        c.execute("BEGIN IMMEDIATE");tables(c);r=load(c,pid,rid);require(r["status"]=="running","Exploration finalized",409);check_current(c,r)
+        c.execute("BEGIN IMMEDIATE");tables(c);r=load(c,pid,rid);require(r["status"]=="running","Exploration finalized",409)
+        context_current=True
+        try:check_current(c,r)
+        except core.CoreError:context_current=False
         ob.keys(event,("kind","action","expected_state","observed_state","outcome","reason","writes"))
         history=events(c,pid,rid)
         require(event["outcome"] in ("matched","mismatch","blocked","ambiguous") and event["reason"] in ("predicate-match","predicate-mismatch","ambiguous-state","browser-blocked","unexpected-write","deadline","identity-failed"),"Invalid event")
@@ -210,21 +224,26 @@ def record(pid,rid,event):
         else:
             require(event["kind"]=="transition" and r["current_state"] is not None and len(history)<=r["plan"]["max_steps"],"Transition outside plan or budget")
             a=pick(r,history,r["current_state"])
-            require(a and event["action"]==a["id"] and event["expected_state"]==a["to"] and (not event["writes"] or a["kind"]=="submit"),"Transition must match reviewed scheduler")
+            require(a and r["in_flight"] and r["in_flight"]["action"]==a["id"] and event["action"]==a["id"] and event["expected_state"]==a["to"] and (not event["writes"] or a["kind"]=="submit"),"Transition must match durable reviewed scheduler intent")
         state_ids={x["id"] for x in r["plan"]["states"]}
         require(event["observed_state"] is None or event["observed_state"] in state_ids,"Unknown observed state")
         if event["outcome"]=="matched":require(event["observed_state"]==event["expected_state"],"Matched requires exact predicate")
         if event["outcome"]!="matched":require(event["observed_state"]!=event["expected_state"],"Invalid nonmatching outcome")
         r["event_count"]+=1
-        item={**event,"seq":r["event_count"],"time":core.now()}
+        item={**event,"seq":r["event_count"],"time":core.now(),"context_current":context_current}
         c.execute("INSERT INTO explore_events VALUES(?,?,?,?)",(pid,rid,item["seq"],core.dump(item)))
-        r["current_state"]=event["observed_state"] if event["outcome"]=="matched" else None
+        r["current_state"]=event["observed_state"] if event["outcome"]=="matched" and context_current else None
+        r["in_flight"]=None
         save(c,r);return item
 
 def finish(pid,rid,status,reason):
     require(status in ("completed","blocked","interrupted") and reason in ("frontier-exhausted","step-limit","time-limit","unexpected-state","browser-error","operator-stop","scope-changed","operator-recovery"),"Invalid final status")
     with core.db() as c:
         c.execute("BEGIN IMMEDIATE");tables(c);r=load(c,pid,rid);require(r["status"]=="running","Already finalized",409)
+        if status=="completed":
+            require(r["in_flight"] is None and r["current_state"] is not None,"Cannot complete uncertain exploration",409)
+            try:check_current(c,r)
+            except core.CoreError:status="interrupted";reason="scope-changed"
         r.update(status=status,stop_reason=reason,finished=core.now());save(c,r);return r
 
 def recover(pid,rid,confirm=False):

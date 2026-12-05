@@ -18,7 +18,7 @@ class Fixture:
     def __init__(self):
         self.lock=Lock();self.reset();self.servers=[]
     def reset(self):
-        self.status="New";self.reference="";self.posts=[];self.mismatch=False
+        self.status="New";self.reference="";self.posts=[];self.mismatch=False;self.redirect=False
     def start(self,role):
         shared=self
         class Handler(BaseHTTPRequestHandler):
@@ -39,7 +39,7 @@ class Fixture:
                         shared.reference=data.get("reference",[""])[0];shared.status="Unexpected" if shared.mismatch else "Pending"
                     elif role=="Checker" and self.path=="/approve" and shared.status=="Pending":shared.status="Approved"
                     else:return self.send("Forbidden",403)
-                self.send_response(303);self.send_header("Location","/dashboard");self.end_headers()
+                self.send_response(307 if shared.redirect else 303);self.send_header("Location","/unexpected" if shared.redirect else "/dashboard");self.end_headers()
         server=ThreadingHTTPServer(("127.0.0.1",0),Handler);self.servers.append(server);Thread(target=server.serve_forever,daemon=True).start()
         return "http://127.0.0.1:"+str(server.server_port)
     def close(self):
@@ -70,6 +70,11 @@ def main():
             p={**p,"fixture":"SyntheticFixtureC","seed":44};p["actions"][0]["write_path"]="/other"
             r3=run(pid,p,ex.preview(pid,p)["token"],True,True,_synthetic_fixture=True)
             assert r3["status"]=="blocked" and not fixture.posts,ex.detail(pid,r3["id"])
+            # A form POST that attempts a 307 redirect is not replayed.
+            fixture.reset();fixture.redirect=True
+            p=plan_example();p.update(fixture="SyntheticFixtureD",seed=45)
+            r4=run(pid,p,ex.preview(pid,p)["token"],True,True,_synthetic_fixture=True)
+            assert r4["status"]=="blocked" and fixture.posts==[("Maker","/submit")],ex.detail(pid,r4["id"])
             # Workbench reads the real exploration result via synthetic API transport.
             from fastapi.testclient import TestClient
             from playwright.sync_api import sync_playwright

@@ -31,6 +31,7 @@ class Explore(unittest.TestCase):
         p=plan or self.plan
         return ex.begin(self.pid,p,ex.preview(self.pid,p)["token"],True,True)
     def event(self,run,action=None,expected="MakerNew",observed="MakerNew",outcome="matched",writes=0):
+        if action:ex.start_transition(self.pid,run["id"],action)
         return ex.record(self.pid,run["id"],{"kind":"transition" if action else "initial","action":action,"expected_state":expected,"observed_state":observed,
                  "outcome":outcome,"reason":"predicate-match" if outcome=="matched" else "predicate-mismatch","writes":writes})
     def test_seeded_data_and_boundaries(self):
@@ -126,6 +127,22 @@ class Explore(unittest.TestCase):
             for name in ("run","record","recover","execute"):
                 self.assertEqual(client.post(path+"/action",headers=hdr,json={"action":name,"data":{}}).status_code,422)
             self.assertEqual(client.post(path+"/action",headers=hdr,json={"action":"preview","data":{"plan":self.plan}}).status_code,200)
+    def test_durable_intent_and_context_drift_preserve_uncertainty(self):
+        r=self.begin();self.event(r)
+        ex.start_transition(self.pid,r["id"],"Submit")
+        self.assertEqual(ex.detail(self.pid,r["id"])["run"]["in_flight"]["action"],"Submit")
+        self.assertRaises(core.CoreError,ex.start_transition,self.pid,r["id"],"Submit")
+        core.cases(self.pid,{"version":core.get(self.pid)["version"],"cases":[{"id":"TC-DRIFT","title":"New case","expected":"Correct","oracle_source":"Synthetic contract","requirements":{"REQ-01":1},"automation":"manual","steps":[]}]})
+        item=ex.record(self.pid,r["id"],{"kind":"transition","action":"Submit","expected_state":"MakerPending","observed_state":"MakerPending","outcome":"matched","reason":"predicate-match","writes":1})
+        self.assertFalse(item["context_current"])
+        self.assertRaises(core.CoreError,ex.start_transition,self.pid,r["id"],"ToChecker")
+        ex.finish(self.pid,r["id"],"interrupted","scope-changed")
+        self.assertEqual(ex.handoff(self.pid,r["id"],True)["draft_candidates"],[])
+    def test_recovery_retains_uncertain_intent(self):
+        r=self.begin();self.event(r);ex.start_transition(self.pid,r["id"],"Submit")
+        ex.recover(self.pid,r["id"],True)
+        self.assertEqual(ex.detail(self.pid,r["id"])["run"]["in_flight"]["action"],"Submit")
+        self.assertRaises(core.CoreError,self.begin)
     def test_backup_guard(self):
         import qa_backup as backup
         r=self.begin();dest=Path(self.tmp.name)/"backup"
