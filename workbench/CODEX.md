@@ -143,3 +143,7 @@ When a discovered control has `frame_path`, preserve the entire path in every ge
 ## Guided first invocation and resume
 
 In a QA workspace, invoke `$testhero GUIDED`. See `../references/core/guided-tester.md`. For direct human terminal onboarding run `python guided.py start --workspace /path/to/qa-workspace`. Set `export TESTHERO_DB=/path/to/qa-workspace/.testhero/workbench.sqlite3` (use your real private path). Run `python guided.py preflight PROJECT_ID --check-browser` before discovery and `python guided.py status PROJECT_ID` to resume. Use this same DB for every existing `codex_cli.py` command and optional Workbench. If using an existing database, keep its original path. Do not write actual passwords into chat, config, test scripts or Git. For forms, unknown selectors can be deferred pending authorized public sign-in page inspection. Guided mode is a human-reviewed state machine, not permission to run or approve tests automatically.
+
+## Business-first coverage (P1/P2)
+
+Use the existing private project database and `python codex_cli.py coverage --help`. The [coverage CLI guide](../references/core/business-coverage-cli.md) documents the draft preview/import, human review, status, gap disposition, impact, snapshot and report commands. Use the default skill workflow automatically for new/changed scope and existing-suite review; no extra prompt is needed. Unchanged approved regression and execution gates remain unchanged. The native source is committed but runtime acceptance is pending; no Workbench coverage tab or enforced release gate yet.

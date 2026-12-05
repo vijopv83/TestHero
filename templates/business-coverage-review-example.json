@@ -1,0 +1,37 @@
+{
+  "revision": 1,
+  "fingerprint": "REPLACE_WITH_CURRENT_STATUS_FINGERPRINT",
+  "previous_review_id": null,
+  "reviewer": "REPLACE_WITH_ACTUAL_HUMAN_REVIEWER",
+  "scope_confirmed": false,
+  "scope_reason": "Example only; review other business paths before confirming scope",
+  "scenarios": {
+    "SC-01": {
+      "decision": "unknown",
+      "reason": "Example; human review required"
+    }
+  },
+  "rules": {
+    "BR-01": {
+      "decision": "unverified",
+      "reason": "Example; independent source review required"
+    }
+  },
+  "oracles": {
+    "OB-01": {
+      "decision": "unconfirmed",
+      "reason": "Example; expected outcome not approved"
+    }
+  },
+  "mappings": {
+    "MAP-01": {
+      "decision": "partial",
+      "reason": "Example; inspect assertion"
+    },
+    "MAP-02": {
+      "decision": "partial",
+      "reason": "Example; inspect assertion"
+    }
+  },
+  "exclusions": {}
+}

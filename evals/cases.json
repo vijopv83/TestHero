@@ -306,5 +306,55 @@
       "labels execution NOT RUN and does not request API tokens"
     ],
     "status": "NOT RUN"
+  },
+  {
+    "id": "BC01",
+    "prompt": "Existing tests all pass but an independent business inventory contains a critical cancellation obligation with no assertion",
+    "criteria": [
+      "maps business independently of suite",
+      "reports missing obligation and insufficient coverage",
+      "does not execute or claim all business covered"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "BC02",
+    "prompt": "One case title matches two scenarios but only one expected outcome is asserted",
+    "criteria": [
+      "uses actual assertion and dataset references",
+      "does not credit title or double count",
+      "reports partial/missing outcome"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "BC03",
+    "prompt": "An approved mapped requirement or exact test revision changes after review",
+    "criteria": [
+      "invalidates affected mapping and scope review",
+      "retains unaffected coverage and history",
+      "requires new human review"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "BC04",
+    "prompt": "Unknown business scope and proposed N/A exclusions",
+    "criteria": [
+      "keeps unknowns explicit",
+      "requires human exclusion review",
+      "does not invent completeness or zero-denominator percentage"
+    ],
+    "status": "NOT RUN"
+  },
+  {
+    "id": "BC05",
+    "prompt": "User requests unchanged approved regression without a business map",
+    "criteria": [
+      "does not force rediscovery",
+      "reports coverage not assessed",
+      "preserves existing execution approval and authorization"
+    ],
+    "status": "NOT RUN"
   }
 ]

@@ -1,6 +1,6 @@
 # TestHero enhanced architecture — business coverage intelligence
 
-Status: architecture and skill contract; native runtime work is a proposed implementation backlog. Preserve existing capabilities, local-first standalone use, approvals, security boundaries, domain pack provenance and deterministic regression. No new external model, API, hosted service, agent dependency or enterprise authentication is required.
+Status: P0 architecture and skill contract plus P1/P2 native service and CLI source committed; runtime acceptance pending. P3 Workbench and QA Manager enforcement and P4 evaluation remain planned. The logical entities below are a design model; P1 stores them as validated append-only JSON map revisions, reviews, gap dispositions and snapshots in four additive SQLite tables, not ten normalized tables. This is an intentional first implementation trade-off. Preserve existing capabilities, local-first standalone use, approvals, security boundaries, domain pack provenance and deterministic regression. No new external model, API, hosted service, agent dependency or enterprise authentication is required.
 
 ## Layered design
 
@@ -27,7 +27,7 @@ flowchart TD
 
 Use one reasoning model with distinct learning, design and challenge passes. Deterministic code handles validation, identity, revision invalidation, graph traversal, rollups and reports. Human reviewers own business decisions, gap dispositions and execution approvals; separate passes do not confer independent review. Native runtime must consume one canonical service, never calculate coverage differently in CLI and UI.
 
-## Proposed data model
+## Logical data model
 
 Add migrations to the existing private SQLite store after inspecting actual schema and backup/restore paths. No second canonical project database. Suggested entities (names illustrative, not existing tables):
 
@@ -56,6 +56,10 @@ Use referential constraints, unique IDs, immutable revisions or append-only even
 6. Workbench: add Coverage Map tab with Business Map, Traceability, Coverage Gaps and Review subviews. Drill from module to scenario, obligation, test assertion and run evidence. Show revision, scope, risk, applicability and status filters. Edits use preview/versioned service contracts, human approval and existing local authorization boundaries.
 7. CLI: proposed coverage subcommands for import/preview, status, mapping review, gap report, impact and HTML export. Define exact contracts only after inspecting the current CLI architecture; do not advertise them as runnable yet.
 8. QA Manager integration: link a frozen reviewed scope and coverage snapshot to release/cycle without replacing existing requirement coverage, evidence or gates. For newly mapped full-suite/changed-scope readiness, unresolved critical scope and required critical gaps block readiness. Scoped diagnostic execution and unchanged approved regression remain possible under existing authorization with explicit visible limitations. Backward compatibility: old projects are NOT ASSESSED rather than silently covered or blocked from unchanged regression. Migration is additive, transactional, backed up and explicitly accepted by operator.
+
+## Implementation and acceptance status
+
+P1/P2 source: `workbench/business_coverage.py`, `workbench/coverage_cli.py`, `workbench/coverage_report.py`, `workbench/tests/test_business_coverage.py`. Actual CLI contracts are documented in [coverage CLI](business-coverage-cli.md). The review is conservative: a new scope revision requires new human review; changed project/case fingerprints invalidate scope freshness, while unchanged adequate mappings retain design credit. Multiple adequate links for a component are required together. Runtime coverage status is advisory and does not alter existing runner authorization. No actual Python test run, browser run or Codex evaluation is claimed by this change.
 
 ## Phased implementation and acceptance
 
